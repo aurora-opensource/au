@@ -97,7 +97,6 @@ cc_test(
         ":prefix",
         ":quantity",
         ":quantity_point",
-        ":testing",
         ":units",
         "@fmt",
         "@googletest//:gtest",
@@ -268,7 +267,6 @@ cc_library(
         ":prefix",
         ":quantity",
         ":quantity_point",
-        ":unit_of_measure",
         ":unit_symbol",
     ],
 )
@@ -319,7 +317,6 @@ cc_test(
     srcs = ["abstract_operations_test.cc"],
     deps = [
         ":abstract_operations",
-        ":magnitude",
         ":testing",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
@@ -331,7 +328,6 @@ cc_test(
     size = "small",
     srcs = ["apply_magnitude_test.cc"],
     deps = [
-        ":conversion_strategy",
         ":magnitude",
         ":overflow_boundary",
         ":testing",
@@ -346,7 +342,6 @@ cc_test(
     size = "small",
     srcs = ["apply_rational_magnitude_to_integral_test.cc"],
     deps = [
-        ":conversion_strategy",
         ":overflow_boundary",
         ":testing",
         "@googletest//:gtest",
@@ -477,7 +472,6 @@ cc_test(
     srcs = ["conversion_strategy_test.cc"],
     deps = [
         ":conversion_strategy",
-        ":testing",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
@@ -734,7 +728,6 @@ cc_library(
         ":conversion_strategy",
         ":fwd",
         ":operators",
-        ":overflow_boundary",
         ":rep",
         ":stdx",
         ":truncation_risk",
@@ -787,9 +780,6 @@ cc_test(
     tags = ["no_wconversion"],
     deps = [
         ":chrono_policy_validation",
-        ":prefix",
-        ":quantity",
-        ":testing",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
@@ -889,7 +879,6 @@ cc_library(
     deps = [
         ":abstract_operations",
         ":config",
-        ":magnitude",
     ],
 )
 
@@ -898,8 +887,6 @@ cc_test(
     size = "small",
     srcs = ["truncation_risk_test.cc"],
     deps = [
-        ":magnitude",
-        ":testing",
         ":truncation_risk",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
@@ -983,10 +970,7 @@ cc_test(
 cc_library(
     name = "wrapper_operations",
     hdrs = ["wrapper_operations.hh"],
-    deps = [
-        ":quantity",
-        ":stdx",
-    ],
+    deps = [":quantity"],
 )
 
 cc_test(

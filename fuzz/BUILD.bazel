@@ -38,7 +38,6 @@ cc_library(
         "//au:abstract_operations",
         "//au:stdx",
         "//au:utility",
-        "@googletest//:gtest",
     ],
 )
 
