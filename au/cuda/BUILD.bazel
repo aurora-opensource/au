@@ -21,6 +21,8 @@ cuda_test(
     tags = ["manual"],
     deps = [
         "//au",
+        "//au:constants",
+        "//au:units",
         "@googletest//:gtest_main",
     ],
 )

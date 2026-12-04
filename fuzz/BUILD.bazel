@@ -23,6 +23,7 @@ cc_binary(
         ":quantity_runtime_conversion_checkers",
         "//au:conversion_strategy",
         "//au:testing",
+        "//au:units",
         "@googletest//:gtest",
     ],
 )
@@ -48,6 +49,7 @@ cc_test(
         "//au",
         "//au:conversion_strategy",
         "//au:testing",
+        "//au:units",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],

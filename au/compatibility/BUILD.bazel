@@ -71,6 +71,7 @@ cc_test(
         ":nholthaus_units",
         "//au",
         "//au:testing",
+        "//au:units",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@nholthaus_units",

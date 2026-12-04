@@ -28,6 +28,7 @@ cc_binary(
         ":utils",
         "//au",
         "//au:io",
+        "//au:units",
         "@googletest//:gtest",
     ],
 )
@@ -36,7 +37,10 @@ cc_library(
     name = "102_api_types",
     srcs = ["102_api_types.cc"],
     hdrs = ["102_api_types.hh"],
-    deps = ["//au"],
+    deps = [
+        "//au",
+        "//au:units",
+    ],
 )
 
 cc_test(
@@ -60,6 +64,7 @@ cc_test(
     deps = [
         "//au",
         "//au:testing",
+        "//au:units",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],

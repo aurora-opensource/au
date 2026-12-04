@@ -96,7 +96,10 @@ compile_benchmark(
         "literals/literal_list.hh",
         "literals/unit_values.cc",
     ],
-    deps = ["//au:units_literals"],
+    deps = [
+        "//au:units",
+        "//au:units_literals",
+    ],
 )
 
 compile_benchmark(
@@ -114,7 +117,10 @@ compile_benchmark(
         "literals/literal_list.hh",
         "literals/prefixed_unit_values.cc",
     ],
-    deps = ["//au:units_literals"],
+    deps = [
+        "//au:units",
+        "//au:units_literals",
+    ],
 )
 
 sh_test(
