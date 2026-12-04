@@ -20,7 +20,6 @@
 #include <iostream>
 
 #include "au/io.hh"
-#include "au/prefix.hh"
 #include "au/units/volts.hh"
 
 // This is a `.cc` file, so we import the names we use, one at a time.  See the "Namespaces and
