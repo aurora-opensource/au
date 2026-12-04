@@ -34,7 +34,6 @@ cc_library(
     testonly = True,
     hdrs = ["quantity_runtime_conversion_checkers.hh"],
     deps = [
-        "//au",
         "//au:abstract_operations",
         "//au:stdx",
         "//au:utility",
@@ -49,7 +48,6 @@ cc_test(
     tags = ["no_ubsan"],
     deps = [
         ":quantity_runtime_conversion_checkers",
-        "//au",
         "//au:conversion_strategy",
         "//au:quantity",
         "//au:testing",

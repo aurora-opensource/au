@@ -26,7 +26,6 @@ cc_binary(
     tags = ["manual"],
     deps = [
         ":utils",
-        "//au",
         "//au:io",
         "//au:units",
         "@googletest//:gtest",
@@ -62,7 +61,6 @@ cc_test(
     srcs = ["103_unit_conversions_test.cc"],
     tags = ["manual"],
     deps = [
-        "//au",
         "//au:testing",
         "//au:units",
         "@googletest//:gtest",
