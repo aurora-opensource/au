@@ -29,6 +29,13 @@ be a strongly justified tradeoff.  Consider the following:
 The pattern should quickly become clear: `"au/au.hh"` for the core, and one _easily guessable_
 header for each specific unit, literal, or constant that you actually use.
 
+!!! note
+    Under Bazel, each of these folders is a separate dependency as well: `@au//au:units`,
+    `@au//au:units_literals`, and `@au//au:constants`, next to `@au//au` for `"au/au.hh"`.  Add
+    each one whose headers you include to your `deps`.  Under CMake, the single `Au::au` target
+    provides all of them, and you only need the `#include`.  See the [installation
+    instructions](../../install.md) for the full table.
+
 ### Optional feature headers
 
 A few pieces of functionality live behind their own header, because not every project wants to pay
