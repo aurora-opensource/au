@@ -696,7 +696,10 @@ cc_test(
 cc_library(
     name = "prefix",
     hdrs = ["prefix.hh"],
-    visibility = ["//benchmarks:__pkg__"],
+    visibility = [
+        "//benchmarks:__pkg__",
+        "//fuzz:__subpackages__",
+    ],
     deps = [
         ":config",
         ":constant",

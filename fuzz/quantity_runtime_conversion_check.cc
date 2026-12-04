@@ -19,7 +19,9 @@
 
 #include "au/conversion_strategy.hh"
 #include "au/math.hh"
+#include "au/prefix.hh"
 #include "au/testing.hh"
+#include "au/units/feet.hh"
 #include "au/units/inches.hh"
 #include "au/units/meters.hh"
 #include "au/units/miles.hh"

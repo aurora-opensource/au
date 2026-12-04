@@ -23,6 +23,7 @@ cc_binary(
         ":quantity_runtime_conversion_checkers",
         "//au:conversion_strategy",
         "//au:math",
+        "//au:prefix",
         "//au:testing",
         "//au:units",
         "@googletest//:gtest",
