@@ -2854,9 +2854,11 @@
 
 <h1 id="version-macros">Version macros<a class="headerlink" href="#version-macros" title="Permanent link">&para;</a></h1>
 <p>Au provides preprocessor macros that let downstream code detect that the library is present, and
-which version of it is present.  They live in <a href="https://github.com/aurora-opensource/au/blob/main/au/version.hh"><code>"au/version.hh"</code></a>, which every
-Au header transitively includes, so they are available whenever any part of Au is in scope &mdash; and
-also in the single-file packages, since those always include <code>au/au.hh</code>.</p>
+which version of it is present.  They live in <code>"au/version.hh"</code>, which every Au header transitively
+includes, so they are available whenever any part of Au is in scope &mdash; and also in the single-file
+packages, since those always include <code>au/au.hh</code>.  (That header is generated at build time, from the
+template <a href="https://github.com/aurora-opensource/au/blob/main/au/version.hh.in"><code>au/version.hh.in</code></a>
+and the version declared in <code>MODULE.bazel</code>.)</p>
 <h2 id="macros">Macros<a class="headerlink" href="#macros" title="Permanent link">&para;</a></h2>
 <ul>
 <li>
@@ -2892,13 +2894,13 @@ version during a migration:</p>
 exactly that release&rsquo;s feature set, so version comparisons are sound when comparing one release
 against another &mdash; both &ldquo;is the feature from <code>X.Y.Z</code> present?&rdquo; (<code>&gt;=</code>) and &ldquo;does this predate the
 breaking change in <code>X.Y.Z</code>?&rdquo; (<code>&lt;</code>).</p>
-<p>On <code>main</code>, the macros name the <em>most recent release</em> (kept in sync with the version in the root
-<code>CMakeLists.txt</code>, which is derived from <code>au/version.hh</code>).  But <code>main</code>&rsquo;s number lags the changes that
-have actually landed on it since that release, so <strong>do not use these macros to select behavior
-against a <code>main</code> checkout.</strong>  The two directions even fail differently: an additive <code>&gt;=</code> check
-merely under-reports a not-yet-released feature (a safe false negative), but a breaking-change <code>&lt;</code>
-check can silently report the <em>old</em> behavior on a <code>main</code> commit that already has the <em>new</em> one (an
-unsafe false positive).  Version-gate behavior only against tagged releases.</p>
+<p>On <code>main</code>, the macros name the <em>most recent release</em> (the version declared in <code>MODULE.bazel</code>, which
+they are generated from).  But <code>main</code>&rsquo;s number lags the changes that have actually landed on it
+since that release, so <strong>do not use these macros to select behavior against a <code>main</code> checkout.</strong>
+The two directions even fail differently: an additive <code>&gt;=</code> check merely under-reports a
+not-yet-released feature (a safe false negative), but a breaking-change <code>&lt;</code> check can silently
+report the <em>old</em> behavior on a <code>main</code> commit that already has the <em>new</em> one (an unsafe false
+positive).  Version-gate behavior only against tagged releases.</p>
 <p>If you need to detect a <em>specific</em> change robustly &mdash; including on <code>main</code>, or to distinguish two
 changes that ship in the same release &mdash; the version number is the wrong tool.  The right one is a
 dedicated per-feature macro, introduced in the same commit that makes the change, which you can test

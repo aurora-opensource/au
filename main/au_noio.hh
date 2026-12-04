@@ -25,7 +25,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-48-gdc5c0002
+// Version identifier: 0.6.0-base-49-g2b6e90d3
 // <iostream> support: EXCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -271,9 +271,8 @@ struct Kibi;
 // release, `AU_VERSION` names exactly the feature set of that release, so version comparisons are
 // sound _release to release_ --- both "is the feature added in `X.Y.Z` present?" (`>=`) and "does
 // this predate the breaking change in `X.Y.Z`?" (`<`).  On `main`, these macros name the _most
-// recent release_ (mirroring the version in the root `CMakeLists.txt`, which is derived from this
-// file), and `main` is re-bumped to match _every_ release it contains (patches included; see
-// `RELEASE.md`).
+// recent release_ (the version declared in `MODULE.bazel`), and `main` is re-bumped to match
+// _every_ release it contains (patches included; see `RELEASE.md`).
 //
 // Do NOT use these macros to select behavior against a `main` checkout.  Because `main`'s number
 // lags the changes that have actually landed on it since the last release, such a check is
@@ -286,10 +285,8 @@ struct Kibi;
 // that ship in the same release --- introduce a dedicated per-feature macro in the same commit that
 // makes the change, rather than reaching for `AU_VERSION`.
 //
-// To keep the two build systems in sync, `CMakeLists.txt` parses the three component macros below
-// to populate its `project(... VERSION ...)`.  This file is therefore the single source of truth
-// for the library version, and it is the _only_ place that needs to be edited when bumping the
-// version for a release.
+// This header is generated from `au/version.hh.in`, which every build system (and
+// `tools/bin/make-single-file`) fills in with the version declared in `MODULE.bazel`.
 //
 
 #define AU_VERSION_MAJOR 0
