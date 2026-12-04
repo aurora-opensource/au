@@ -214,6 +214,8 @@ cc_test(
 cc_library(
     name = "std_format",
     hdrs = ["std_format.hh"],
+    # `std_format.hh` needs C++20, and the default build is C++14.
+    features = ["-parse_headers"],
     visibility = ["//visibility:public"],
     deps = [
         ":quantity",

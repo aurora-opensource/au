@@ -60,5 +60,8 @@ def compile_benchmark(name, srcs, deps):
     cc_library(
         name = name,
         srcs = srcs,
+        # A benchmark may list a header that does not compile by itself, such as
+        # `literals/literal_list.hh`.
+        features = ["-parse_headers"],
         deps = deps,
     )
