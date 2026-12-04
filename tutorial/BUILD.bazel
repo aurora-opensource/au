@@ -47,6 +47,7 @@ cc_test(
     deps = [
         ":102_api_types",
         "//au:testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -59,6 +60,7 @@ cc_test(
     deps = [
         "//au",
         "//au:testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )

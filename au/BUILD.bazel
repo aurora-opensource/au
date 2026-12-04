@@ -38,6 +38,7 @@ cc_test(
     deps = [
         ":au",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -60,6 +61,7 @@ cc_test(
         ":constants",
         ":testing",
         ":units",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -77,6 +79,7 @@ cc_test(
         ":quantity_point",
         ":testing",
         ":units",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -90,6 +93,7 @@ cc_test(
         ":testing",
         ":units",
         "@fmt",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -140,6 +144,7 @@ cc_test(
     srcs = ["version_test.cc"],
     deps = [
         ":version",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -163,6 +168,7 @@ cc_test(
         ":io",
         ":quantity",
         ":units",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -189,6 +195,7 @@ cc_test(
         ":constants",
         ":io",
         ":prefix",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -214,6 +221,7 @@ cc_test(
         ":prefix",
         ":std_format",
         ":units",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -237,6 +245,7 @@ cc_test(
     srcs = ["testing_test.cc"],
     deps = [
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -273,6 +282,7 @@ cc_test(
         ":testing",
         ":units",
         ":units_literals",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -295,6 +305,7 @@ cc_test(
         ":abstract_operations",
         ":magnitude",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -307,6 +318,7 @@ cc_test(
         ":conversion_strategy",
         ":magnitude",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -318,6 +330,7 @@ cc_test(
     deps = [
         ":conversion_strategy",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -340,6 +353,7 @@ cc_test(
         ":chrono_interop",
         ":prefix",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -365,6 +379,7 @@ cc_test(
         ":chrono_policy_validation",
         ":prefix",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -391,6 +406,7 @@ cc_test(
         ":testing",
         ":units",
         ":units_literals",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -417,6 +433,7 @@ cc_test(
         ":conversion_policy",
         ":unit_of_measure",
         ":utility",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -439,6 +456,7 @@ cc_test(
     deps = [
         ":conversion_strategy",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -461,6 +479,7 @@ cc_test(
         ":dimension",
         ":testing",
         ":units",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -485,6 +504,7 @@ cc_test(
     deps = [
         ":magnitude",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -507,6 +527,7 @@ cc_test(
     deps = [
         ":math",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -522,6 +543,7 @@ cc_test(
         ":quantity",
         ":testing",
         ":units",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -554,6 +576,7 @@ cc_test(
         ":au",
         ":io",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -571,6 +594,7 @@ cc_test(
     deps = [
         ":operators",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -593,6 +617,7 @@ cc_test(
     deps = [
         ":overflow_boundary",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -613,6 +638,7 @@ cc_test(
     srcs = ["packs_test.cc"],
     deps = [
         ":packs",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -629,6 +655,7 @@ cc_test(
     deps = [
         ":packs",
         ":power_aliases",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -654,6 +681,7 @@ cc_test(
         ":constant",
         ":prefix",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -684,6 +712,7 @@ cc_test(
         ":prefix",
         ":quantity",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -704,6 +733,7 @@ cc_test(
     deps = [
         ":testing",
         ":view",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -718,6 +748,7 @@ cc_test(
         ":prefix",
         ":quantity",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -742,6 +773,7 @@ cc_test(
         ":prefix",
         ":quantity_point",
         ":testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -770,6 +802,7 @@ cc_test(
         ":rep",
         ":unit_symbol",
         ":units",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -781,6 +814,7 @@ cc_test(
     deps = [
         ":overflow_boundary",
         ":truncation_risk",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -800,6 +834,7 @@ cc_test(
     srcs = glob(["stdx/test/*.cc"]),
     deps = [
         ":stdx",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -821,6 +856,7 @@ cc_test(
         ":magnitude",
         ":testing",
         ":truncation_risk",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -848,6 +884,7 @@ cc_test(
         ":testing",
         ":unit_of_measure",
         ":units",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -869,6 +906,7 @@ cc_test(
         ":testing",
         ":unit_symbol",
         ":units",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -886,6 +924,7 @@ cc_test(
     deps = [
         ":testing",
         ":utility",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -907,6 +946,7 @@ cc_test(
         ":testing",
         ":units",
         ":wrapper_operations",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -927,6 +967,7 @@ cc_test(
     deps = [
         ":testing",
         ":zero",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
