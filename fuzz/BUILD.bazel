@@ -22,6 +22,7 @@ cc_binary(
     deps = [
         ":quantity_runtime_conversion_checkers",
         "//au:conversion_strategy",
+        "//au:math",
         "//au:testing",
         "//au:units",
         "@googletest//:gtest",
@@ -35,6 +36,8 @@ cc_library(
     deps = [
         "//au",
         "//au:abstract_operations",
+        "//au:stdx",
+        "//au:utility",
         "@googletest//:gtest",
     ],
 )
@@ -48,6 +51,7 @@ cc_test(
         ":quantity_runtime_conversion_checkers",
         "//au",
         "//au:conversion_strategy",
+        "//au:quantity",
         "//au:testing",
         "//au:units",
         "@googletest//:gtest",

@@ -509,6 +509,7 @@ cc_test(
 cc_library(
     name = "magnitude",
     hdrs = ["magnitude.hh"],
+    visibility = ["//benchmarks:__pkg__"],
     deps = [
         ":config",
         ":fwd",
@@ -535,6 +536,7 @@ cc_test(
 cc_library(
     name = "math",
     hdrs = ["math.hh"],
+    visibility = ["//fuzz:__subpackages__"],
     deps = [
         ":config",
         ":constant",
@@ -694,6 +696,7 @@ cc_test(
 cc_library(
     name = "prefix",
     hdrs = ["prefix.hh"],
+    visibility = ["//benchmarks:__pkg__"],
     deps = [
         ":config",
         ":constant",
@@ -721,6 +724,7 @@ cc_test(
 cc_library(
     name = "quantity",
     hdrs = ["quantity.hh"],
+    visibility = ["//fuzz:__subpackages__"],
     deps = [
         ":config",
         ":conversion_policy",
@@ -861,6 +865,7 @@ cc_library(
         "stdx/*.hh",
         "stdx/experimental/*.hh",
     ]),
+    visibility = ["//fuzz:__subpackages__"],
     deps = [":config"],
 )
 
@@ -955,6 +960,7 @@ cc_test(
 cc_library(
     name = "utility",
     hdrs = glob(["utility/*.hh"]),
+    visibility = ["//fuzz:__subpackages__"],
     deps = [":stdx"],
 )
 
