@@ -192,8 +192,8 @@ Now, the implementation file:
 #include <sstream>
 #include <string>
 
+#include "au/au.hh"
 #include "au/io.hh"
-#include "au/quantity.hh"
 #include "au/units/hours.hh"
 #include "au/units/meters.hh"
 
