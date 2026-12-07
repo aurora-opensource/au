@@ -750,7 +750,7 @@ template <typename U>
 using DistinctUnscaledUnits = typename DistinctUnscaledUnitsImpl<U>::type;
 template <typename... Us>
 struct DistinctUnscaledUnitsImpl<CommonUnitPack<Us...>>
-    : stdx::type_identity<FlatDedupedTypeListT<UnitList, UnscaledUnit<Us>...>> {};
+    : stdx::type_identity<FlatDedupedTypeList<UnitList, UnscaledUnit<Us>...>> {};
 
 template <typename U, typename DistinctUnits>
 struct SimplifyIfOnlyOneUnscaledUnitImpl;
@@ -859,13 +859,13 @@ template <typename... Us>
 using UnitSum = typename auimpl::UnitSumImpl<Us...>::type;
 
 template <typename... Us>
-using CommonUnitLabel = FlatDedupedTypeListT<auimpl::CommonUnitLabelImpl, Us...>;
+using CommonUnitLabel = FlatDedupedTypeList<auimpl::CommonUnitLabelImpl, Us...>;
 
 template <typename... Us>
 struct ComputeCommonUnitImpl
     : stdx::type_identity<auimpl::EliminateRedundantUnits<
-          FlatDedupedTypeListT<CommonUnitPack,
-                               auimpl::ReplaceCommonPointUnitWithCommonUnit<Us>...>>> {};
+          FlatDedupedTypeList<CommonUnitPack,
+                              auimpl::ReplaceCommonPointUnitWithCommonUnit<Us>...>>> {};
 template <>
 struct ComputeCommonUnitImpl<> : stdx::type_identity<Zero> {};
 
@@ -989,7 +989,7 @@ template <typename A, typename B>
 struct InOrderFor<CommonPointUnitPack, A, B> : InOrderFor<UnitProductPack, A, B> {};
 
 template <typename... Us>
-using ComputeCommonPointUnitImpl = FlatDedupedTypeListT<CommonPointUnitPack, Us...>;
+using ComputeCommonPointUnitImpl = FlatDedupedTypeList<CommonPointUnitPack, Us...>;
 
 template <typename... Us>
 struct ComputeCommonPointUnit
