@@ -131,11 +131,11 @@ There are two ways to create an instance of a unit symbol.
 
         ```cpp
         constexpr auto m = SymbolFor<Meters>{};
-        constexpr auto mps = SymbolFor<UnitQuotientT<Meters, Seconds>>{};
+        constexpr auto mps = SymbolFor<UnitQuotient<Meters, Seconds>>{};
         ```
 
         These are the fastest to compile, although they're a little more verbose, and composition
-        uses awkward type traits such as `UnitQuotientT`.
+        uses awkward type traits such as `UnitQuotient`.
 
 #### Bringing symbols into scope {#symbols-in-scope}
 
@@ -211,7 +211,7 @@ In the following table, we will use `x` to represent the value that was stored i
 | `SymbolFor<Unit> * T` | `Quantity<Unit, T>` | `x` | |
 | `SymbolFor<Unit> / T` | `Quantity<Unit, T>` | `T{1} / x` | Disallowed for integral `T` |
 | `T * SymbolFor<Unit>` | `Quantity<Unit, T>` | `x` | |
-| `T / SymbolFor<Unit>` | `Quantity<UnitInverseT<Unit>, T>` | `x` | |
+| `T / SymbolFor<Unit>` | `Quantity<UnitInverse<Unit>, T>` | `x` | |
 
 #### `Quantity<U, R>`
 
@@ -223,10 +223,10 @@ that is, if the input quantity was `q`, then `x` is `q.in(U{})`.
 
 | Operation | Resulting Type | Underlying Value | Notes |
 |-----------|----------------|-------------------|-------|
-| `SymbolFor<Unit> * Quantity<U, R>` | `Quantity<UnitProductT<Unit, U>, R>` | `x` | |
-| `SymbolFor<Unit> / Quantity<U, R>` | `Quantity<UnitQuotientT<Unit, U>, R>` | `R{1} / x` | Disallowed for integral `R` |
-| `Quantity<U, R> * SymbolFor<Unit>` | `Quantity<UnitProductT<U, Unit>, R>` | `x` | |
-| `Quantity<U, R> / SymbolFor<Unit>` | `Quantity<UnitQuotientT<U, Unit>, R>` | `x` | |
+| `SymbolFor<Unit> * Quantity<U, R>` | `Quantity<UnitProduct<Unit, U>, R>` | `x` | |
+| `SymbolFor<Unit> / Quantity<U, R>` | `Quantity<UnitQuotient<Unit, U>, R>` | `R{1} / x` | Disallowed for integral `R` |
+| `Quantity<U, R> * SymbolFor<Unit>` | `Quantity<UnitProduct<U, Unit>, R>` | `x` | |
+| `Quantity<U, R> / SymbolFor<Unit>` | `Quantity<UnitQuotient<U, Unit>, R>` | `x` | |
 
 #### `SymbolFor<OtherUnit>`
 
@@ -234,8 +234,8 @@ Symbols compose: the product or quotient of two `SymbolFor` instances is a new `
 
 | Operation | Resulting Type |
 |-----------|----------------|
-| `SymbolFor<Unit> * SymbolFor<OtherUnit>` | `SymbolFor<UnitProductT<Unit, OtherUnit>>` |
-| `SymbolFor<Unit> / SymbolFor<OtherUnit>` | `SymbolFor<UnitQuotientT<Unit, OtherUnit>>` |
+| `SymbolFor<Unit> * SymbolFor<OtherUnit>` | `SymbolFor<UnitProduct<Unit, OtherUnit>>` |
+| `SymbolFor<Unit> / SymbolFor<OtherUnit>` | `SymbolFor<UnitQuotient<Unit, OtherUnit>>` |
 
 ### Unit literals {#literals}
 
