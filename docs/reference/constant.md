@@ -26,7 +26,7 @@ _exact_ and has _zero runtime cost_.
 ## Built-in constants included with Au {#built-in}
 
 Au includes a number of built-in constants.  Each constant is in its own include file, in the folder
-`"au/constant"` --- for example, `"au/constant/speed_of_light.hh"`.
+`"au/constants"` --- for example, `"au/constants/speed_of_light.hh"`.
 
 The constant object itself is in the top-level `au::` namespace, and uses an UPPERCASE naming
 convention, as with all other constants in the library --- for example, `au::SPEED_OF_LIGHT`.
