@@ -479,14 +479,14 @@ TEST(Quantity, AsWithPolicyParameterWillForceLossyConversion) {
 }
 
 TEST(Quantity, AsWithExplicitRepSetsOutputType) {
-    // Coerced truncation.
+    // Ignored truncation risk.
     EXPECT_THAT(inches(30).as<std::size_t>(feet, ignore(TRUNCATION_RISK)),
                 SameTypeAndValue(feet(std::size_t{2})));
 
     // Exact answer for floating point destination type.
     EXPECT_THAT(inches(30).as<float>(feet), SameTypeAndValue(feet(2.5f)));
 
-    // Coerced unsigned overflow.
+    // Ignored unsigned overflow risk.
     ASSERT_THAT(static_cast<uint8_t>(30 * 12), Eq(104));
     EXPECT_THAT(feet(30).as<uint8_t>(inches, ignore(OVERFLOW_RISK)),
                 SameTypeAndValue(inches(uint8_t{104})));
@@ -522,14 +522,14 @@ TEST(Quantity, InWithPolicyParameterWillForceLossyConversion) {
 }
 
 TEST(Quantity, InWithExplicitRepSetsOutputType) {
-    // Coerced truncation.
+    // Ignored truncation risk.
     EXPECT_THAT(inches(30).in<std::size_t>(feet, ignore(TRUNCATION_RISK)),
                 SameTypeAndValue(std::size_t{2}));
 
     // Exact answer for floating point destination type.
     EXPECT_THAT(inches(30).in<float>(feet), SameTypeAndValue(2.5f));
 
-    // Coerced unsigned overflow.
+    // Ignored unsigned overflow risk.
     ASSERT_THAT(static_cast<uint8_t>(30 * 12), Eq(104));
     EXPECT_THAT(feet(30).in<uint8_t>(inches, ignore(OVERFLOW_RISK)),
                 SameTypeAndValue(uint8_t{104}));
