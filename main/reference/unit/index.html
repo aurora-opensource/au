@@ -3437,10 +3437,10 @@ dividing a raw number by the symbol.</p>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SymbolFor</span><span class="o">&lt;</span><span class="n">Meters</span><span class="o">&gt;</span><span class="p">{};</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">mps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SymbolFor</span><span class="o">&lt;</span><span class="n">UnitQuotientT</span><span class="o">&lt;</span><span class="n">Meters</span><span class="p">,</span><span class="w"> </span><span class="n">Seconds</span><span class="o">&gt;&gt;</span><span class="p">{};</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">mps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SymbolFor</span><span class="o">&lt;</span><span class="n">UnitQuotient</span><span class="o">&lt;</span><span class="n">Meters</span><span class="p">,</span><span class="w"> </span><span class="n">Seconds</span><span class="o">&gt;&gt;</span><span class="p">{};</span>
 </code></pre></div>
 <p>These are the fastest to compile, although they&rsquo;re a little more verbose, and composition
-uses awkward type traits such as <code>UnitQuotientT</code>.</p>
+uses awkward type traits such as <code>UnitQuotient</code>.</p>
 </div>
 </div>
 </div>
@@ -3533,7 +3533,7 @@ is <code>T</code>, and whose unit is derived from <code>Unit</code>.</p>
 </tr>
 <tr>
 <td><code>T / SymbolFor&lt;Unit&gt;</code></td>
-<td><code>Quantity&lt;UnitInverseT&lt;Unit&gt;, T&gt;</code></td>
+<td><code>Quantity&lt;UnitInverse&lt;Unit&gt;, T&gt;</code></td>
 <td><code>x</code></td>
 <td></td>
 </tr>
@@ -3556,25 +3556,25 @@ that is, if the input quantity was <code>q</code>, then <code>x</code> is <code>
 <tbody>
 <tr>
 <td><code>SymbolFor&lt;Unit&gt; * Quantity&lt;U, R&gt;</code></td>
-<td><code>Quantity&lt;UnitProductT&lt;Unit, U&gt;, R&gt;</code></td>
+<td><code>Quantity&lt;UnitProduct&lt;Unit, U&gt;, R&gt;</code></td>
 <td><code>x</code></td>
 <td></td>
 </tr>
 <tr>
 <td><code>SymbolFor&lt;Unit&gt; / Quantity&lt;U, R&gt;</code></td>
-<td><code>Quantity&lt;UnitQuotientT&lt;Unit, U&gt;, R&gt;</code></td>
+<td><code>Quantity&lt;UnitQuotient&lt;Unit, U&gt;, R&gt;</code></td>
 <td><code>R{1} / x</code></td>
 <td>Disallowed for integral <code>R</code></td>
 </tr>
 <tr>
 <td><code>Quantity&lt;U, R&gt; * SymbolFor&lt;Unit&gt;</code></td>
-<td><code>Quantity&lt;UnitProductT&lt;U, Unit&gt;, R&gt;</code></td>
+<td><code>Quantity&lt;UnitProduct&lt;U, Unit&gt;, R&gt;</code></td>
 <td><code>x</code></td>
 <td></td>
 </tr>
 <tr>
 <td><code>Quantity&lt;U, R&gt; / SymbolFor&lt;Unit&gt;</code></td>
-<td><code>Quantity&lt;UnitQuotientT&lt;U, Unit&gt;, R&gt;</code></td>
+<td><code>Quantity&lt;UnitQuotient&lt;U, Unit&gt;, R&gt;</code></td>
 <td><code>x</code></td>
 <td></td>
 </tr>
@@ -3592,11 +3592,11 @@ that is, if the input quantity was <code>q</code>, then <code>x</code> is <code>
 <tbody>
 <tr>
 <td><code>SymbolFor&lt;Unit&gt; * SymbolFor&lt;OtherUnit&gt;</code></td>
-<td><code>SymbolFor&lt;UnitProductT&lt;Unit, OtherUnit&gt;&gt;</code></td>
+<td><code>SymbolFor&lt;UnitProduct&lt;Unit, OtherUnit&gt;&gt;</code></td>
 </tr>
 <tr>
 <td><code>SymbolFor&lt;Unit&gt; / SymbolFor&lt;OtherUnit&gt;</code></td>
-<td><code>SymbolFor&lt;UnitQuotientT&lt;Unit, OtherUnit&gt;&gt;</code></td>
+<td><code>SymbolFor&lt;UnitQuotient&lt;Unit, OtherUnit&gt;&gt;</code></td>
 </tr>
 </tbody>
 </table>

@@ -3802,11 +3802,11 @@ approach: read the warning below first.</p>
 docs</a>, and consider the effect of different units in
 the denominator.  (We will assign to a quantity of miles per hour for illustration purposes.)</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1">// `v1`: Original example above.</span>
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="n">Quantity</span><span class="o">&lt;</span><span class="n">UnitQuotientT</span><span class="o">&lt;</span><span class="n">Miles</span><span class="p">,</span><span class="w"> </span><span class="n">Hours</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">v1</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="n">Quantity</span><span class="o">&lt;</span><span class="n">UnitQuotient</span><span class="o">&lt;</span><span class="n">Miles</span><span class="p">,</span><span class="w"> </span><span class="n">Hours</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">v1</span>
 <a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">miles</span><span class="p">(</span><span class="mi">115</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">unblock_int_div</span><span class="p">(</span><span class="n">hours</span><span class="p">(</span><span class="mi">2</span><span class="p">));</span>
 <a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>
 <a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="c1">// `v2`: Changing the denominator's units.</span>
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="n">Quantity</span><span class="o">&lt;</span><span class="n">UnitQuotientT</span><span class="o">&lt;</span><span class="n">Miles</span><span class="p">,</span><span class="w"> </span><span class="n">Hours</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">v2</span>
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="n">Quantity</span><span class="o">&lt;</span><span class="n">UnitQuotient</span><span class="o">&lt;</span><span class="n">Miles</span><span class="p">,</span><span class="w"> </span><span class="n">Hours</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">v2</span>
 <a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">miles</span><span class="p">(</span><span class="mi">115</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">unblock_int_div</span><span class="p">(</span><span class="n">minutes</span><span class="p">(</span><span class="mi">120</span><span class="p">));</span>
 </code></pre></div>
 <p><code>v1</code> and <code>v2</code> represent the same quantity, in principle.  However, <code>v1</code> has a value of
@@ -4074,7 +4074,7 @@ the units inside that pack.</p>
 <p>If that sounds obscure, it is: ordering units inside packs is a deep library implementation detail,
 and we try to avoid letting end users encounter this.  To reach this error, you need two <em>distinct</em>
 units that have the <em>same</em> Dimension, Magnitude, <em>and</em> Origin.  That&rsquo;s a necessary but not
-sufficient condition: for example, even <code>UnitInverseT&lt;Seconds&gt;</code> and <code>Hertz</code> won&rsquo;t trigger this!</p>
+sufficient condition: for example, even <code>UnitInverse&lt;Seconds&gt;</code> and <code>Hertz</code> won&rsquo;t trigger this!</p>
 <details class="info">
 <summary>More background info on why this error exists</summary>
 <p>In case you want to understand more, here is the gist.</p>

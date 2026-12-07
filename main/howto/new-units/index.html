@@ -3044,7 +3044,7 @@ expression</a>. Recall the line from above:</p>
 the type directly.  The reason we do is that in C++ code generally, instances are easier to compose
 than types.  This is especially true for units, which support a variety of operations: multiplying
 and dividing by other units, scaling by magnitudes, and even raising to rational powers.</p>
-<p>If we used types directly, users would need to learn obscure new traits, like <code>UnitProductT</code> for
+<p>If we used types directly, users would need to learn obscure new traits, like <code>UnitProduct</code> for
 unit-unit products, and <code>ScaledUnit</code> for unit-magnitude products.  With instances, we can simply
 write <code>*</code> as we would for any other kind of instances &mdash; and this <code>*</code> covers both use cases!
 Wrapping the result in <code>decltype(...)</code> is a small price to pay for this familiarity and flexibility.</p>

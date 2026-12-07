@@ -2935,7 +2935,7 @@ declaration file, <code>"au/units/xyz_fwd.hh"</code>.</p>
 that takes, say, <code>const QuantityD&lt;Kilo&lt;Meters&gt;&gt;&amp;</code> as an argument.</p>
 <p>This is <em>not</em> enough to forward declare a <em>compound unit</em>, such as meters per second.  Our <a href="../new-units/#alias-vs-strong">best
 practices</a> for new units suggests using a simple <em>alias</em> in this
-case, rather than a strong type (for example, <code>UnitQuotientT&lt;Meters, Seconds&gt;</code>).  However, this
+case, rather than a strong type (for example, <code>UnitQuotient&lt;Meters, Seconds&gt;</code>).  However, this
 cannot be computed without the full machinery of the library, which can cost tens of milliseconds.
 This may not sound like much, but it&rsquo;s far too slow for a forward declaration file.</p>
 <details class="note">
@@ -3002,8 +3002,8 @@ denominator for the power.  For example, to form a square root of the above unit
 Suppose, too, that we want our library to be as lightweight as possible: maybe some client targets
 are interacting with all of their <code>Quantity</code> types by const-ref, so they don&rsquo;t actually need to see
 Au&rsquo;s definitions.</p>
-<p>Normally, we&rsquo;d refer to our speed type as <code>QuantityD&lt;UnitQuotientT&lt;Kilo&lt;Meters&gt;, Hours&gt;&gt;</code>.  However,
-<code>UnitQuotientT</code> needs the full machinery of the library.  Instead, let&rsquo;s create an alias,
+<p>Normally, we&rsquo;d refer to our speed type as <code>QuantityD&lt;UnitQuotient&lt;Kilo&lt;Meters&gt;, Hours&gt;&gt;</code>.  However,
+<code>UnitQuotient</code> needs the full machinery of the library.  Instead, let&rsquo;s create an alias,
 <code>KilometersPerHour</code>, so we can write <code>QuantityD&lt;KilometersPerHour&gt;</code>.</p>
 <p>The first step is to find out which types go inside <code>UnitProductPack&lt;...&gt;</code>, and in which order.
 This <a href="https://godbolt.org/z/cW3Gs7YzT">compiler explorer link</a> shows how to do this.  Note the

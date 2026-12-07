@@ -27,7 +27,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-52-g1d21a9fe
+// Version identifier: 0.6.0-base-53-gae655dda
 // <iostream> support: INCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -2152,10 +2152,10 @@ using SortAs = typename SortAsImpl<PackForOrdering, ListT>::type;
 // ordering for List, with duplicates removed.  It will be "flattened" in that any elements which
 // are already `List<Ts...>` will be effectively replaced by `Ts...`.
 //
-// A precondition for `FlatDedupedTypeListT` is that any inputs which are already of type
+// A precondition for `FlatDedupedTypeList` is that any inputs which are already of type
 // `List<...>`, respect the _ordering_ for `List`, with no duplicates.  Otherwise, behaviour is
 // undefined.  (This precondition will automatically be satisfied if *every* instance of `List<...>`
-// arises as the result of a call to `FlatDedupedTypeListT<...>`.)
+// arises as the result of a call to `FlatDedupedTypeList<...>`.)
 template <template <class...> class List, typename... Ts>
 struct FlatDedupedTypeListImpl;
 template <template <class...> class List, typename... Ts>
@@ -2455,7 +2455,7 @@ struct SortAsImpl<PackForOrdering, Pack<T, Ts...>>
           InsertUsingOrderingFor<PackForOrdering, T, SortAs<PackForOrdering, Pack<Ts...>>>> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-// `FlatDedupedTypeListT` implementation.
+// `FlatDedupedTypeList` implementation.
 
 // 0-ary trivial case:
 template <template <class...> class List>
@@ -2492,8 +2492,7 @@ struct FlatDedupedTypeListImpl<List, List<T>, List<H, Ts...>> :
                            // If we're here, we know the candidate comes after the head.  So, try
                            // inserting it (recursively) in the tail, and then prepend the old Head
                            // (because we know it comes first).
-                           auimpl::Prepend<FlatDedupedTypeListT<List, List<T>, List<Ts...>>, H>>> {
-};
+                           auimpl::Prepend<FlatDedupedTypeList<List, List<T>, List<Ts...>>, H>>> {};
 
 // 2-ary recursive case, multi-element head: insert head of second element, and recurse.
 template <template <class...> class List,
@@ -2505,7 +2504,7 @@ template <template <class...> class List,
 struct FlatDedupedTypeListImpl<List, List<H1, N1, T1...>, List<H2, T2...>>
     : FlatDedupedTypeListImpl<List,
                               // Put H2 first so we can use single-element-head case from above.
-                              FlatDedupedTypeListT<List, List<H2>, List<H1, N1, T1...>>,
+                              FlatDedupedTypeList<List, List<H2>, List<H1, N1, T1...>>,
                               List<T2...>> {};
 
 // N-ary case, multi-element head: peel off tail-of-head, and recurse.
@@ -2513,7 +2512,7 @@ struct FlatDedupedTypeListImpl<List, List<H1, N1, T1...>, List<H2, T2...>>
 // Note that this also handles the 2-ary case where the head list has more than one element.
 template <template <class...> class List, typename L1, typename L2, typename L3, typename... Ls>
 struct FlatDedupedTypeListImpl<List, L1, L2, L3, Ls...>
-    : FlatDedupedTypeListImpl<List, FlatDedupedTypeListT<List, L1, L2>, L3, Ls...> {};
+    : FlatDedupedTypeListImpl<List, FlatDedupedTypeList<List, L1, L2>, L3, Ls...> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `PackProduct` implementation.
@@ -5724,7 +5723,7 @@ template <typename U>
 using DistinctUnscaledUnits = typename DistinctUnscaledUnitsImpl<U>::type;
 template <typename... Us>
 struct DistinctUnscaledUnitsImpl<CommonUnitPack<Us...>>
-    : stdx::type_identity<FlatDedupedTypeListT<UnitList, UnscaledUnit<Us>...>> {};
+    : stdx::type_identity<FlatDedupedTypeList<UnitList, UnscaledUnit<Us>...>> {};
 
 template <typename U, typename DistinctUnits>
 struct SimplifyIfOnlyOneUnscaledUnitImpl;
@@ -5833,13 +5832,13 @@ template <typename... Us>
 using UnitSum = typename auimpl::UnitSumImpl<Us...>::type;
 
 template <typename... Us>
-using CommonUnitLabel = FlatDedupedTypeListT<auimpl::CommonUnitLabelImpl, Us...>;
+using CommonUnitLabel = FlatDedupedTypeList<auimpl::CommonUnitLabelImpl, Us...>;
 
 template <typename... Us>
 struct ComputeCommonUnitImpl
     : stdx::type_identity<auimpl::EliminateRedundantUnits<
-          FlatDedupedTypeListT<CommonUnitPack,
-                               auimpl::ReplaceCommonPointUnitWithCommonUnit<Us>...>>> {};
+          FlatDedupedTypeList<CommonUnitPack,
+                              auimpl::ReplaceCommonPointUnitWithCommonUnit<Us>...>>> {};
 template <>
 struct ComputeCommonUnitImpl<> : stdx::type_identity<Zero> {};
 
@@ -5963,7 +5962,7 @@ template <typename A, typename B>
 struct InOrderFor<CommonPointUnitPack, A, B> : InOrderFor<UnitProductPack, A, B> {};
 
 template <typename... Us>
-using ComputeCommonPointUnitImpl = FlatDedupedTypeListT<CommonPointUnitPack, Us...>;
+using ComputeCommonPointUnitImpl = FlatDedupedTypeList<CommonPointUnitPack, Us...>;
 
 template <typename... Us>
 struct ComputeCommonPointUnit

@@ -2992,8 +2992,8 @@ they are two different kinds of objects.</p>
 something as simple as <code>Meters{}</code>, an instance of the unit type <code>Meters</code>.</p>
 <p>It could also be the result of <em>combining several</em> such instances, via arithmetic.  For example,
 <code>Meters{} / squared(Seconds{})</code> is also a unit expression.  It&rsquo;s an instance of the type
-<code>UnitQuotientT&lt;Meters, UnitPowerT&lt;Seconds, 2&gt;&gt;</code>.  However, the unit expression is much easier to
-write and to read than the <code>UnitQuotientT&lt;...&gt;</code> version!  That&rsquo;s why we recommend using them to
+<code>UnitQuotient&lt;Meters, UnitPower&lt;Seconds, 2&gt;&gt;</code>.  However, the unit expression is much easier to
+write and to read than the <code>UnitQuotient&lt;...&gt;</code> version!  That&rsquo;s why we recommend using them to
 <a href="../../../howto/new-units/">create new units</a>.</p>
 <h3 id="quantity-maker-expression">Quantity maker expression<a class="headerlink" href="#quantity-maker-expression" title="Permanent link">&para;</a></h3>
 <p>A quantity maker expression is similar to the unit expression defined just above, except that it
@@ -3092,8 +3092,8 @@ expression API.</p>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">// Alternative, clunkier unit-expression approach (doing arithmetic on *types*):</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">rpm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">round_as</span><span class="p">(</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">   </span><span class="n">UnitQuotientT</span><span class="o">&lt;</span><span class="n">Revolutions</span><span class="p">,</span><span class="w"> </span><span class="n">Minutes</span><span class="o">&gt;</span><span class="p">{},</span><span class="w"> </span><span class="n">angular_velocity</span><span class="p">);</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1">// ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">   </span><span class="n">UnitQuotient</span><span class="o">&lt;</span><span class="n">Revolutions</span><span class="p">,</span><span class="w"> </span><span class="n">Minutes</span><span class="o">&gt;</span><span class="p">{},</span><span class="w"> </span><span class="n">angular_velocity</span><span class="p">);</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1">// ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1">//            unit expression</span>
 </code></pre></div>
 <p>These are OK, but they have a couple of drawbacks compared to the quantity maker approach.</p>
@@ -3115,15 +3115,15 @@ approach in the wild!  Here is an example:</p>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1">// !!   Do not do this!   !!</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1">//</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">rpm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">round_as</span><span class="p">(</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="n">QuantityMaker</span><span class="o">&lt;</span><span class="n">UnitQuotientT</span><span class="o">&lt;</span><span class="n">Revolutions</span><span class="p">,</span><span class="w"> </span><span class="n">Minutes</span><span class="o">&gt;&gt;</span><span class="p">{},</span><span class="w"> </span><span class="n">angular_velocity</span><span class="p">);</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1">//  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="n">QuantityMaker</span><span class="o">&lt;</span><span class="n">UnitQuotient</span><span class="o">&lt;</span><span class="n">Revolutions</span><span class="p">,</span><span class="w"> </span><span class="n">Minutes</span><span class="o">&gt;&gt;</span><span class="p">{},</span><span class="w"> </span><span class="n">angular_velocity</span><span class="p">);</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1">//  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1">//           manual QuantityMaker instance</span>
 </code></pre></div>
 <p>Presumably, this mistake comes from reading the signatures in the source code
 without understanding their core design goal: namely, to provide a place to specify the units,
 concisely and explicitly, at a callsite.</p>
-<p>This provides no benefit at all.  We could replace the <code>QuantityMaker&lt;UnitQuotientT&lt;Revolutions,
-Minutes&gt;&gt;</code> with its contents (<code>UnitQuotientT&lt;Revolutions, Minutes&gt;</code>) and it would be strictly
+<p>This provides no benefit at all.  We could replace the <code>QuantityMaker&lt;UnitQuotient&lt;Revolutions,
+Minutes&gt;&gt;</code> with its contents (<code>UnitQuotient&lt;Revolutions, Minutes&gt;</code>) and it would be strictly
 better.</p>
 <p>The reason we endorse the <code>QuantityMaker</code> overloads is because of the convention to provide &ldquo;canned&rdquo;
 <code>QuantityMaker</code> instances which are named after their corresponding units.  If you have to construct

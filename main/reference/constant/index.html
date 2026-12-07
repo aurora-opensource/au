@@ -3538,7 +3538,7 @@ same result can be obtained via implicit conversion.</p>
 where the corresponding <code>Quantity</code> would not work, because <code>Quantity</code> is forced to use the
 <a href="../../discussion/concepts/overflow/">overflow safety surface</a>, which is a more conservative
 heuristic.</p>
-<p>For example, suppose you have an API accepting <code>Quantity&lt;UnitQuotientT&lt;Meters, Seconds&gt;, int&gt;</code>,
+<p>For example, suppose you have an API accepting <code>Quantity&lt;UnitQuotient&lt;Meters, Seconds&gt;, int&gt;</code>,
 and a constant <code>c</code> representing the speed of light.</p>
 <p>You will be able to pass <code>c</code> to this API, because the constant-to-quantity conversion operation
 knows the exact value at compile time, and can verify that it fits in an <code>int</code>.</p>
@@ -3701,7 +3701,7 @@ is <code>T</code>, and whose unit is derived from <code>Unit</code>.</p>
 </tr>
 <tr>
 <td><code>T / Constant&lt;Unit&gt;</code></td>
-<td><code>Quantity&lt;UnitInverseT&lt;Unit&gt;, T&gt;</code></td>
+<td><code>Quantity&lt;UnitInverse&lt;Unit&gt;, T&gt;</code></td>
 <td><code>x</code></td>
 <td></td>
 </tr>
@@ -3724,25 +3724,25 @@ that is, if the input quantity was <code>q</code>, then <code>x</code> is <code>
 <tbody>
 <tr>
 <td><code>Constant&lt;Unit&gt; * Quantity&lt;U, R&gt;</code></td>
-<td><code>Quantity&lt;UnitProductT&lt;Unit, U&gt;, R&gt;</code></td>
+<td><code>Quantity&lt;UnitProduct&lt;Unit, U&gt;, R&gt;</code></td>
 <td><code>x</code></td>
 <td></td>
 </tr>
 <tr>
 <td><code>Constant&lt;Unit&gt; / Quantity&lt;U, R&gt;</code></td>
-<td><code>Quantity&lt;UnitQuotientT&lt;Unit, U&gt;, R&gt;</code></td>
+<td><code>Quantity&lt;UnitQuotient&lt;Unit, U&gt;, R&gt;</code></td>
 <td><code>R{1} / x</code></td>
 <td>Disallowed for integral <code>R</code></td>
 </tr>
 <tr>
 <td><code>Quantity&lt;U, R&gt; * Constant&lt;Unit&gt;</code></td>
-<td><code>Quantity&lt;UnitProductT&lt;U, Unit&gt;, R&gt;</code></td>
+<td><code>Quantity&lt;UnitProduct&lt;U, Unit&gt;, R&gt;</code></td>
 <td><code>x</code></td>
 <td></td>
 </tr>
 <tr>
 <td><code>Quantity&lt;U, R&gt; / Constant&lt;Unit&gt;</code></td>
-<td><code>Quantity&lt;UnitQuotientT&lt;U, Unit&gt;, R&gt;</code></td>
+<td><code>Quantity&lt;UnitQuotient&lt;U, Unit&gt;, R&gt;</code></td>
 <td><code>x</code></td>
 <td></td>
 </tr>
@@ -3760,11 +3760,11 @@ that is, if the input quantity was <code>q</code>, then <code>x</code> is <code>
 <tbody>
 <tr>
 <td><code>Constant&lt;Unit&gt; * Constant&lt;U&gt;</code></td>
-<td><code>Constant&lt;UnitProductT&lt;Unit, U&gt;&gt;</code></td>
+<td><code>Constant&lt;UnitProduct&lt;Unit, U&gt;&gt;</code></td>
 </tr>
 <tr>
 <td><code>Constant&lt;Unit&gt; / Constant&lt;U&gt;</code></td>
-<td><code>Constant&lt;UnitQuotientT&lt;Unit, U&gt;&gt;</code></td>
+<td><code>Constant&lt;UnitQuotient&lt;Unit, U&gt;&gt;</code></td>
 </tr>
 </tbody>
 </table>
@@ -3781,19 +3781,19 @@ whose unit is derived from <code>Unit</code> and <code>U</code>.</p>
 <tbody>
 <tr>
 <td><code>Constant&lt;Unit&gt; * QuantityMaker&lt;U&gt;</code></td>
-<td><code>QuantityMaker&lt;UnitProductT&lt;Unit, U&gt;&gt;</code></td>
+<td><code>QuantityMaker&lt;UnitProduct&lt;Unit, U&gt;&gt;</code></td>
 </tr>
 <tr>
 <td><code>Constant&lt;Unit&gt; / QuantityMaker&lt;U&gt;</code></td>
-<td><code>QuantityMaker&lt;UnitQuotientT&lt;Unit, U&gt;&gt;</code></td>
+<td><code>QuantityMaker&lt;UnitQuotient&lt;Unit, U&gt;&gt;</code></td>
 </tr>
 <tr>
 <td><code>QuantityMaker&lt;U&gt; * Constant&lt;Unit&gt;</code></td>
-<td><code>QuantityMaker&lt;UnitProductT&lt;U, Unit&gt;&gt;</code></td>
+<td><code>QuantityMaker&lt;UnitProduct&lt;U, Unit&gt;&gt;</code></td>
 </tr>
 <tr>
 <td><code>QuantityMaker&lt;U&gt; / Constant&lt;Unit&gt;</code></td>
-<td><code>QuantityMaker&lt;UnitQuotientT&lt;U, Unit&gt;&gt;</code></td>
+<td><code>QuantityMaker&lt;UnitQuotient&lt;U, Unit&gt;&gt;</code></td>
 </tr>
 </tbody>
 </table>
@@ -3810,19 +3810,19 @@ whose unit is derived from <code>Unit</code> and <code>U</code>.</p>
 <tbody>
 <tr>
 <td><code>Constant&lt;Unit&gt; * SingularNameFor&lt;U&gt;</code></td>
-<td><code>SingularNameFor&lt;UnitProductT&lt;Unit, U&gt;&gt;</code></td>
+<td><code>SingularNameFor&lt;UnitProduct&lt;Unit, U&gt;&gt;</code></td>
 </tr>
 <tr>
 <td><code>Constant&lt;Unit&gt; / SingularNameFor&lt;U&gt;</code></td>
-<td><code>SingularNameFor&lt;UnitQuotientT&lt;Unit, U&gt;&gt;</code></td>
+<td><code>SingularNameFor&lt;UnitQuotient&lt;Unit, U&gt;&gt;</code></td>
 </tr>
 <tr>
 <td><code>SingularNameFor&lt;U&gt; * Constant&lt;Unit&gt;</code></td>
-<td><code>SingularNameFor&lt;UnitProductT&lt;U, Unit&gt;&gt;</code></td>
+<td><code>SingularNameFor&lt;UnitProduct&lt;U, Unit&gt;&gt;</code></td>
 </tr>
 <tr>
 <td><code>SingularNameFor&lt;U&gt; / Constant&lt;Unit&gt;</code></td>
-<td><code>SingularNameFor&lt;UnitQuotientT&lt;U, Unit&gt;&gt;</code></td>
+<td><code>SingularNameFor&lt;UnitQuotient&lt;U, Unit&gt;&gt;</code></td>
 </tr>
 </tbody>
 </table>
@@ -3852,7 +3852,7 @@ scaled by that magnitude.</p>
 </tr>
 <tr>
 <td><code>Magnitude&lt;BPs...&gt; / Constant&lt;Unit&gt;</code></td>
-<td><code>Constant&lt;decltype(UnitInverseT&lt;Unit&gt;{} * m)&gt;</code></td>
+<td><code>Constant&lt;decltype(UnitInverse&lt;Unit&gt;{} * m)&gt;</code></td>
 </tr>
 </tbody>
 </table>
