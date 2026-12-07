@@ -2400,17 +2400,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#coerce" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Forcing lossy conversions: .coerce_as(unit), .coerce_in(unit)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#runtime-conversion-checkers" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3856,76 +3845,10 @@ operation uses integer division, which truncates: so, for example,
 <p class="admonition-title">Tip</p>
 <p>In most cases, prefer <strong>not</strong> to use the policy versions if possible, because you will get more
 safety checks.  The risks which the &ldquo;base&rdquo; versions warn about are real.</p>
-<p>However, one place where it&rsquo;s <em>very safe</em> to use the &ldquo;coercing versions&rdquo; is right after running
-a <em>runtime conversion checker</em>.  These provide <em>exact</em> conversion checks, even more accurate than
+<p>However, one place where it&rsquo;s <em>very safe</em> to pass a policy argument that ignores a risk is right
+after running a <em>runtime conversion checker</em> that rules out that risk.  These provide <em>exact</em> conversion checks, even more accurate than
 the default compile-time safety surface (although at the cost of runtime operations).  See the
 <a href="#runtime-conversion-checkers">subsequent section</a> for more details.</p>
-</div>
-<h3 id="coerce">Forcing lossy conversions: <code>.coerce_as(unit)</code>, <code>.coerce_in(unit)</code><a class="headerlink" href="#coerce" title="Permanent link">&para;</a></h3>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>These functions are deprecated.  Here is how you convert them.</p>
-<p>First, figure out which conversion risks you are trying to override: <strong>overflow</strong>, or
-<strong>truncation</strong>, or <strong>both</strong>.  (You can simply delete the <code>"coerce_"</code> word and compile, and the
-error message will tell you which one, if any, is relevant.)</p>
-<p>Then, follow this table to rewrite your conversion, using the conversion risk you identified
-above.</p>
-<table>
-<thead>
-<tr>
-<th>&ldquo;Coerce&rdquo; version (dis-preferred; will be deprecated)</th>
-<th>&ldquo;Policy&rdquo; version (preferred)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>q.coerce_as(unit)</code></td>
-<td>One of:<br><code>q.as(unit, ignore(OVERFLOW_RISK))</code><br><code>q.as(unit, ignore(TRUNCATION_RISK))</code><br><code>q.as(unit, ignore(OVERFLOW_RISK | TRUNCATION_RISK))</code></td>
-</tr>
-<tr>
-<td><code>q.coerce_as&lt;T&gt;(unit)</code></td>
-<td>One of:<br><code>q.as&lt;T&gt;(unit, ignore(OVERFLOW_RISK))</code><br><code>q.as&lt;T&gt;(unit, ignore(TRUNCATION_RISK))</code><br><code>q.as&lt;T&gt;(unit, ignore(OVERFLOW_RISK | TRUNCATION_RISK))</code></td>
-</tr>
-<tr>
-<td><code>q.coerce_in(unit)</code></td>
-<td>One of:<br><code>q.in(unit, ignore(OVERFLOW_RISK))</code><br><code>q.in(unit, ignore(TRUNCATION_RISK))</code><br><code>q.in(unit, ignore(OVERFLOW_RISK | TRUNCATION_RISK))</code></td>
-</tr>
-<tr>
-<td><code>q.coerce_in&lt;T&gt;(unit)</code></td>
-<td>One of:<br><code>q.in&lt;T&gt;(unit, ignore(OVERFLOW_RISK))</code><br><code>q.in&lt;T&gt;(unit, ignore(TRUNCATION_RISK))</code><br><code>q.in&lt;T&gt;(unit, ignore(OVERFLOW_RISK | TRUNCATION_RISK))</code></td>
-</tr>
-</tbody>
-</table>
-<p>These new versions are both more clear about their intent, and safer (because they only turn off
-the safety checks that they need to).</p>
-<p>Note: if you were only providing <code>&lt;T&gt;</code> in order to keep the same rep as the input (rather than
-to genuinely change it), use <a href="#same-rep"><code>SameRep</code></a> for <code>T</code> instead of naming the concrete type.</p>
-</div>
-<p>This function performs the exact same kind of unit conversion as if the string <code>coerce_</code> were
-removed.  However, it will ignore any safety checks for overflow or truncation.</p>
-<details class="example">
-<summary>Example: forcing a conversion from inches to feet</summary>
-<p><code>inches(24).as(feet)</code> is not allowed.  This conversion will divide the underlying value, <code>24</code>,
-by <code>12</code>.  While this particular value would produce an integer result, most other <code>int</code> values
-would not.  Because our result uses <code>int</code> for storage &mdash; same as the input &mdash; we forbid this.</p>
-<p><code>inches(24).coerce_as(feet)</code> <em>is</em> allowed.  The <code>coerce_</code> prefix has &ldquo;forcing&rdquo; semantics.  This
-would produce <code>feet(2)</code>.  However, note that this operation uses integer division, which
-truncates: so, for example, <code>inches(23).coerce_as(feet)</code> would produce <code>feet(1)</code>.</p>
-</details>
-<p>These functions also support an explicit template parameter: so, <code>.coerce_as&lt;T&gt;(unit)</code> and
-<code>.coerce_in&lt;T&gt;(unit)</code>.  If you supply this parameter, it will be the rep of the result.</p>
-<details class="example">
-<summary>Example: simultaneous unit and type conversion</summary>
-<p><code>inches(27.8).coerce_as&lt;int&gt;(feet)</code> will return <code>feet(2)</code>.</p>
-</details>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>In most cases, prefer <strong>not</strong> to use the &ldquo;coercing versions&rdquo; if possible, because you will get
-more safety checks.  The risks which the &ldquo;base&rdquo; versions warn about are real.</p>
-<p>However, one place where it&rsquo;s <em>very safe</em> to use the &ldquo;coercing versions&rdquo; is right after running
-a <em>runtime conversion checker</em>.  These provde <em>exact</em> conversion checks, even more accurate than
-the default compile-time safety surface (although at the cost of runtime operations).  See the
-next section for more details.</p>
 </div>
 <h3 id="runtime-conversion-checkers">Runtime conversion checkers<a class="headerlink" href="#runtime-conversion-checkers" title="Permanent link">&para;</a></h3>
 <p>Au&rsquo;s default, compile-time conversion checks are only heuristics, based on the <em>general</em> risk of

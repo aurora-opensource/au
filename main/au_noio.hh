@@ -25,7 +25,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-49-g2b6e90d3
+// Version identifier: 0.6.0-base-50-gd93c8742
 // <iostream> support: EXCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -8391,48 +8391,6 @@ class Quantity {
         return in_impl<auimpl::UseStaticCast, void>(u, policy);
     }
 
-    // "Forcing" conversions, which explicitly ignore safety checks for overflow and truncation.
-    template <typename NewUnit>
-    [[deprecated(
-        "`coerce_as()` is deprecated.  Use `as()` instead, and pass a risk policy parameter.  "
-        "Upgrade guide: "
-        "<https://aurora-opensource.github.io/au/0.5.1/reference/quantity/"
-        "#coerce>")]] constexpr auto
-    coerce_as(NewUnit) const {
-        // Usage example: `q.coerce_as(new_units)`.
-        return as(NewUnit{}, ignore(ALL_RISKS));
-    }
-    template <typename NewRep, typename NewUnit>
-    [[deprecated(
-        "`coerce_as()` is deprecated.  Use `as()` instead, and pass a risk policy parameter.  "
-        "Upgrade guide: "
-        "<https://aurora-opensource.github.io/au/0.5.1/reference/quantity/"
-        "#coerce>")]] constexpr auto
-    coerce_as(NewUnit) const {
-        // Usage example: `q.coerce_as<T>(new_units)`.
-        return as<NewRep>(NewUnit{}, ignore(ALL_RISKS));
-    }
-    template <typename NewUnit>
-    [[deprecated(
-        "`coerce_in()` is deprecated.  Use `in()` instead, and pass a risk policy parameter.  "
-        "Upgrade guide: "
-        "<https://aurora-opensource.github.io/au/0.5.1/reference/quantity/"
-        "#coerce>")]] constexpr auto
-    coerce_in(NewUnit) const {
-        // Usage example: `q.coerce_in(new_units)`.
-        return in(NewUnit{}, ignore(ALL_RISKS));
-    }
-    template <typename NewRep, typename NewUnit>
-    [[deprecated(
-        "`coerce_in()` is deprecated.  Use `in()` instead, and pass a risk policy parameter.  "
-        "Upgrade guide: "
-        "<https://aurora-opensource.github.io/au/0.5.1/reference/quantity/"
-        "#coerce>")]] constexpr auto
-    coerce_in(NewUnit) const {
-        // Usage example: `q.coerce_in<T>(new_units)`.
-        return in<NewRep>(NewUnit{}, ignore(ALL_RISKS));
-    }
-
     // Direct access to the underlying value member, with any Quantity-equivalent Unit.
     //
     // Mutable access:
@@ -10205,17 +10163,6 @@ struct Constant : auimpl::MakesQuantityFromNumber<Constant, Unit>,
         return make_quantity<Unit>(static_cast<T>(1));
     }
 
-    // Convert this constant to a Quantity of the given unit and rep, ignoring safety checks.
-    template <typename T, typename OtherUnit>
-    [[deprecated(
-        "`coerce_as()` is deprecated.  Use `as()` instead, and pass a risk policy parameter.  "
-        "Upgrade guide: "
-        "<https://aurora-opensource.github.io/au/0.5.1/reference/quantity/"
-        "#coerce>")]] constexpr auto
-    coerce_as(OtherUnit u) const {
-        return as<T>().coerce_as(u);
-    }
-
     // Convert this constant to a Quantity of the given unit and rep.
     template <typename T, typename OtherUnit>
     AU_DEVICE_FUNC constexpr auto as(OtherUnit u) const {
@@ -10226,17 +10173,6 @@ struct Constant : auimpl::MakesQuantityFromNumber<Constant, Unit>,
     template <typename T, typename OtherUnit, typename RiskPolicyT>
     AU_DEVICE_FUNC constexpr auto as(OtherUnit u, RiskPolicyT policy) const {
         return make_quantity<AssociatedUnit<OtherUnit>>(in<T>(u, policy));
-    }
-
-    // Get the value of this constant in the given unit and rep, ignoring safety checks.
-    template <typename T, typename OtherUnit>
-    [[deprecated(
-        "`coerce_in()` is deprecated.  Use `in()` instead, and pass a risk policy parameter.  "
-        "Upgrade guide: "
-        "<https://aurora-opensource.github.io/au/0.5.1/reference/quantity/"
-        "#coerce>")]] constexpr auto
-    coerce_in(OtherUnit u) const {
-        return as<T>().coerce_in(u);
     }
 
     // Get the value of this constant in the given unit and rep.
@@ -10880,48 +10816,6 @@ class QuantityPoint {
     template <typename NewUnit, typename RiskPolicyT = decltype(check_for(ALL_RISKS))>
     AU_DEVICE_FUNC constexpr Rep in(NewUnit u, RiskPolicyT policy = RiskPolicyT{}) const {
         return in_impl<Rep>(u, policy);
-    }
-
-    // "Forcing" conversions, which explicitly ignore safety checks for overflow and truncation.
-    template <typename NewUnit>
-    [[deprecated(
-        "`coerce_as()` is deprecated.  Use `as()` instead, and pass a risk policy parameter.  "
-        "Upgrade guide: "
-        "<https://aurora-opensource.github.io/au/0.5.1/reference/quantity/"
-        "#coerce>")]] constexpr auto
-    coerce_as(NewUnit) const {
-        // Usage example: `p.coerce_as(new_units)`.
-        return as(NewUnit{}, ignore(ALL_RISKS));
-    }
-    template <typename NewRep, typename NewUnit>
-    [[deprecated(
-        "`coerce_as()` is deprecated.  Use `as()` instead, and pass a risk policy parameter.  "
-        "Upgrade guide: "
-        "<https://aurora-opensource.github.io/au/0.5.1/reference/quantity/"
-        "#coerce>")]] constexpr auto
-    coerce_as(NewUnit) const {
-        // Usage example: `p.coerce_as<T>(new_units)`.
-        return as<NewRep>(NewUnit{}, ignore(ALL_RISKS));
-    }
-    template <typename NewUnit>
-    [[deprecated(
-        "`coerce_in()` is deprecated.  Use `in()` instead, and pass a risk policy parameter.  "
-        "Upgrade guide: "
-        "<https://aurora-opensource.github.io/au/0.5.1/reference/quantity/"
-        "#coerce>")]] constexpr auto
-    coerce_in(NewUnit) const {
-        // Usage example: `p.coerce_in(new_units)`.
-        return in(NewUnit{}, ignore(ALL_RISKS));
-    }
-    template <typename NewRep, typename NewUnit>
-    [[deprecated(
-        "`coerce_in()` is deprecated.  Use `in()` instead, and pass a risk policy parameter.  "
-        "Upgrade guide: "
-        "<https://aurora-opensource.github.io/au/0.5.1/reference/quantity/"
-        "#coerce>")]] constexpr auto
-    coerce_in(NewUnit) const {
-        // Usage example: `p.coerce_in<T>(new_units)`.
-        return in<NewRep>(NewUnit{}, ignore(ALL_RISKS));
     }
 
     // Direct access to the underlying value member, with any Point-equivalent Unit.

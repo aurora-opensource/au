@@ -2366,17 +2366,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#coerce" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Forcing lossy conversions: .coerce_as(unit), .coerce_in(unit)
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -3535,71 +3524,6 @@ safety checks.  The risks which the &ldquo;base&rdquo; versions warn about are r
 <p>However, once we provide runtime conversion checkers for <code>QuantityPoint</code> (see <a href="https://github.com/aurora-opensource/au/issues/352">#352</a>), then it
 will always be safe to provide a policy argument that ignores a risk that you have just verified
 to be absent.</p>
-</div>
-<h3 id="coerce">Forcing lossy conversions: <code>.coerce_as(unit)</code>, <code>.coerce_in(unit)</code><a class="headerlink" href="#coerce" title="Permanent link">&para;</a></h3>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>These functions are deprecated.  Here is how you convert them.</p>
-<p>First, figure out which conversion risks you are trying to override: <strong>overflow</strong>, or
-<strong>truncation</strong>, or <strong>both</strong>.  (You can simply delete the <code>"coerce_"</code> word and compile, and the
-error message will tell you which one, if any, is relevant.)</p>
-<p>Then, follow this table to rewrite your conversion, using the conversion risk you identified
-above.</p>
-<table>
-<thead>
-<tr>
-<th>&ldquo;Coerce&rdquo; version (dis-preferred; will be deprecated)</th>
-<th>&ldquo;Policy&rdquo; version (preferred)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>q.coerce_as(unit)</code></td>
-<td>One of:<br><code>q.as(unit, ignore(OVERFLOW_RISK))</code><br><code>q.as(unit, ignore(TRUNCATION_RISK))</code><br><code>q.as(unit, ignore(OVERFLOW_RISK | TRUNCATION_RISK))</code></td>
-</tr>
-<tr>
-<td><code>q.coerce_as&lt;T&gt;(unit)</code></td>
-<td>One of:<br><code>q.as&lt;T&gt;(unit, ignore(OVERFLOW_RISK))</code><br><code>q.as&lt;T&gt;(unit, ignore(TRUNCATION_RISK))</code><br><code>q.as&lt;T&gt;(unit, ignore(OVERFLOW_RISK | TRUNCATION_RISK))</code></td>
-</tr>
-<tr>
-<td><code>q.coerce_in(unit)</code></td>
-<td>One of:<br><code>q.in(unit, ignore(OVERFLOW_RISK))</code><br><code>q.in(unit, ignore(TRUNCATION_RISK))</code><br><code>q.in(unit, ignore(OVERFLOW_RISK | TRUNCATION_RISK))</code></td>
-</tr>
-<tr>
-<td><code>q.coerce_in&lt;T&gt;(unit)</code></td>
-<td>One of:<br><code>q.in&lt;T&gt;(unit, ignore(OVERFLOW_RISK))</code><br><code>q.in&lt;T&gt;(unit, ignore(TRUNCATION_RISK))</code><br><code>q.in&lt;T&gt;(unit, ignore(OVERFLOW_RISK | TRUNCATION_RISK))</code></td>
-</tr>
-</tbody>
-</table>
-<p>These new versions are both more clear about their intent, and safer (because they only turn off
-the safety checks that they need to).</p>
-<p>Note: if you were only providing <code>&lt;T&gt;</code> in order to keep the same rep as the input (rather than
-to genuinely change it), use <a href="#same-rep"><code>SameRep</code></a> for <code>T</code> instead of naming the concrete type.</p>
-</div>
-<p>This function performs the exact same kind of unit conversion as if the string <code>coerce_</code> were
-removed.  However, it will ignore any safety checks for overflow or truncation.</p>
-<details class="example">
-<summary>Example: forcing a conversion from centimeters to meters</summary>
-<p><code>centi(meters_pt)(200).in(meters_pt)</code> is not allowed.  This conversion will divide the
-underlying value, <code>200</code>, by <code>100</code>.  Now, it so happens that this <em>particular</em> value <em>would</em>
-produce an integer result. However, the compiler must decide whether to permit this operation
-<em>at compile time</em>, which means we don&rsquo;t yet know the value.  Since most <code>int</code> values would <em>not</em>
-produce integer results, we forbid this.</p>
-<p><code>centi(meters_pt)(200).coerce_in(meters_pt)</code> <em>is</em> allowed.  The <code>coerce_</code> prefix has &ldquo;forcing&rdquo;
-semantics.  This would produce <code>2</code>. However, note that this operation uses integer division,
-which truncates: so, for example, <code>centi(meters_pt)(199).coerce_in(meters_pt)</code> would produce
-<code>1</code>.</p>
-</details>
-<p>These functions also support an explicit template parameter: so, <code>.coerce_as&lt;T&gt;(unit)</code> and
-<code>.coerce_in&lt;T&gt;(unit)</code>.  If you supply this parameter, it will be the rep of the result.</p>
-<details class="example">
-<summary>Example: simultaneous unit and type conversion</summary>
-<p><code>centi(meters_pt)(271.8).coerce_as&lt;int&gt;(meters_pt)</code> will return <code>meters_pt(2)</code>.</p>
-</details>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>Prefer <strong>not</strong> to use the &ldquo;coercing versions&rdquo; if possible, because you will get more safety
-checks.  The risks which the &ldquo;base&rdquo; versions warn about are real.</p>
 </div>
 <h2 id="changing-the-representation-type">Changing the representation type<a class="headerlink" href="#changing-the-representation-type" title="Permanent link">&para;</a></h2>
 <p>There are two ways to change the representation type of a <code>QuantityPoint</code>, <code>p</code>, to some target type

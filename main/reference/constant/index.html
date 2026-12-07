@@ -2054,17 +2054,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#coerce_astunit" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        .coerce_as&lt;T&gt;(unit)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#in-T-unit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2080,17 +2069,6 @@
     <span class="md-ellipsis">
       
         .in&lt;T&gt;(unit, policy)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#coerce_intunit" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        .coerce_in&lt;T&gt;(unit)
       
     </span>
   </a>
@@ -3520,23 +3498,6 @@ a less precise version of the context.  Use cases for <code>ignore(OVERFLOW_RISK
 imagine, as they will produce a grossly incorrect result with no physical relationship to the
 actual value.</p>
 </div>
-<h3 id="coerce_astunit"><code>.coerce_as&lt;T&gt;(unit)</code><a class="headerlink" href="#coerce_astunit" title="Permanent link">&para;</a></h3>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>These functions are deprecated.  For a <code>Constant</code> <code>c</code>, instead of <code>c.coerce_as&lt;T&gt;(unit)</code>, prefer
-<code>c.as&lt;T&gt;(unit, policy)</code>, where <code>policy</code> is the desired <a href="../conversion_risk_policies/">conversion risk
-policy</a>.</p>
-</div>
-<p>This function expresses the constant as a <code>Quantity</code> in the requested unit, using a rep of <code>T</code>.  It
-is similar to <a href="#as-T-unit"><code>.as&lt;T&gt;(unit)</code></a>, except that it will ignore the safety checks that
-prevent truncation and overflow.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Because <code>.as&lt;T&gt;(unit)</code> has a perfect conversion policy, we know that this function either
-produces the exact same result (in which case you could simply <em>call</em> <code>.as&lt;T&gt;(unit)</code>), <em>or</em> it
-produces a result which is <strong>guaranteed to be lossy</strong>.  Therefore, be very judicious in using
-this function.</p>
-</div>
 <h3 id="in-T-unit"><code>.in&lt;T&gt;(unit)</code><a class="headerlink" href="#in-T-unit" title="Permanent link">&para;</a></h3>
 <p>This function produces a raw numeric value, of type <code>T</code>, holding the value of the constant in the
 requested unit.  It has a perfect conversion policy, which means that it compiles if and only if the
@@ -3564,23 +3525,6 @@ lossy</em>, but you want it anyway.  Any non-lossy conversion would already be a
 a less precise version of the context.  Use cases for <code>ignore(OVERFLOW_RISK)</code> are very hard to
 imagine, as they will produce a grossly incorrect result with no physical relationship to the
 actual value.</p>
-</div>
-<h3 id="coerce_intunit"><code>.coerce_in&lt;T&gt;(unit)</code><a class="headerlink" href="#coerce_intunit" title="Permanent link">&para;</a></h3>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>These functions are deprecated.  For a <code>Constant</code> <code>c</code>, instead of <code>c.coerce_in&lt;T&gt;(unit)</code>, prefer
-<code>c.in&lt;T&gt;(unit, policy)</code>, where <code>policy</code> is the desired <a href="../conversion_risk_policies/">conversion risk
-policy</a>.</p>
-</div>
-<p>This function produces a raw numeric value, of type <code>T</code>, holding the value of the constant in the
-requested unit.  It is similar to <a href="#in-T-unit"><code>.in&lt;T&gt;(unit)</code></a>, except that it will ignore the
-safety checks that prevent truncation and overflow.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Because <code>.in&lt;T&gt;(unit)</code> has a perfect conversion policy, we know that this function either
-produces the exact same result (in which case you could simply <em>call</em> <code>.in&lt;T&gt;(unit)</code>), <em>or</em> it
-produces a result which is <strong>guaranteed to be lossy</strong>.  Therefore, be very judicious in using
-this function.</p>
 </div>
 <h3 id="implicit-quantity-conversion">Implicit <code>Quantity</code> conversion<a class="headerlink" href="#implicit-quantity-conversion" title="Permanent link">&para;</a></h3>
 <p><code>Constant</code> will implicitly convert to any <code>Quantity</code> type which passes the safety checks on
