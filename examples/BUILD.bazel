@@ -34,6 +34,7 @@ ab_example(
     au_deps = [
         "//au",
         "//au:io",
+        "//au:units",
     ],
     expected_output = "1611 mV\n",
 )
@@ -43,6 +44,7 @@ ab_example(
     au_deps = [
         "//au",
         "//au:io",
+        "//au:units",
     ],
     expected_output = "409.256 rev / min\n",
 )
@@ -51,9 +53,11 @@ ab_example(
     name = "eigen_kinematics",
     au_deps = [
         "//au",
+        "//au:constants",
         "//au:io",
         "//au/compatibility:eigen",
         "@eigen",
+        "//au:units",
     ],
     expected_output = "\n".join([
         "      5       0 119.694 m",
@@ -75,7 +79,10 @@ single_example(
     lib_srcs = ["atomic_units/atomic_units.cc"],
     deps = [
         "//au",
+        "//au:constants",
         "//au:io",
+        "//au:units",
+        "//au:units_literals",
     ],
 )
 

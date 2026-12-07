@@ -31,6 +31,7 @@ cc_test(
         "//au:io",
         "//au:testing",
         "@eigen",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -43,6 +44,7 @@ cc_test(
         ":eigen",
         "//au",
         "//au:testing",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -69,6 +71,8 @@ cc_test(
         ":nholthaus_units",
         "//au",
         "//au:testing",
+        "//au:units",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@nholthaus_units",
     ],
