@@ -27,4 +27,6 @@ jobs:
       config: clang11
       # TODO(#834): Prebuilt LLVM binaries need `libxml2.so.2`, missing from newer runner images.
       runs-on: ubuntu-24.04
-      cpp20_extra_args: --test_tag_filters=-requires_std_format --build_tag_filters=-requires_std_format
+      # `layering_check` does not build under clang 11 in C++20 mode: the toolchain's libc++ headers
+      # want a module that it does not provide.
+      cpp20_extra_args: --features=-layering_check --test_tag_filters=-requires_std_format --build_tag_filters=-requires_std_format

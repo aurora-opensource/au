@@ -17,6 +17,9 @@ load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 ################################################################################
 # Public libraries and tests
 
+# `au.hh` itself includes no header from `:constants`, `:units`, or `:units_literals`.  They are in
+# `deps` so that a build which does not enforce layering still reaches their headers through `//au`
+# alone, which makes this backwards compatible with our pre-1.0 guidance.
 cc_library(
     name = "au",
     hdrs = ["au.hh"],
@@ -26,6 +29,7 @@ cc_library(
         ":constant",
         ":constants",
         ":math",
+        ":prefix",
         ":units",
         ":units_literals",
     ],
@@ -210,6 +214,8 @@ cc_test(
 cc_library(
     name = "std_format",
     hdrs = ["std_format.hh"],
+    # `std_format.hh` needs C++20, and the default build is C++14.
+    features = ["-parse_headers"],
     visibility = ["//visibility:public"],
     deps = [
         ":quantity",
