@@ -34,6 +34,9 @@ sh_test(
 cc_library(
     name = "common_test_cases",
     hdrs = ["common_test_cases.hh"],
+    # This header is written to be included after one of the single-file packages, so it does not
+    # compile by itself.
+    features = ["-parse_headers"],
     deps = ["@googletest//:gtest"],
 )
 

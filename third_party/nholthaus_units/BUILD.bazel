@@ -15,5 +15,8 @@
 cc_library(
     name = "nholthaus_units",
     hdrs = ["nholthaus_units/units.h"],
+    # This is the build file for the `@nholthaus_units` archive.  It is also a package of this repo,
+    # where the header it names does not exist.
+    features = ["-parse_headers"],
     visibility = ["//visibility:public"],
 )
