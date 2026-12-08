@@ -27,7 +27,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-53-gae655dda
+// Version identifier: 0.6.0-base-54-g958affae
 // <iostream> support: INCLUDED
 // <format> support: INCLUDED
 // List of included units:
