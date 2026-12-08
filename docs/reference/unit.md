@@ -532,7 +532,7 @@ as an inch.
 **Syntax:**
 
 - For _types_ `U1` and `U2`:
-    - `UnitRatio<U1, U2>::value`
+    - `UnitRatio<U1, U2>`
 - For _instances_ `u1` and `u2`:
     - `unit_ratio(u1, u2)`
 
