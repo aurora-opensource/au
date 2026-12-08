@@ -44,6 +44,15 @@ jobs:
         env:
           USE_BAZEL_VERSION: ${{ matrix.bazel_version }}
 
+      - name: Build every target with layering_check
+        run: bazelisk build --features=layering_check //...
+        working-directory: bzlmod_test_client
+        env:
+          USE_BAZEL_VERSION: ${{ matrix.bazel_version }}
+          # `layering_check` is a clang feature, and the runner image puts clang on the `PATH`.
+          CC: clang
+          CXX: clang++
+
       - name: Run client executable
         run: bazelisk run //:test_au_client
         working-directory: bzlmod_test_client

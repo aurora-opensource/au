@@ -1,0 +1,60 @@
+# Copyright 2026 Aurora Operations, Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# One target per row of the install table in `docs/install.md`.  Each target includes only the
+# headers its row names, and depends only on the target its row names.  Built with
+# `--features=layering_check`, these fail as soon as the table and the BUILD files disagree about
+# which target provides a header.
+#
+# The `@au//au:std_format` row is not here: the table tells users not to include that header unless
+# they know their compiler supports `std::format`.  The `@au//au:testing` row is not here either,
+# because it is `testonly`; `workspace_test_client` builds `"au/testing.hh"` against it.
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "au",
+    srcs = ["au_hh.cc"],
+    deps = ["@au//au"],
+)
+
+cc_library(
+    name = "units",
+    srcs = ["units.cc"],
+    deps = ["@au//au:units"],
+)
+
+cc_library(
+    name = "units_literals",
+    srcs = ["units_literals.cc"],
+    deps = ["@au//au:units_literals"],
+)
+
+cc_library(
+    name = "constants",
+    srcs = ["constants.cc"],
+    deps = ["@au//au:constants"],
+)
+
+cc_library(
+    name = "fwd",
+    srcs = ["fwd.cc"],
+    deps = ["@au//au:fwd"],
+)
+
+cc_library(
+    name = "io",
+    srcs = ["io.cc"],
+    deps = ["@au//au:io"],
+)
