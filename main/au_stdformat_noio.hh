@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-58-g1c0b2045
+// Version identifier: 0.6.0-base-59-g59b3d9ad
 // <iostream> support: EXCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -1673,7 +1673,7 @@ struct BaseImpl : stdx::type_identity<T> {};
 template <typename T>
 using Base = typename BaseImpl<T>::type;
 template <typename T>
-using BaseT = Base<T>;
+using BaseT [[deprecated("Use `Base` instead (without the `T` suffix).")]] = Base<T>;
 
 // Type trait for the rational exponent of a type, interpreted as a base power.
 template <typename T>
@@ -1681,7 +1681,7 @@ struct ExpImpl : stdx::type_identity<std::ratio<1>> {};
 template <typename T>
 using Exp = typename ExpImpl<T>::type;
 template <typename T>
-using ExpT = Exp<T>;
+using ExpT [[deprecated("Use `Exp` instead (without the `T` suffix).")]] = Exp<T>;
 
 // Type trait for treating an arbitrary type as a given type of pack.
 //
@@ -1692,7 +1692,7 @@ struct AsPackImpl : stdx::type_identity<Pack<T>> {};
 template <template <class... Ts> class Pack, typename T>
 using AsPack = typename AsPackImpl<Pack, T>::type;
 template <template <class... Ts> class Pack, typename T>
-using AsPackT = AsPack<Pack, T>;
+using AsPackT [[deprecated("Use `AsPack` instead (without the `T` suffix).")]] = AsPack<Pack, T>;
 
 // Type trait to remove a Pack enclosing a single item.
 //
@@ -1703,7 +1703,8 @@ struct UnpackIfSoloImpl;
 template <template <class... Ts> class Pack, typename T>
 using UnpackIfSolo = typename UnpackIfSoloImpl<Pack, T>::type;
 template <template <class... Ts> class Pack, typename T>
-using UnpackIfSoloT = UnpackIfSolo<Pack, T>;
+using UnpackIfSoloT [[deprecated("Use `UnpackIfSolo` instead (without the `T` suffix).")]] =
+    UnpackIfSolo<Pack, T>;
 
 // Trait to define whether two types are in order, based on the total ordering for some pack.
 //
@@ -1754,7 +1755,9 @@ struct FlatDedupedTypeListImpl;
 template <template <class...> class List, typename... Ts>
 using FlatDedupedTypeList = typename FlatDedupedTypeListImpl<List, AsPack<List, Ts>...>::type;
 template <template <class...> class List, typename... Ts>
-using FlatDedupedTypeListT = FlatDedupedTypeList<List, Ts...>;
+using FlatDedupedTypeListT
+    [[deprecated("Use `FlatDedupedTypeList` instead (without the `T` suffix).")]] =
+        FlatDedupedTypeList<List, Ts...>;
 
 namespace auimpl {
 // Express a base power in its simplest form (base alone if power is 1, or Pow if exp is integral).
@@ -2377,21 +2380,25 @@ struct Dimension {
 template <typename... BPs>
 using DimProduct = PackProduct<Dimension, BPs...>;
 template <typename... BPs>
-using DimProductT = DimProduct<BPs...>;
+using DimProductT [[deprecated("Use `DimProduct` instead (without the `T` suffix).")]] =
+    DimProduct<BPs...>;
 template <typename T, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
 using DimPower = PackPower<Dimension, T, ExpNum, ExpDen>;
 template <typename T, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
-using DimPowerT = DimPower<T, ExpNum, ExpDen>;
+using DimPowerT [[deprecated("Use `DimPower` instead (without the `T` suffix).")]] =
+    DimPower<T, ExpNum, ExpDen>;
 
 template <typename T, typename U>
 using DimQuotient = PackQuotient<Dimension, T, U>;
 template <typename T, typename U>
-using DimQuotientT = DimQuotient<T, U>;
+using DimQuotientT [[deprecated("Use `DimQuotient` instead (without the `T` suffix).")]] =
+    DimQuotient<T, U>;
 
 template <typename T>
 using DimInverse = PackInverse<Dimension, T>;
 template <typename T>
-using DimInverseT = DimInverse<T>;
+using DimInverseT [[deprecated("Use `DimInverse` instead (without the `T` suffix).")]] =
+    DimInverse<T>;
 
 template <typename... BP1s, typename... BP2s>
 constexpr auto operator*(Dimension<BP1s...>, Dimension<BP2s...>) {
@@ -2418,7 +2425,8 @@ struct CommonDimensionImpl;
 template <typename... Dims>
 using CommonDimension = typename CommonDimensionImpl<Dims...>::type;
 template <typename... Dims>
-using CommonDimensionT = CommonDimension<Dims...>;
+using CommonDimensionT [[deprecated("Use `CommonDimension` instead (without the `T` suffix).")]] =
+    CommonDimension<Dims...>;
 
 template <typename... BaseDims>
 struct CommonDimensionImpl<Dimension<BaseDims...>> : stdx::type_identity<Dimension<BaseDims...>> {};
@@ -2956,22 +2964,26 @@ struct Magnitude {
 template <typename... BPs>
 using MagProduct = PackProduct<Magnitude, BPs...>;
 template <typename... BPs>
-using MagProductT = MagProduct<BPs...>;
+using MagProductT [[deprecated("Use `MagProduct` instead (without the `T` suffix).")]] =
+    MagProduct<BPs...>;
 
 template <typename T, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
 using MagPower = PackPower<Magnitude, T, ExpNum, ExpDen>;
 template <typename T, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
-using MagPowerT = MagPower<T, ExpNum, ExpDen>;
+using MagPowerT [[deprecated("Use `MagPower` instead (without the `T` suffix).")]] =
+    MagPower<T, ExpNum, ExpDen>;
 
 template <typename T, typename U>
 using MagQuotient = PackQuotient<Magnitude, T, U>;
 template <typename T, typename U>
-using MagQuotientT = MagQuotient<T, U>;
+using MagQuotientT [[deprecated("Use `MagQuotient` instead (without the `T` suffix).")]] =
+    MagQuotient<T, U>;
 
 template <typename T>
 using MagInverse = PackInverse<Magnitude, T>;
 template <typename T>
-using MagInverseT = MagInverse<T>;
+using MagInverseT [[deprecated("Use `MagInverse` instead (without the `T` suffix).")]] =
+    MagInverse<T>;
 
 // Enable negative magnitudes with a type representing (-1) that appears/disappears under powers.
 struct Negative {};
@@ -3087,7 +3099,8 @@ struct IntegerPartImpl;
 template <typename MagT>
 using IntegerPart = typename IntegerPartImpl<MagT>::type;
 template <typename MagT>
-using IntegerPartT = IntegerPart<MagT>;
+using IntegerPartT [[deprecated("Use `IntegerPart` instead (without the `T` suffix).")]] =
+    IntegerPart<MagT>;
 
 template <typename MagT>
 struct AbsImpl;
@@ -3104,12 +3117,14 @@ struct NumeratorImpl;
 template <typename MagT>
 using Numerator = typename NumeratorImpl<MagT>::type;
 template <typename MagT>
-using NumeratorT = Numerator<MagT>;
+using NumeratorT [[deprecated("Use `Numerator` instead (without the `T` suffix).")]] =
+    Numerator<MagT>;
 
 template <typename MagT>
 using Denominator = Numerator<MagInverse<Abs<MagT>>>;
 template <typename MagT>
-using DenominatorT = Denominator<MagT>;
+using DenominatorT [[deprecated("Use `Denominator` instead (without the `T` suffix).")]] =
+    Denominator<MagT>;
 
 template <typename MagT>
 struct IsPositive : std::true_type {};
@@ -3179,7 +3194,8 @@ struct CommonMagnitudeImpl;
 template <typename... Ms>
 using CommonMagnitude = typename CommonMagnitudeImpl<Ms...>::type;
 template <typename... Ms>
-using CommonMagnitudeT = CommonMagnitude<Ms...>;
+using CommonMagnitudeT [[deprecated("Use `CommonMagnitude` instead (without the `T` suffix).")]] =
+    CommonMagnitude<Ms...>;
 
 // The sum of arbitrarily many `Magnitude` and/or `Zero` types.
 //
@@ -4711,7 +4727,8 @@ struct UnitRatioImpl : stdx::type_identity<MagQuotient<auimpl::MagT<U1>, auimpl:
 template <typename U1, typename U2>
 using UnitRatio = typename UnitRatioImpl<U1, U2>::type;
 template <typename U1, typename U2>
-using UnitRatioT = UnitRatio<U1, U2>;
+using UnitRatioT [[deprecated("Use `UnitRatio` instead (without the `T` suffix).")]] =
+    UnitRatio<U1, U2>;
 
 // The sign of a unit: almost always `mag<1>()`, but `-mag<1>()` for "negative" units.
 template <typename U>
@@ -4722,14 +4739,17 @@ struct AssociatedUnitImpl : stdx::type_identity<U> {};
 template <typename U>
 using AssociatedUnit = typename AssociatedUnitImpl<U>::type;
 template <typename U>
-using AssociatedUnitT = AssociatedUnit<U>;
+using AssociatedUnitT [[deprecated("Use `AssociatedUnit` instead (without the `T` suffix).")]] =
+    AssociatedUnit<U>;
 
 template <typename U>
 struct AssociatedUnitForPointsImpl : stdx::type_identity<U> {};
 template <typename U>
 using AssociatedUnitForPoints = typename AssociatedUnitForPointsImpl<U>::type;
 template <typename U>
-using AssociatedUnitForPointsT = AssociatedUnitForPoints<U>;
+using AssociatedUnitForPointsT
+    [[deprecated("Use `AssociatedUnitForPoints` instead (without the `T` suffix).")]] =
+        AssociatedUnitForPoints<U>;
 
 template <template <class, class> class QType, typename U>
 struct AppropriateAssociatedUnitImpl;
@@ -4753,7 +4773,8 @@ struct ComputeCommonUnit;
 template <typename... Us>
 using CommonUnit = typename ComputeCommonUnit<Us...>::type;
 template <typename... Us>
-using CommonUnitT = CommonUnit<Us...>;
+using CommonUnitT [[deprecated("Use `CommonUnit` instead (without the `T` suffix).")]] =
+    CommonUnit<Us...>;
 
 // `CommonPointUnit`: the largest-magnitude, highest-origin unit which is "common" to the units of
 // a collection of `QuantityPoint` instances.
@@ -4779,7 +4800,8 @@ struct ComputeCommonPointUnit;
 template <typename... Us>
 using CommonPointUnit = typename ComputeCommonPointUnit<Us...>::type;
 template <typename... Us>
-using CommonPointUnitT = CommonPointUnit<Us...>;
+using CommonPointUnitT [[deprecated("Use `CommonPointUnit` instead (without the `T` suffix).")]] =
+    CommonPointUnit<Us...>;
 
 template <template <class, class> class QType, typename... Us>
 struct AppropriateCommonUnitImpl;
@@ -4943,7 +4965,8 @@ using UnitProduct =
     UnpackIfSolo<UnitProductPack,
                  PackProduct<UnitProductPack, AsPack<UnitProductPack, UnitPows>...>>;
 template <typename... UnitPows>
-using UnitProductT = UnitProduct<UnitPows...>;
+using UnitProductT [[deprecated("Use `UnitProduct` instead (without the `T` suffix).")]] =
+    UnitProduct<UnitPows...>;
 
 // Raise a Unit to a (possibly rational) Power.
 template <typename U, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
@@ -4951,19 +4974,22 @@ using UnitPower =
     UnpackIfSolo<UnitProductPack,
                  PackPower<UnitProductPack, AsPack<UnitProductPack, U>, ExpNum, ExpDen>>;
 template <typename U, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
-using UnitPowerT = UnitPower<U, ExpNum, ExpDen>;
+using UnitPowerT [[deprecated("Use `UnitPower` instead (without the `T` suffix).")]] =
+    UnitPower<U, ExpNum, ExpDen>;
 
 // Compute the inverse of a unit.
 template <typename U>
 using UnitInverse = UnitPower<U, -1>;
 template <typename U>
-using UnitInverseT = UnitInverse<U>;
+using UnitInverseT [[deprecated("Use `UnitInverse` instead (without the `T` suffix).")]] =
+    UnitInverse<U>;
 
 // Compute the quotient of two units.
 template <typename U1, typename U2>
 using UnitQuotient = UnitProduct<U1, UnitInverse<U2>>;
 template <typename U1, typename U2>
-using UnitQuotientT = UnitQuotient<U1, U2>;
+using UnitQuotientT [[deprecated("Use `UnitQuotient` instead (without the `T` suffix).")]] =
+    UnitQuotient<U1, U2>;
 
 template <typename... Us>
 constexpr bool is_forward_declared_unit_valid(ForwardDeclareUnitProduct<Us...>) {
