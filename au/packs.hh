@@ -49,7 +49,7 @@ struct BaseImpl : stdx::type_identity<T> {};
 template <typename T>
 using Base = typename BaseImpl<T>::type;
 template <typename T>
-using BaseT = Base<T>;
+using BaseT [[deprecated("Use `Base` instead (without the `T` suffix).")]] = Base<T>;
 
 // Type trait for the rational exponent of a type, interpreted as a base power.
 template <typename T>
@@ -57,7 +57,7 @@ struct ExpImpl : stdx::type_identity<std::ratio<1>> {};
 template <typename T>
 using Exp = typename ExpImpl<T>::type;
 template <typename T>
-using ExpT = Exp<T>;
+using ExpT [[deprecated("Use `Exp` instead (without the `T` suffix).")]] = Exp<T>;
 
 // Type trait for treating an arbitrary type as a given type of pack.
 //
@@ -68,7 +68,7 @@ struct AsPackImpl : stdx::type_identity<Pack<T>> {};
 template <template <class... Ts> class Pack, typename T>
 using AsPack = typename AsPackImpl<Pack, T>::type;
 template <template <class... Ts> class Pack, typename T>
-using AsPackT = AsPack<Pack, T>;
+using AsPackT [[deprecated("Use `AsPack` instead (without the `T` suffix).")]] = AsPack<Pack, T>;
 
 // Type trait to remove a Pack enclosing a single item.
 //
@@ -79,7 +79,8 @@ struct UnpackIfSoloImpl;
 template <template <class... Ts> class Pack, typename T>
 using UnpackIfSolo = typename UnpackIfSoloImpl<Pack, T>::type;
 template <template <class... Ts> class Pack, typename T>
-using UnpackIfSoloT = UnpackIfSolo<Pack, T>;
+using UnpackIfSoloT [[deprecated("Use `UnpackIfSolo` instead (without the `T` suffix).")]] =
+    UnpackIfSolo<Pack, T>;
 
 // Trait to define whether two types are in order, based on the total ordering for some pack.
 //
@@ -130,7 +131,9 @@ struct FlatDedupedTypeListImpl;
 template <template <class...> class List, typename... Ts>
 using FlatDedupedTypeList = typename FlatDedupedTypeListImpl<List, AsPack<List, Ts>...>::type;
 template <template <class...> class List, typename... Ts>
-using FlatDedupedTypeListT = FlatDedupedTypeList<List, Ts...>;
+using FlatDedupedTypeListT
+    [[deprecated("Use `FlatDedupedTypeList` instead (without the `T` suffix).")]] =
+        FlatDedupedTypeList<List, Ts...>;
 
 namespace auimpl {
 // Express a base power in its simplest form (base alone if power is 1, or Pow if exp is integral).

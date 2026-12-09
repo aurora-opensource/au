@@ -39,21 +39,25 @@ struct Dimension {
 template <typename... BPs>
 using DimProduct = PackProduct<Dimension, BPs...>;
 template <typename... BPs>
-using DimProductT = DimProduct<BPs...>;
+using DimProductT [[deprecated("Use `DimProduct` instead (without the `T` suffix).")]] =
+    DimProduct<BPs...>;
 template <typename T, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
 using DimPower = PackPower<Dimension, T, ExpNum, ExpDen>;
 template <typename T, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
-using DimPowerT = DimPower<T, ExpNum, ExpDen>;
+using DimPowerT [[deprecated("Use `DimPower` instead (without the `T` suffix).")]] =
+    DimPower<T, ExpNum, ExpDen>;
 
 template <typename T, typename U>
 using DimQuotient = PackQuotient<Dimension, T, U>;
 template <typename T, typename U>
-using DimQuotientT = DimQuotient<T, U>;
+using DimQuotientT [[deprecated("Use `DimQuotient` instead (without the `T` suffix).")]] =
+    DimQuotient<T, U>;
 
 template <typename T>
 using DimInverse = PackInverse<Dimension, T>;
 template <typename T>
-using DimInverseT = DimInverse<T>;
+using DimInverseT [[deprecated("Use `DimInverse` instead (without the `T` suffix).")]] =
+    DimInverse<T>;
 
 template <typename... BP1s, typename... BP2s>
 constexpr auto operator*(Dimension<BP1s...>, Dimension<BP2s...>) {
@@ -80,7 +84,8 @@ struct CommonDimensionImpl;
 template <typename... Dims>
 using CommonDimension = typename CommonDimensionImpl<Dims...>::type;
 template <typename... Dims>
-using CommonDimensionT = CommonDimension<Dims...>;
+using CommonDimensionT [[deprecated("Use `CommonDimension` instead (without the `T` suffix).")]] =
+    CommonDimension<Dims...>;
 
 template <typename... BaseDims>
 struct CommonDimensionImpl<Dimension<BaseDims...>> : stdx::type_identity<Dimension<BaseDims...>> {};
