@@ -52,6 +52,9 @@ cc_test(
 cc_library(
     name = "nholthaus_units",
     hdrs = ["nholthaus_units.hh"],
+    # This header expects the nholthaus library's own header to be included first, so it does not
+    # compile by itself.
+    features = ["-parse_headers"],
     visibility = ["//visibility:public"],
 )
 

@@ -18,6 +18,10 @@ build --incompatible_enable_cc_toolchain_resolution
 # Make git version information available to bazel rules.
 build --workspace_status_command=./tools/bin/workspace_status.sh
 
+# Parse the headers of every library a target depends on.  Without this, the `parse_headers` feature
+# in `REPO.bazel` only reaches a library that gets linked, and a header-only library never is.
+build --process_headers_in_dependencies
+
 # Allow the user to switch to various Clang version for compiling everything.
 build:clang11 --platforms=@//build/platform:clang_11
 build:clang14 --platforms=@//build/platform:clang_14

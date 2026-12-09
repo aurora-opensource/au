@@ -21,6 +21,8 @@ cc_library(
     name = "nholthaus_units",
     hdrs = ["nholthaus_units.hh"],
     deprecation = "Use //au/compatibility:nholthaus_units instead",
+    # The header that this one forwards to does not compile by itself.
+    features = ["-parse_headers"],
     visibility = ["//visibility:public"],
     deps = ["//au/compatibility:nholthaus_units"],
 )
