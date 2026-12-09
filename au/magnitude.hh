@@ -61,22 +61,26 @@ struct Magnitude {
 template <typename... BPs>
 using MagProduct = PackProduct<Magnitude, BPs...>;
 template <typename... BPs>
-using MagProductT = MagProduct<BPs...>;
+using MagProductT [[deprecated("Use `MagProduct` instead (without the `T` suffix).")]] =
+    MagProduct<BPs...>;
 
 template <typename T, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
 using MagPower = PackPower<Magnitude, T, ExpNum, ExpDen>;
 template <typename T, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
-using MagPowerT = MagPower<T, ExpNum, ExpDen>;
+using MagPowerT [[deprecated("Use `MagPower` instead (without the `T` suffix).")]] =
+    MagPower<T, ExpNum, ExpDen>;
 
 template <typename T, typename U>
 using MagQuotient = PackQuotient<Magnitude, T, U>;
 template <typename T, typename U>
-using MagQuotientT = MagQuotient<T, U>;
+using MagQuotientT [[deprecated("Use `MagQuotient` instead (without the `T` suffix).")]] =
+    MagQuotient<T, U>;
 
 template <typename T>
 using MagInverse = PackInverse<Magnitude, T>;
 template <typename T>
-using MagInverseT = MagInverse<T>;
+using MagInverseT [[deprecated("Use `MagInverse` instead (without the `T` suffix).")]] =
+    MagInverse<T>;
 
 // Enable negative magnitudes with a type representing (-1) that appears/disappears under powers.
 struct Negative {};
@@ -192,7 +196,8 @@ struct IntegerPartImpl;
 template <typename MagT>
 using IntegerPart = typename IntegerPartImpl<MagT>::type;
 template <typename MagT>
-using IntegerPartT = IntegerPart<MagT>;
+using IntegerPartT [[deprecated("Use `IntegerPart` instead (without the `T` suffix).")]] =
+    IntegerPart<MagT>;
 
 template <typename MagT>
 struct AbsImpl;
@@ -209,12 +214,14 @@ struct NumeratorImpl;
 template <typename MagT>
 using Numerator = typename NumeratorImpl<MagT>::type;
 template <typename MagT>
-using NumeratorT = Numerator<MagT>;
+using NumeratorT [[deprecated("Use `Numerator` instead (without the `T` suffix).")]] =
+    Numerator<MagT>;
 
 template <typename MagT>
 using Denominator = Numerator<MagInverse<Abs<MagT>>>;
 template <typename MagT>
-using DenominatorT = Denominator<MagT>;
+using DenominatorT [[deprecated("Use `Denominator` instead (without the `T` suffix).")]] =
+    Denominator<MagT>;
 
 template <typename MagT>
 struct IsPositive : std::true_type {};
@@ -284,7 +291,8 @@ struct CommonMagnitudeImpl;
 template <typename... Ms>
 using CommonMagnitude = typename CommonMagnitudeImpl<Ms...>::type;
 template <typename... Ms>
-using CommonMagnitudeT = CommonMagnitude<Ms...>;
+using CommonMagnitudeT [[deprecated("Use `CommonMagnitude` instead (without the `T` suffix).")]] =
+    CommonMagnitude<Ms...>;
 
 // The sum of arbitrarily many `Magnitude` and/or `Zero` types.
 //

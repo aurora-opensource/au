@@ -145,7 +145,8 @@ struct UnitRatioImpl : stdx::type_identity<MagQuotient<auimpl::MagT<U1>, auimpl:
 template <typename U1, typename U2>
 using UnitRatio = typename UnitRatioImpl<U1, U2>::type;
 template <typename U1, typename U2>
-using UnitRatioT = UnitRatio<U1, U2>;
+using UnitRatioT [[deprecated("Use `UnitRatio` instead (without the `T` suffix).")]] =
+    UnitRatio<U1, U2>;
 
 // The sign of a unit: almost always `mag<1>()`, but `-mag<1>()` for "negative" units.
 template <typename U>
@@ -156,14 +157,17 @@ struct AssociatedUnitImpl : stdx::type_identity<U> {};
 template <typename U>
 using AssociatedUnit = typename AssociatedUnitImpl<U>::type;
 template <typename U>
-using AssociatedUnitT = AssociatedUnit<U>;
+using AssociatedUnitT [[deprecated("Use `AssociatedUnit` instead (without the `T` suffix).")]] =
+    AssociatedUnit<U>;
 
 template <typename U>
 struct AssociatedUnitForPointsImpl : stdx::type_identity<U> {};
 template <typename U>
 using AssociatedUnitForPoints = typename AssociatedUnitForPointsImpl<U>::type;
 template <typename U>
-using AssociatedUnitForPointsT = AssociatedUnitForPoints<U>;
+using AssociatedUnitForPointsT
+    [[deprecated("Use `AssociatedUnitForPoints` instead (without the `T` suffix).")]] =
+        AssociatedUnitForPoints<U>;
 
 template <template <class, class> class QType, typename U>
 struct AppropriateAssociatedUnitImpl;
@@ -187,7 +191,8 @@ struct ComputeCommonUnit;
 template <typename... Us>
 using CommonUnit = typename ComputeCommonUnit<Us...>::type;
 template <typename... Us>
-using CommonUnitT = CommonUnit<Us...>;
+using CommonUnitT [[deprecated("Use `CommonUnit` instead (without the `T` suffix).")]] =
+    CommonUnit<Us...>;
 
 // `CommonPointUnit`: the largest-magnitude, highest-origin unit which is "common" to the units of
 // a collection of `QuantityPoint` instances.
@@ -213,7 +218,8 @@ struct ComputeCommonPointUnit;
 template <typename... Us>
 using CommonPointUnit = typename ComputeCommonPointUnit<Us...>::type;
 template <typename... Us>
-using CommonPointUnitT = CommonPointUnit<Us...>;
+using CommonPointUnitT [[deprecated("Use `CommonPointUnit` instead (without the `T` suffix).")]] =
+    CommonPointUnit<Us...>;
 
 template <template <class, class> class QType, typename... Us>
 struct AppropriateCommonUnitImpl;
@@ -377,7 +383,8 @@ using UnitProduct =
     UnpackIfSolo<UnitProductPack,
                  PackProduct<UnitProductPack, AsPack<UnitProductPack, UnitPows>...>>;
 template <typename... UnitPows>
-using UnitProductT = UnitProduct<UnitPows...>;
+using UnitProductT [[deprecated("Use `UnitProduct` instead (without the `T` suffix).")]] =
+    UnitProduct<UnitPows...>;
 
 // Raise a Unit to a (possibly rational) Power.
 template <typename U, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
@@ -385,19 +392,22 @@ using UnitPower =
     UnpackIfSolo<UnitProductPack,
                  PackPower<UnitProductPack, AsPack<UnitProductPack, U>, ExpNum, ExpDen>>;
 template <typename U, std::intmax_t ExpNum, std::intmax_t ExpDen = 1>
-using UnitPowerT = UnitPower<U, ExpNum, ExpDen>;
+using UnitPowerT [[deprecated("Use `UnitPower` instead (without the `T` suffix).")]] =
+    UnitPower<U, ExpNum, ExpDen>;
 
 // Compute the inverse of a unit.
 template <typename U>
 using UnitInverse = UnitPower<U, -1>;
 template <typename U>
-using UnitInverseT = UnitInverse<U>;
+using UnitInverseT [[deprecated("Use `UnitInverse` instead (without the `T` suffix).")]] =
+    UnitInverse<U>;
 
 // Compute the quotient of two units.
 template <typename U1, typename U2>
 using UnitQuotient = UnitProduct<U1, UnitInverse<U2>>;
 template <typename U1, typename U2>
-using UnitQuotientT = UnitQuotient<U1, U2>;
+using UnitQuotientT [[deprecated("Use `UnitQuotient` instead (without the `T` suffix).")]] =
+    UnitQuotient<U1, U2>;
 
 template <typename... Us>
 constexpr bool is_forward_declared_unit_valid(ForwardDeclareUnitProduct<Us...>) {
