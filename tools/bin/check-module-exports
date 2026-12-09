@@ -186,7 +186,7 @@ def _is_excluded(ns, kind, name):
 # Lightweight extraction of namespace-scope declarations.
 
 _TYPE_PAT = re.compile(r"^(?:struct|class)\s+([A-Za-z_]\w*)")
-_ALIAS_PAT = re.compile(r"^using\s+([A-Za-z_]\w*)\s*=")
+_ALIAS_PAT = re.compile(r"^using\s+([A-Za-z_]\w*)\s*(?:\[\[[^\]]*\]\]\s*)?=")
 _VAR_PAT = re.compile(
     r"^(?:AU_DEVICE_VAR\s+)?(?:static\s+)?(?:inline\s+)?constexpr\s+"
     r"(?:auto|const\s+auto|[\w:]+(?:<[^;=]*>)?)\s+"
@@ -218,7 +218,9 @@ def _extract_declarations(path):
         if m:
             yield (ns, "type", m.group(1))
             continue
-        m = _ALIAS_PAT.match(line)
+        # Alias declarations may wrap (e.g., a long `[[deprecated(...)]]` attribute), so join
+        # with the following lines for matching.
+        m = _ALIAS_PAT.match(" ".join(lines[idx : idx + 3]))
         if m:
             yield (ns, "alias", m.group(1))
             continue
