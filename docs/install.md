@@ -197,15 +197,37 @@ bazel_dep(name = "au", version = "0.5.1")
 
 At this point, the Au library is installed, and you can use it in your project!
 
-Here are the headers provided by each Au target.  To use, add the entry from the "Dependency" column
-to your `deps` attribute, and include the appropriate files.
+Here are the Au targets you may need to depend on, and the headers each one provides.  To use, add
+the entry from the "Dependency" column to your `deps` attribute in order to include the appropriate
+files.
 
 | Dependency | Headers provided | Notes |
 |------------|------------------|-------|
-| `@au//au` | `"au/au.hh"`<br>`"au/fwd.hh"`<br>`"au/units/*.hh"`<br>`"au/units/*_fwd.hh"`<br>`"au/units/literals/*.hh"`<br>`"au/constants/*.hh"` | Core library functionality.  See [all available units](https://github.com/aurora-opensource/au/tree/main/au/units), [unit literals](./reference/constant.md#unit-literals), and [constants](./reference/constant.md#built-in) |
+| `@au//au` | `"au/au.hh"` | Core library functionality |
+| `@au//au:units` | `"au/units/*.hh"`<br>`"au/units/*_fwd.hh"` | See [all available units](https://github.com/aurora-opensource/au/tree/main/au/units) |
+| `@au//au:units_literals` | `"au/units/literals/*.hh"` | See [unit literals](./reference/constant.md#unit-literals) |
+| `@au//au:constants` | `"au/constants/*.hh"` | See [constants](./reference/constant.md#built-in) |
+| `@au//au:fwd` | `"au/fwd.hh"` | [Forward declarations](./howto/forward-declarations.md) of the core library types |
 | `@au//au:io` | `"au/io.hh"` | `operator<<` support |
 | `@au//au:std_format` | `"au/std_format.hh"` | `std::format` support[^1] |
 | `@au//au:testing` | `"au/testing.hh"` | Utilities for writing googletest tests<br>_Note:_ `testonly = True` |
+
+Depend on every target whose headers you include, even though `@au//au` itself depends on `:units`,
+`:units_literals`, and `:constants`.  Bazel's
+[`layering_check`](https://bazel.build/reference/be/c-cpp#hdrs) feature rejects an `#include` of a
+header that only reaches your target through another dependency.  A typical target includes
+`"au/au.hh"` and a few unit headers, so it needs two entries:
+
+```bazel
+cc_library(
+    name = "my_library",
+    hdrs = ["my_library.hh"],
+    deps = [
+        "@au//au",
+        "@au//au:units",
+    ],
+)
+```
 
 ##### Legacy `WORKSPACE`
 
