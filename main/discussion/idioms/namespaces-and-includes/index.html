@@ -2929,6 +2929,14 @@ be a strongly justified tradeoff.  Consider the following:</p>
 </ol>
 <p>The pattern should quickly become clear: <code>"au/au.hh"</code> for the core, and one <em>easily guessable</em>
 header for each specific unit, literal, or constant that you actually use.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Under Bazel, each of these folders is a separate dependency as well: <code>@au//au:units</code>,
+<code>@au//au:units_literals</code>, and <code>@au//au:constants</code>, next to <code>@au//au</code> for <code>"au/au.hh"</code>.  Add
+each one whose headers you include to your <code>deps</code>.  Under CMake, the single <code>Au::au</code> target
+provides all of them, and you only need the <code>#include</code>.  See the <a href="../../../install/">installation
+instructions</a> for the full table.</p>
+</div>
 <h3 id="optional-feature-headers">Optional feature headers<a class="headerlink" href="#optional-feature-headers" title="Permanent link">&para;</a></h3>
 <p>A few pieces of functionality live behind their own header, because not every project wants to pay
 for them:</p>
