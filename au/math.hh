@@ -61,6 +61,14 @@ AU_DEVICE_FUNC auto in_radians(Quantity<U, R> q) {
     return q.template in<PromotedT>(radians);
 }
 
+// `Constant` has no rep of its own, so we use `double`, just as the STL does for integral inputs.
+template <typename U>
+AU_DEVICE_FUNC auto in_radians(Constant<U> c) {
+    static_assert(HasSameDimension<U, Radians>{},
+                  "Can only use trig functions with Angle-dimensioned Constant instances");
+    return c.template in<double>(radians);
+}
+
 template <typename T>
 AU_DEVICE_FUNC constexpr T int_pow_impl(T x, int exp) {
     if (exp < 0) {
@@ -214,6 +222,12 @@ AU_DEVICE_FUNC constexpr auto copysign(Quantity<U1, R1> mag, Quantity<U2, R2> sg
 template <typename U, typename R>
 AU_DEVICE_FUNC auto cos(Quantity<U, R> q) {
     return std::cos(auimpl::in_radians(q));
+}
+
+// Wrapper for std::cos() which accepts an angle `Constant`.
+template <typename U>
+AU_DEVICE_FUNC auto cos(Constant<U> c) {
+    return std::cos(auimpl::in_radians(c));
 }
 
 // The floating point remainder of two values of the same dimension.
@@ -1051,6 +1065,12 @@ AU_DEVICE_FUNC auto sin(Quantity<U, R> q) {
     return std::sin(auimpl::in_radians(q));
 }
 
+// Wrapper for std::sin() which accepts an angle `Constant`.
+template <typename U>
+AU_DEVICE_FUNC auto sin(Constant<U> c) {
+    return std::sin(auimpl::in_radians(c));
+}
+
 // Wrapper for std::sqrt() which handles Quantity types.
 template <typename U, typename R>
 AU_DEVICE_FUNC auto sqrt(Quantity<U, R> q) {
@@ -1061,6 +1081,12 @@ AU_DEVICE_FUNC auto sqrt(Quantity<U, R> q) {
 template <typename U, typename R>
 AU_DEVICE_FUNC auto tan(Quantity<U, R> q) {
     return std::tan(auimpl::in_radians(q));
+}
+
+// Wrapper for std::tan() which accepts an angle `Constant`.
+template <typename U>
+AU_DEVICE_FUNC auto tan(Constant<U> c) {
+    return std::tan(auimpl::in_radians(c));
 }
 
 }  // namespace au

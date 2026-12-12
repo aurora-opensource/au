@@ -402,6 +402,13 @@ TEST(Cos, GivesCorrectAnswersForInputsInDegrees) {
     EXPECT_THAT(cos(degrees(90)), DoubleNear(0.0, TOL));
 }
 
+TEST(Cos, SupportsConstants) {
+    constexpr auto TOL = 1e-15;
+    EXPECT_THAT(cos(make_constant(revolutions)), DoubleNear(1.0, TOL));
+    EXPECT_THAT(cos(make_constant(degrees * mag<60>())), DoubleNear(0.5, TOL));
+    EXPECT_THAT(cos(make_constant(radians)), SameTypeAndValue(std::cos(1.0)));
+}
+
 // Our `fmod` and `remainder` overloads mix conversions and computations.
 //
 // If their inputs have the same unit, then there is no conversion, only computation.  In that case,
@@ -758,6 +765,13 @@ TEST(Sin, GivesCorrectAnswersForInputsInDegrees) {
     EXPECT_THAT(sin(degrees(90)), DoubleNear(1.0, TOL));
 }
 
+TEST(Sin, SupportsConstants) {
+    constexpr auto TOL = 1e-15;
+    EXPECT_THAT(sin(make_constant(revolutions / mag<4>())), DoubleNear(1.0, TOL));
+    EXPECT_THAT(sin(make_constant(degrees * mag<30>())), DoubleNear(0.5, TOL));
+    EXPECT_THAT(sin(make_constant(radians)), SameTypeAndValue(std::sin(1.0)));
+}
+
 TEST(Mean, QuantityMeanGivesCommonUnit) {
     EXPECT_THAT(mean(feet(1), inches(12), yards(2)), SameTypeAndValue(inches(32)));
 }
@@ -825,6 +839,13 @@ TEST(Tan, SameAsStdTanForNumericTypes) {
 TEST(Tan, GivesSameAnswersAsRawNumbersButInStrongTypes) {
     EXPECT_THAT(tan(radians(1.23)), SameTypeAndValue(std::tan(1.23)));
     EXPECT_THAT(tan(radians(4.56f)), SameTypeAndValue(std::tan(4.56f)));
+}
+
+TEST(Tan, SupportsConstants) {
+    constexpr auto TOL = 1e-15;
+    EXPECT_THAT(tan(make_constant(revolutions / mag<8>())), DoubleNear(1.0, TOL));
+    EXPECT_THAT(tan(make_constant(degrees * mag<60>())), DoubleNear(std::sqrt(3.0), TOL));
+    EXPECT_THAT(tan(make_constant(radians)), SameTypeAndValue(std::tan(1.0)));
 }
 
 TEST(Arccos, TypeDependsOnInputType) {

@@ -327,9 +327,9 @@ of the input quantity's value.
 #### `sin`, `cos`, `tan`
 
 The value of the named trigonometric function ($\sin$, $\cos$, or $\tan$), evaluated at an input
-`Quantity` representing an angle.
+`Quantity` or `Constant` representing an angle.
 
-If called with any `Quantity` which is not an angle, we produce a hard compiler error.
+If called with any `Quantity` or `Constant` which is not an angle, we produce a hard compiler error.
 
 **Signatures:**
 
@@ -340,17 +340,26 @@ If called with any `Quantity` which is not an angle, we produce a hard compiler 
 template <typename U, typename R>
 auto sin(Quantity<U, R> q);
 
+template <typename U>
+auto sin(Constant<U> c);
+
 //
 // cos()
 //
 template <typename U, typename R>
 auto cos(Quantity<U, R> q);
 
+template <typename U>
+auto cos(Constant<U> c);
+
 //
 // tan()
 //
 template <typename U, typename R>
 auto tan(Quantity<U, R> q);
+
+template <typename U>
+auto tan(Constant<U> c);
 ```
 
 **Returns:** The result of converting the input to `Radians`, and then calling the corresponding STL
@@ -360,6 +369,9 @@ In converting to radians, we mirror the corresponding STL functions in how we ha
 floating point rep (`float`, `double`, and so on), the return type is the `rep`.  For integral
 inputs (`int`, `uint32_t`, and so on), we cast to `double` and return `double`.  See, for instance,
 the [`std::sin` documentation](https://en.cppreference.com/w/cpp/numeric/math/sin).
+
+Since a `Constant` has no rep of its own, `Constant` inputs are converted to radians in `double`,
+and the result is a `double`.
 
 ??? example "Example: using angles of integer degrees"
     This example is taken from a test case in the library.
