@@ -36,6 +36,11 @@ TEST(StaticCast, PerformsStaticCast) {
     EXPECT_THAT((StaticCast<int16_t, float>::apply_to(int16_t{123})), SameTypeAndValue(123.0f));
 }
 
+TEST(StaticCast, WithInputTypeChangesSourceTypeButKeepsDestinationType) {
+    StaticAssertTypeEq<WithInputType<int64_t, StaticCast<int16_t, float>>,
+                       StaticCast<int64_t, float>>();
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `ImplicitConversion` section:
 
@@ -48,6 +53,11 @@ TEST(ImplicitConversion, PerformsImplicitConversion) {
     EXPECT_THAT((ImplicitConversion<int16_t, double>::apply_to(int16_t{123})),
                 SameTypeAndValue(123.0));
     EXPECT_THAT((ImplicitConversion<float, double>::apply_to(1.25f)), SameTypeAndValue(1.25));
+}
+
+TEST(ImplicitConversion, WithInputTypeChangesSourceTypeButKeepsDestinationType) {
+    StaticAssertTypeEq<WithInputType<float, ImplicitConversion<int16_t, double>>,
+                       ImplicitConversion<float, double>>();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -70,6 +80,13 @@ TEST(MultiplyTypeBy, IntegerTypeCanBeMultipliedByIntegerMag) {
                 SameTypeAndValue(PromotedType<int16_t>{6}));
 }
 
+TEST(MultiplyTypeBy, WithInputTypeChangesTypeButKeepsMagnitude) {
+    StaticAssertTypeEq<WithInputType<int64_t, MultiplyTypeBy<int16_t, decltype(-mag<2>())>>,
+                       MultiplyTypeBy<int64_t, decltype(-mag<2>())>>();
+    StaticAssertTypeEq<WithInputType<double, MultiplyTypeBy<int, Magnitude<>>>,
+                       MultiplyTypeBy<double, Magnitude<>>>();
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `DivideTypeByInteger` section:
 
@@ -89,6 +106,11 @@ TEST(DivideTypeByInteger, OutputTypeIsResultOfDivision) {
 TEST(DivideTypeByInteger, IntegerTypeCanBeDividedByIntegerMag) {
     EXPECT_THAT((DivideTypeByInteger<uint16_t, decltype(mag<3>())>::apply_to(uint16_t{16})),
                 SameTypeAndValue(PromotedType<uint16_t>{5}));
+}
+
+TEST(DivideTypeByInteger, WithInputTypeChangesTypeButKeepsMagnitude) {
+    StaticAssertTypeEq<WithInputType<int64_t, DivideTypeByInteger<uint8_t, decltype(-mag<3>())>>,
+                       DivideTypeByInteger<int64_t, decltype(-mag<3>())>>();
 }
 
 TEST(DivideTypeByInteger, IntegerTypeDividedByIntegerTooBigToRepresentGivesZero) {
@@ -146,6 +168,35 @@ TEST(OpSequence, EliminatesRedundantOperations) {
                    OpSequence<MultiplyTypeBy<float, decltype(mag<2>())>>,
                    OpSequence<>>,
         OpSequence<StaticCast<int, float>, MultiplyTypeBy<float, decltype(mag<2>())>>>();
+}
+
+TEST(OpSequence, WithInputTypeOfSingleOpSequenceChangesThatOp) {
+    StaticAssertTypeEq<WithInputType<float, OpSequence<MultiplyTypeBy<int, decltype(mag<2>())>>>,
+                       OpSequence<MultiplyTypeBy<float, decltype(mag<2>())>>>();
+}
+
+TEST(OpSequence, WithInputTypeFlowsThroughOpsUntilACastFixesTheType) {
+    using Original = OpSequence<MultiplyTypeBy<int, decltype(mag<2>())>,
+                                DivideTypeByInteger<int, decltype(mag<3>())>,
+                                StaticCast<int, int8_t>,
+                                MultiplyTypeBy<int8_t, decltype(mag<5>())>>;
+
+    // The new input type flows through multiply and divide, and stops at the cast, whose
+    // destination type is fixed.  Every op after the cast is unchanged.
+    StaticAssertTypeEq<WithInputType<int64_t, Original>,
+                       OpSequence<MultiplyTypeBy<int64_t, decltype(mag<2>())>,
+                                  DivideTypeByInteger<int64_t, decltype(mag<3>())>,
+                                  StaticCast<int64_t, int8_t>,
+                                  MultiplyTypeBy<int8_t, decltype(mag<5>())>>>();
+}
+
+TEST(OpSequence, WithInputTypeUpdatesLaterInputTypesToMatchNewOutputTypes) {
+    // `int16_t * 2` gives `int`, but `double * 2` gives `double`: the next op must take `double`.
+    StaticAssertTypeEq<
+        WithInputType<
+            double,
+            OpSequence<MultiplyTypeBy<int16_t, decltype(mag<2>())>, StaticCast<int, float>>>,
+        OpSequence<MultiplyTypeBy<double, decltype(mag<2>())>, StaticCast<double, float>>>();
 }
 
 }  // namespace
