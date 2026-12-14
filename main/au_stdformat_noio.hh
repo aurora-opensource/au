@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-61-g0f02ccfe
+// Version identifier: 0.6.0-base-62-g8fa73c49
 // <iostream> support: EXCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -6021,6 +6021,17 @@ template <typename Op>
 using OpOutput = typename OpOutputImpl<Op>::type;
 
 //
+// `WithInputType<T, Op>` is the same operation as `Op`, but taking an input of type `T`.
+//
+// NOTE: there is no `WithOutputType<T, Op>` because the output type is determined by the input type
+// and the operation, in general.  It's not a free parameter.
+//
+template <typename T, typename Op>
+struct WithInputTypeImpl;
+template <typename T, typename Op>
+using WithInputType = typename WithInputTypeImpl<T, Op>::type;
+
+//
 // `StaticCast<T, U>` represents an operation that converts from `T` to `U` via `static_cast`.
 //
 template <typename T, typename U>
@@ -6070,6 +6081,10 @@ struct OpInputImpl<StaticCast<T, U>> : stdx::type_identity<T> {};
 template <typename T, typename U>
 struct OpOutputImpl<StaticCast<T, U>> : stdx::type_identity<U> {};
 
+// `WithInputType`:
+template <typename T, typename U, typename NewT>
+struct WithInputTypeImpl<NewT, StaticCast<T, U>> : stdx::type_identity<StaticCast<NewT, U>> {};
+
 // `StaticCast<T, U>` operation:
 //
 // This is an eager (materializing) operation: it produces a fresh `U`.  We take the input by
@@ -6093,6 +6108,11 @@ template <typename T, typename U>
 struct OpInputImpl<ImplicitConversion<T, U>> : stdx::type_identity<T> {};
 template <typename T, typename U>
 struct OpOutputImpl<ImplicitConversion<T, U>> : stdx::type_identity<U> {};
+
+// `WithInputType`:
+template <typename T, typename U, typename NewT>
+struct WithInputTypeImpl<NewT, ImplicitConversion<T, U>>
+    : stdx::type_identity<ImplicitConversion<NewT, U>> {};
 
 // `ImplicitConversion<T, U>` operation:
 //
@@ -6120,6 +6140,11 @@ struct OpOutputImpl<MultiplyTypeBy<T, M>>
 // Identity magnitude preserves type.
 template <typename T>
 struct OpOutputImpl<MultiplyTypeBy<T, Magnitude<>>> : stdx::type_identity<T> {};
+
+// `WithInputType`:
+template <typename T, typename M, typename NewT>
+struct WithInputTypeImpl<NewT, MultiplyTypeBy<T, M>>
+    : stdx::type_identity<MultiplyTypeBy<NewT, M>> {};
 
 // `MultiplyTypeBy<T, M>` operation:
 template <typename T, typename Mag>
@@ -6154,6 +6179,11 @@ struct OpInputImpl<DivideTypeByInteger<T, M>> : stdx::type_identity<T> {};
 template <typename T, typename M>
 struct OpOutputImpl<DivideTypeByInteger<T, M>>
     : stdx::type_identity<decltype(std::declval<T>() / std::declval<RealPart<T>>())> {};
+
+// `WithInputType`:
+template <typename T, typename M, typename NewT>
+struct WithInputTypeImpl<NewT, DivideTypeByInteger<T, M>>
+    : stdx::type_identity<DivideTypeByInteger<NewT, M>> {};
 
 template <typename T, typename M, MagRepresentationOutcome MagOutcome>
 struct DivideTypeByIntegerImpl {
@@ -6192,6 +6222,17 @@ struct OpOutputImpl<OpSequenceImpl<Op, Ops...>>
     : stdx::type_identity<OpOutput<OpSequence<Ops...>>> {};
 template <typename OnlyOp>
 struct OpOutputImpl<OpSequenceImpl<OnlyOp>> : stdx::type_identity<OpOutput<OnlyOp>> {};
+
+// `WithInputType`: the first op takes the new input type, and each later op takes the output type
+// of the (new) op before it.
+template <typename NewT, typename OnlyOp>
+struct WithInputTypeImpl<NewT, OpSequenceImpl<OnlyOp>>
+    : stdx::type_identity<OpSequence<WithInputType<NewT, OnlyOp>>> {};
+template <typename NewT, typename Op, typename... Ops>
+struct WithInputTypeImpl<NewT, OpSequenceImpl<Op, Ops...>>
+    : stdx::type_identity<
+          OpSequence<WithInputType<NewT, Op>,
+                     WithInputType<OpOutput<WithInputType<NewT, Op>>, OpSequenceImpl<Ops...>>>> {};
 
 // We thread the value through the chain by forwarding reference.  Each step's result is a prvalue
 // (for eager steps) or a lazy expression referring to a still-live operand; forwarding lets the
