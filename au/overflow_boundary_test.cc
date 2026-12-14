@@ -27,6 +27,8 @@ using ::testing::IsFalse;
 using ::testing::IsTrue;
 using ::testing::StaticAssertTypeEq;
 
+using namespace ::au::au_literals;
+
 namespace au {
 namespace auimpl {
 namespace {
@@ -62,6 +64,16 @@ constexpr MultiplyTypeBy<T, M> multiply_type_by(M) {
 template <typename T, typename M>
 constexpr DivideTypeByInteger<T, M> divide_type_by_integer(M) {
     return DivideTypeByInteger<T, M>{};
+}
+
+// Arithmetic ops never promote (see `RequirePromotedInput`), so to apply one to a type smaller than
+// `int`, we cast to the promoted type first.
+template <typename T, typename Op>
+using AfterPromoting = OpSequence<StaticCast<T, PromotedType<T>>, Op>;
+
+template <typename T, typename Op>
+constexpr AfterPromoting<T, Op> after_promoting(Op) {
+    return AfterPromoting<T, Op>{};
 }
 
 template <typename Op>
@@ -865,9 +877,10 @@ TYPED_TEST(CastLikeOpTest, MaxGoodForComplexOfTProvidesAnswerAsT) {
 //
 
 TEST(MultiplyTypeBy, MinGoodForUnsignedIsAlwaysZero) {
-    EXPECT_THAT(min_good_value(multiply_type_by<uint8_t>(mag<1>())), SameTypeAndValue(uint8_t{0}));
+    EXPECT_THAT(min_good_value(after_promoting<uint8_t>(multiply_type_by<int>(mag<1>()))),
+                SameTypeAndValue(uint8_t{0}));
 
-    EXPECT_THAT(min_good_value(multiply_type_by<uint16_t>(mag<123>())),
+    EXPECT_THAT(min_good_value(after_promoting<uint16_t>(multiply_type_by<int>(mag<123>()))),
                 SameTypeAndValue(uint16_t{0}));
 
     EXPECT_THAT(min_good_value(multiply_type_by<uint32_t>(mag<1>() / mag<234>())),
@@ -884,22 +897,30 @@ TEST(MultiplyTypeBy, MinGoodForUnsignedIsAlwaysZero) {
 }
 
 TEST(MultiplyTypeBy, MinGoodForUnlimitedSignedTimesPosIntIsLowerLimitDivByMag) {
-    EXPECT_THAT(min_good_value(multiply_type_by<int8_t>(mag<1>())), SameTypeAndValue(int8_t{-128}));
+    // Lower limit: -2^31.
+    EXPECT_THAT(min_good_value(multiply_type_by<int32_t>(1_mag)),
+                SameTypeAndValue(std::numeric_limits<int32_t>::lowest()));
 
-    EXPECT_THAT(min_good_value(multiply_type_by<int8_t>(mag<64>())), SameTypeAndValue(int8_t{-2}));
+    EXPECT_THAT(min_good_value(multiply_type_by<int32_t>(pow<30>(2_mag))),
+                SameTypeAndValue(int32_t{-2}));
 
-    EXPECT_THAT(min_good_value(multiply_type_by<int8_t>(mag<65>())), SameTypeAndValue(int8_t{-1}));
+    EXPECT_THAT(min_good_value(multiply_type_by<int32_t>(pow<30>(2_mag) + 1_mag)),
+                SameTypeAndValue(int32_t{-1}));
 
-    EXPECT_THAT(min_good_value(multiply_type_by<int8_t>(mag<127>())), SameTypeAndValue(int8_t{-1}));
+    EXPECT_THAT(min_good_value(multiply_type_by<int32_t>(pow<31>(2_mag) - 1_mag)),
+                SameTypeAndValue(int32_t{-1}));
 }
 
 TEST(MultiplyTypeBy, MinGoodForUnlimitedSignedTimesNegativeIntIsUpperLimitDivByMag) {
-    EXPECT_THAT(min_good_value(multiply_type_by<int8_t>(-mag<1>())),
-                SameTypeAndValue(int8_t{-127}));
+    // Upper limit: 2^31 - 1.
+    EXPECT_THAT(min_good_value(multiply_type_by<int32_t>(-1_mag)),
+                SameTypeAndValue(int32_t{-std::numeric_limits<int32_t>::max()}));
 
-    EXPECT_THAT(min_good_value(multiply_type_by<int8_t>(-mag<63>())), SameTypeAndValue(int8_t{-2}));
+    EXPECT_THAT(min_good_value(multiply_type_by<int32_t>(-(pow<30>(2_mag) - 1_mag))),
+                SameTypeAndValue(int32_t{-2}));
 
-    EXPECT_THAT(min_good_value(multiply_type_by<int8_t>(-mag<64>())), SameTypeAndValue(int8_t{-1}));
+    EXPECT_THAT(min_good_value(multiply_type_by<int32_t>(-pow<30>(2_mag))),
+                SameTypeAndValue(int32_t{-1}));
 }
 
 TEST(MultiplyTypeBy, MinGoodForUnlimitedFloatTimesPosIrrationalBiggerThanOneIsLowerLimitDivByMag) {
@@ -1060,51 +1081,65 @@ TEST(MultiplyTypeBy, MinGoodForComplexOfTProvidesAnswerAsT) {
 //
 
 TEST(MultiplyTypeBy, MaxGoodForUnsignedIsAlwaysZeroIfMagIsNegative) {
-    EXPECT_THAT(max_good_value(multiply_type_by<uint8_t>(-mag<1>())), SameTypeAndValue(uint8_t{0}));
+    EXPECT_THAT(max_good_value(multiply_type_by<uint32_t>(-mag<1>())),
+                SameTypeAndValue(uint32_t{0}));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<uint16_t>(-mag<123>())),
-                SameTypeAndValue(uint16_t{0}));
+    EXPECT_THAT(max_good_value(multiply_type_by<uint64_t>(-mag<123>())),
+                SameTypeAndValue(uint64_t{0}));
 
     EXPECT_THAT(max_good_value(multiply_type_by<uint32_t>(-mag<1>() / mag<234>())),
                 SameTypeAndValue(uint32_t{0}));
 }
 
 TEST(MultiplyTypeBy, MaxGoodForUnlimitedUnsignedTimesPosIntIsUpperLimitDivByMag) {
-    EXPECT_THAT(max_good_value(multiply_type_by<uint8_t>(mag<1>())),
-                SameTypeAndValue(uint8_t{255}));
+    // Upper limit: 2^32 - 1.
+    EXPECT_THAT(max_good_value(multiply_type_by<uint32_t>(1_mag)),
+                SameTypeAndValue(std::numeric_limits<uint32_t>::max()));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<uint8_t>(mag<127>())),
-                SameTypeAndValue(uint8_t{2}));
+    EXPECT_THAT(max_good_value(multiply_type_by<uint32_t>(pow<31>(2_mag) - 1_mag)),
+                SameTypeAndValue(uint32_t{2}));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<uint8_t>(mag<128>())),
-                SameTypeAndValue(uint8_t{1}));
+    EXPECT_THAT(max_good_value(multiply_type_by<uint32_t>(pow<31>(2_mag))),
+                SameTypeAndValue(uint32_t{1}));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<uint8_t>(mag<255>())),
-                SameTypeAndValue(uint8_t{1}));
+    EXPECT_THAT(max_good_value(multiply_type_by<uint32_t>(pow<32>(2_mag) - 1_mag)),
+                SameTypeAndValue(uint32_t{1}));
 }
 
 TEST(MultiplyTypeBy, MaxGoodForUnlimitedSignedTimesPosIntIsUpperLimitDivByMag) {
-    EXPECT_THAT(max_good_value(multiply_type_by<int8_t>(mag<1>())), SameTypeAndValue(int8_t{127}));
+    // Upper limit: 2^31 - 1.
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(1_mag)),
+                SameTypeAndValue(std::numeric_limits<int32_t>::max()));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<int8_t>(mag<63>())), SameTypeAndValue(int8_t{2}));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(pow<30>(2_mag) - 1_mag)),
+                SameTypeAndValue(int32_t{2}));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<int8_t>(mag<64>())), SameTypeAndValue(int8_t{1}));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(pow<30>(2_mag))),
+                SameTypeAndValue(int32_t{1}));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<int8_t>(mag<127>())), SameTypeAndValue(int8_t{1}));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(pow<31>(2_mag) - 1_mag)),
+                SameTypeAndValue(int32_t{1}));
 }
 
 TEST(MultiplyTypeBy, MaxGoodForUnlimitedSignedTimesNegIntIsLowerLimitDivByMag) {
-    EXPECT_THAT(max_good_value(multiply_type_by<int8_t>(-mag<1>())), SameTypeAndValue(int8_t{127}));
+    // Lower limit: -2^31.
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(-1_mag)),
+                SameTypeAndValue(std::numeric_limits<int32_t>::max()));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<int8_t>(-mag<2>())), SameTypeAndValue(int8_t{64}));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(-2_mag)),
+                SameTypeAndValue(int32_t{1 << 30}));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<int8_t>(-mag<64>())), SameTypeAndValue(int8_t{2}));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(-pow<30>(2_mag))),
+                SameTypeAndValue(int32_t{2}));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<int8_t>(-mag<65>())), SameTypeAndValue(int8_t{1}));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(-(pow<30>(2_mag) + 1_mag))),
+                SameTypeAndValue(int32_t{1}));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<int8_t>(-mag<127>())), SameTypeAndValue(int8_t{1}));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(-(pow<31>(2_mag) - 1_mag))),
+                SameTypeAndValue(int32_t{1}));
 
-    EXPECT_THAT(max_good_value(multiply_type_by<int8_t>(-mag<128>())), SameTypeAndValue(int8_t{1}));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(-pow<31>(2_mag))),
+                SameTypeAndValue(int32_t{1}));
 }
 
 TEST(MultiplyTypeBy, MaxGoodForUnlimitedFloatTimesPosIrrationalBiggerThanOneIsUpperLimitDivByMag) {
@@ -1286,10 +1321,10 @@ TEST(MultiplyTypeBy, MaxGoodForComplexOfTProvidesAnswerAsT) {
 //
 
 TEST(DivideTypeByInteger, MinGoodForUnsignedIsAlwaysZero) {
-    EXPECT_THAT(min_good_value(divide_type_by_integer<uint8_t>(mag<1>())),
+    EXPECT_THAT(min_good_value(after_promoting<uint8_t>(divide_type_by_integer<int>(mag<1>()))),
                 SameTypeAndValue(uint8_t{0}));
 
-    EXPECT_THAT(min_good_value(divide_type_by_integer<uint16_t>(mag<123>())),
+    EXPECT_THAT(min_good_value(after_promoting<uint16_t>(divide_type_by_integer<int>(mag<123>()))),
                 SameTypeAndValue(uint16_t{0}));
 }
 
@@ -1298,14 +1333,17 @@ TEST(DivideTypeByInteger, MinGoodForSignedDivByPosIntIsCappedLowerLimitTimesMagI
         static constexpr int8_t lower() { return -16; }
     };
 
-    EXPECT_THAT(min_good_value(divide_type_by_integer<int8_t>(mag<2>()), I8LowerLimitMinus16{}),
+    EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<2>())),
+                               I8LowerLimitMinus16{}),
                 SameTypeAndValue(int8_t{-32}));
 
-    EXPECT_THAT(min_good_value(divide_type_by_integer<int8_t>(mag<8>()), I8LowerLimitMinus16{}),
+    EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<8>())),
+                               I8LowerLimitMinus16{}),
                 SameTypeAndValue(int8_t{-128}));
 
     // Clamped case.
-    EXPECT_THAT(min_good_value(divide_type_by_integer<int8_t>(mag<9>()), I8LowerLimitMinus16{}),
+    EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<9>())),
+                               I8LowerLimitMinus16{}),
                 SameTypeAndValue(int8_t{-128}));
 }
 
@@ -1314,14 +1352,17 @@ TEST(DivideTypeByInteger, MinGoodForSignedDivByNegativeIntIsCappedUpperLimitTime
         static constexpr int8_t upper() { return 16; }
     };
 
-    EXPECT_THAT(min_good_value(divide_type_by_integer<int8_t>(-mag<2>()), I8UpperLimit16{}),
+    EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<2>())),
+                               I8UpperLimit16{}),
                 SameTypeAndValue(int8_t{-32}));
 
-    EXPECT_THAT(min_good_value(divide_type_by_integer<int8_t>(-mag<8>()), I8UpperLimit16{}),
+    EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<8>())),
+                               I8UpperLimit16{}),
                 SameTypeAndValue(int8_t{-128}));
 
     // Clamped case.
-    EXPECT_THAT(min_good_value(divide_type_by_integer<int8_t>(-mag<9>()), I8UpperLimit16{}),
+    EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<9>())),
+                               I8UpperLimit16{}),
                 SameTypeAndValue(int8_t{-128}));
 }
 
@@ -1381,35 +1422,36 @@ TEST(DivideTypeByInteger, MinGoodForComplexOfTProvidesAnswerAsT) {
 //
 
 TEST(DivideTypeByInteger, MaxGoodForUnsignedIsAlwaysZeroIfMagIsNegative) {
-    EXPECT_THAT(max_good_value(divide_type_by_integer<uint8_t>(-mag<1>())),
-                SameTypeAndValue(uint8_t{0}));
+    EXPECT_THAT(max_good_value(divide_type_by_integer<uint32_t>(-mag<1>())),
+                SameTypeAndValue(uint32_t{0}));
 
-    EXPECT_THAT(max_good_value(divide_type_by_integer<uint16_t>(-mag<123>())),
-                SameTypeAndValue(uint16_t{0}));
+    EXPECT_THAT(max_good_value(divide_type_by_integer<uint64_t>(-mag<123>())),
+                SameTypeAndValue(uint64_t{0}));
 }
 
 TEST(DivideTypeByInteger, MaxGoodForUnlimitedUnsignedDivByPosIntIsUpperLimit) {
-    EXPECT_THAT(max_good_value(divide_type_by_integer<uint8_t>(mag<1>())),
+    EXPECT_THAT(max_good_value(after_promoting<uint8_t>(divide_type_by_integer<int>(mag<1>()))),
                 SameTypeAndValue(uint8_t{255}));
 
-    EXPECT_THAT(max_good_value(divide_type_by_integer<uint8_t>(mag<2>())),
+    EXPECT_THAT(max_good_value(after_promoting<uint8_t>(divide_type_by_integer<int>(mag<2>()))),
                 SameTypeAndValue(uint8_t{255}));
 
-    EXPECT_THAT(max_good_value(divide_type_by_integer<uint8_t>(mag<8>())),
+    EXPECT_THAT(max_good_value(after_promoting<uint8_t>(divide_type_by_integer<int>(mag<8>()))),
                 SameTypeAndValue(uint8_t{255}));
 
-    EXPECT_THAT(max_good_value(divide_type_by_integer<uint8_t>(mag<255>())),
+    EXPECT_THAT(max_good_value(after_promoting<uint8_t>(divide_type_by_integer<int>(mag<255>()))),
                 SameTypeAndValue(uint8_t{255}));
 }
 
 TEST(DivideTypeByInteger, MaxGoodForIntDivByTooBigNumberIsUpperLimitOfType) {
-    EXPECT_THAT(max_good_value(divide_type_by_integer<int8_t>(mag<128>())),
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<128>()))),
                 SameTypeAndValue(int8_t{127}));
 
     struct Int8UpperLimit50 : NoLowerLimit<int8_t> {
         static constexpr int8_t upper() { return 50; }
     };
-    EXPECT_THAT(max_good_value(divide_type_by_integer<int8_t>(mag<128>()), Int8UpperLimit50{}),
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<128>())),
+                               Int8UpperLimit50{}),
                 SameTypeAndValue(int8_t{127}));
 }
 
@@ -1435,16 +1477,20 @@ TEST(DivideTypeByInteger, MaxGoodForSignedDivByPosIntIsCappedUpperLimitTimesMagI
         static constexpr int8_t upper() { return 16; }
     };
 
-    EXPECT_THAT(max_good_value(divide_type_by_integer<int8_t>(mag<2>()), I8UpperLimit16{}),
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<2>())),
+                               I8UpperLimit16{}),
                 SameTypeAndValue(int8_t{32}));
 
-    EXPECT_THAT(max_good_value(divide_type_by_integer<int8_t>(mag<7>()), I8UpperLimit16{}),
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<7>())),
+                               I8UpperLimit16{}),
                 SameTypeAndValue(int8_t{112}));
 
     // Clamped cases.
-    EXPECT_THAT(max_good_value(divide_type_by_integer<int8_t>(mag<8>()), I8UpperLimit16{}),
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<8>())),
+                               I8UpperLimit16{}),
                 SameTypeAndValue(int8_t{127}));
-    EXPECT_THAT(max_good_value(divide_type_by_integer<int8_t>(mag<9>()), I8UpperLimit16{}),
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<9>())),
+                               I8UpperLimit16{}),
                 SameTypeAndValue(int8_t{127}));
 }
 
@@ -1453,16 +1499,20 @@ TEST(DivideTypeByInteger, MaxGoodForSignedDivByNegativeIntIsCappedLowerLimitTime
         static constexpr int8_t lower() { return -16; }
     };
 
-    EXPECT_THAT(max_good_value(divide_type_by_integer<int8_t>(-mag<2>()), I8LowerLimitMinus16{}),
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<2>())),
+                               I8LowerLimitMinus16{}),
                 SameTypeAndValue(int8_t{32}));
 
-    EXPECT_THAT(max_good_value(divide_type_by_integer<int8_t>(-mag<7>()), I8LowerLimitMinus16{}),
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<7>())),
+                               I8LowerLimitMinus16{}),
                 SameTypeAndValue(int8_t{112}));
 
     // Clamped cases.
-    EXPECT_THAT(max_good_value(divide_type_by_integer<int8_t>(-mag<8>()), I8LowerLimitMinus16{}),
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<8>())),
+                               I8LowerLimitMinus16{}),
                 SameTypeAndValue(int8_t{127}));
-    EXPECT_THAT(max_good_value(divide_type_by_integer<int8_t>(-mag<9>()), I8LowerLimitMinus16{}),
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<9>())),
+                               I8LowerLimitMinus16{}),
                 SameTypeAndValue(int8_t{127}));
 }
 
@@ -1530,19 +1580,19 @@ TEST(OpSequence, MinGoodForSequenceOfSingleOpIsMinGoodForThatOp) {
     };
 
     expect_min_good_for_sequence_of_only_this_is_min_good_for_this(
-        multiply_type_by<uint8_t>(mag<1>()));
+        after_promoting<uint8_t>(multiply_type_by<int>(mag<1>())));
 
     expect_min_good_for_sequence_of_only_this_is_min_good_for_this(StaticCast<int16_t, float>{});
 }
 
 TEST(OpSequence, MinGoodForDivideThenNarrowIsLimitsOfTypeIfDivisorIsBigEnough) {
-    constexpr auto div_op = divide_type_by_integer<int16_t>(mag<1000>());
+    constexpr auto div_op = after_promoting<int16_t>(divide_type_by_integer<int>(mag<1000>()));
     EXPECT_THAT(min_good_value(op_sequence(div_op, static_cast_output_type_to<int8_t>(div_op))),
                 SameTypeAndValue(std::numeric_limits<int16_t>::min()));
 }
 
 TEST(OpSequence, MinGoodForDivideThenNarrowIsScaledUpDestinationBoundIfDivisorIsSmallEnough) {
-    constexpr auto div_op = divide_type_by_integer<int16_t>(mag<10>());
+    constexpr auto div_op = after_promoting<int16_t>(divide_type_by_integer<int>(mag<10>()));
     EXPECT_THAT(min_good_value(op_sequence(div_op, static_cast_output_type_to<int8_t>(div_op))),
                 SameTypeAndValue(int16_t{-1280}));
 }
@@ -1556,7 +1606,7 @@ TEST(OpSequence, MinGoodOfStaticCastSequenceIsMostConstrainingType) {
 }
 
 TEST(OpSequence, MinGoodIsZeroIfUnsignedTypeFoundOnBothSidesOfNegativeMultiplication) {
-    constexpr auto mul_op = multiply_type_by<int16_t>(-mag<1>() / mag<234>());
+    constexpr auto mul_op = after_promoting<int16_t>(multiply_type_by<int>(-mag<1>() / mag<234>()));
     EXPECT_THAT(min_good_value(op_sequence(StaticCast<int64_t, float>{},
                                            StaticCast<float, uint32_t>{},
                                            StaticCast<uint32_t, int16_t>{},
@@ -1577,19 +1627,19 @@ TEST(OpSequence, MaxGoodForSequenceOfSingleOpIsMaxGoodForThatOp) {
     };
 
     expect_max_good_for_sequence_of_only_this_is_max_good_for_this(
-        multiply_type_by<uint8_t>(mag<1>()));
+        after_promoting<uint8_t>(multiply_type_by<int>(mag<1>())));
 
     expect_max_good_for_sequence_of_only_this_is_max_good_for_this(StaticCast<int16_t, float>{});
 }
 
 TEST(OpSequence, MaxGoodForDivideThenNarrowIsLimitsOfTypeIfDivisorIsBigEnough) {
-    constexpr auto div_op = divide_type_by_integer<uint16_t>(mag<1000>());
+    constexpr auto div_op = after_promoting<uint16_t>(divide_type_by_integer<int>(mag<1000>()));
     EXPECT_THAT(max_good_value(op_sequence(div_op, static_cast_output_type_to<uint8_t>(div_op))),
                 SameTypeAndValue(std::numeric_limits<uint16_t>::max()));
 }
 
 TEST(OpSequence, MaxGoodForDivideThenNarrowIsScaledDownDestinationBoundIfDivisorIsSmallEnough) {
-    constexpr auto div_op = divide_type_by_integer<uint16_t>(mag<10>());
+    constexpr auto div_op = after_promoting<uint16_t>(divide_type_by_integer<int>(mag<10>()));
     EXPECT_THAT(max_good_value(op_sequence(div_op, static_cast_output_type_to<uint8_t>(div_op))),
                 SameTypeAndValue(uint16_t{2550}));
 }
@@ -1603,7 +1653,7 @@ TEST(OpSequence, MaxGoodOfStaticCastSequenceIsMostConstrainingType) {
 }
 
 TEST(OpSequence, MaxGoodIsZeroIfUnsignedTypeFoundOnBothSidesOfNegativeMultiplication) {
-    constexpr auto div_op = divide_type_by_integer<int16_t>(-mag<234>());
+    constexpr auto div_op = after_promoting<int16_t>(divide_type_by_integer<int>(-mag<234>()));
     EXPECT_THAT(max_good_value(op_sequence(StaticCast<int64_t, float>{},
                                            StaticCast<float, uint32_t>{},
                                            StaticCast<uint32_t, int16_t>{},
@@ -1640,7 +1690,7 @@ TEST(OpSequence, DividingByTooBigNumberResetsTheLimitToTheMax) {
 // `CanOverflowBelow` section:
 
 TEST(CanOverflowBelow, TrueIfValueCanBeSmallEnoughToGoOutsideBounds) {
-    EXPECT_THAT(can_overflow_below(multiply_type_by<int8_t>(mag<2>())), IsTrue());
+    EXPECT_THAT(can_overflow_below(multiply_type_by<int32_t>(mag<2>())), IsTrue());
 }
 
 TEST(CanOverflowBelow, TrueForOverflowableStdComplex) {
@@ -1648,7 +1698,8 @@ TEST(CanOverflowBelow, TrueForOverflowableStdComplex) {
 }
 
 TEST(CanOverflowBelow, FalseIfValueCannotBeSmallEnoughToGoOutsideBounds) {
-    EXPECT_THAT(can_overflow_below(multiply_type_by<uint8_t>(mag<8>())), IsFalse());
+    EXPECT_THAT(can_overflow_below(after_promoting<uint8_t>(multiply_type_by<int>(mag<8>()))),
+                IsFalse());
     EXPECT_THAT(can_overflow_below(multiply_type_by<double>(mag<1>() / PI)), IsFalse());
 }
 
@@ -1656,7 +1707,7 @@ TEST(CanOverflowBelow, FalseIfValueCannotBeSmallEnoughToGoOutsideBounds) {
 // `CanOverflowAbove` section:
 
 TEST(CanOverflowAbove, TrueIfValueCanBeBigEnoughToGoOutsideBounds) {
-    EXPECT_THAT(can_overflow_above(multiply_type_by<int8_t>(mag<2>())), IsTrue());
+    EXPECT_THAT(can_overflow_above(multiply_type_by<int32_t>(mag<2>())), IsTrue());
 }
 
 TEST(CanOverflowAbove, TrueForOverflowableStdComplex) {
@@ -1664,7 +1715,8 @@ TEST(CanOverflowAbove, TrueForOverflowableStdComplex) {
 }
 
 TEST(CanOverflowAbove, FalseIfValueCannotBeBigEnoughToGoOutsideBounds) {
-    EXPECT_THAT(can_overflow_above(divide_type_by_integer<uint8_t>(mag<8>())), IsFalse());
+    EXPECT_THAT(can_overflow_above(after_promoting<uint8_t>(divide_type_by_integer<int>(mag<8>()))),
+                IsFalse());
     EXPECT_THAT(can_overflow_above(multiply_type_by<double>(-mag<1>() / PI)), IsFalse());
 }
 
