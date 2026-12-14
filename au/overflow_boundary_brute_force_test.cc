@@ -12,14 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "au/overflow_boundary.hh"
-
 #include <algorithm>
 #include <cstdint>
 #include <limits>
 #include <set>
 #include <vector>
 
+#include "au/overflow_boundary.hh"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
