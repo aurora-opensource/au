@@ -88,20 +88,26 @@ TEST(ImplicitConversion, WithInputTypeChangesSourceTypeButKeepsDestinationType) 
 // `MultiplyTypeBy` section:
 
 TEST(MultiplyTypeBy, InputTypeIsTypeParameter) {
-    StaticAssertTypeEq<OpInput<MultiplyTypeBy<int16_t, decltype(mag<2>())>>, int16_t>();
+    StaticAssertTypeEq<OpInput<MultiplyTypeBy<int64_t, decltype(mag<2>())>>, int64_t>();
     StaticAssertTypeEq<OpInput<MultiplyTypeBy<uint32_t, decltype(mag<3>() / mag<4>())>>,
                        uint32_t>();
 }
 
 TEST(MultiplyTypeBy, OutputTypeIsResultOfMultiplication) {
-    StaticAssertTypeEq<OpOutput<MultiplyTypeBy<int16_t, decltype(mag<2>())>>,
-                       PromotedType<int16_t>>();
+    StaticAssertTypeEq<OpOutput<MultiplyTypeBy<int64_t, decltype(mag<2>())>>, int64_t>();
     StaticAssertTypeEq<OpOutput<MultiplyTypeBy<double, decltype(mag<3>() / mag<4>())>>, double>();
 }
 
 TEST(MultiplyTypeBy, IntegerTypeCanBeMultipliedByIntegerMag) {
-    EXPECT_THAT((MultiplyTypeBy<int16_t, decltype(mag<2>())>::apply_to(int16_t{3})),
-                SameTypeAndValue(PromotedType<int16_t>{6}));
+    EXPECT_THAT((MultiplyTypeBy<int32_t, decltype(mag<2>())>::apply_to(int32_t{3})),
+                SameTypeAndValue(int32_t{6}));
+}
+
+TEST(MultiplyTypeBy, IdentityMagnitudeAcceptsUnpromotedType) {
+    // Multiplying by the identity does no arithmetic, so it doesn't need a promoted input.
+    StaticAssertTypeEq<OpOutput<MultiplyTypeBy<int8_t, Magnitude<>>>, int8_t>();
+    EXPECT_THAT((MultiplyTypeBy<int8_t, Magnitude<>>::apply_to(int8_t{3})),
+                SameTypeAndValue(int8_t{3}));
 }
 
 TEST(MultiplyTypeBy, WithInputTypeChangesTypeButKeepsMagnitude) {
@@ -115,21 +121,20 @@ TEST(MultiplyTypeBy, WithInputTypeChangesTypeButKeepsMagnitude) {
 // `DivideTypeByInteger` section:
 
 TEST(DivideTypeByInteger, InputTypeIsTypeParameter) {
-    StaticAssertTypeEq<OpInput<DivideTypeByInteger<int16_t, decltype(mag<2>())>>, int16_t>();
+    StaticAssertTypeEq<OpInput<DivideTypeByInteger<int64_t, decltype(mag<2>())>>, int64_t>();
     StaticAssertTypeEq<OpInput<DivideTypeByInteger<uint32_t, decltype(mag<3>() / mag<4>())>>,
                        uint32_t>();
 }
 
 TEST(DivideTypeByInteger, OutputTypeIsResultOfDivision) {
-    StaticAssertTypeEq<OpOutput<DivideTypeByInteger<int16_t, decltype(mag<2>())>>,
-                       PromotedType<int16_t>>();
+    StaticAssertTypeEq<OpOutput<DivideTypeByInteger<int64_t, decltype(mag<2>())>>, int64_t>();
     StaticAssertTypeEq<OpOutput<DivideTypeByInteger<double, decltype(mag<3>() / mag<4>())>>,
                        double>();
 }
 
 TEST(DivideTypeByInteger, IntegerTypeCanBeDividedByIntegerMag) {
-    EXPECT_THAT((DivideTypeByInteger<uint16_t, decltype(mag<3>())>::apply_to(uint16_t{16})),
-                SameTypeAndValue(PromotedType<uint16_t>{5}));
+    EXPECT_THAT((DivideTypeByInteger<uint32_t, decltype(mag<3>())>::apply_to(uint32_t{16})),
+                SameTypeAndValue(uint32_t{5}));
 }
 
 TEST(DivideTypeByInteger, WithInputTypeChangesTypeButKeepsMagnitude) {
@@ -138,13 +143,13 @@ TEST(DivideTypeByInteger, WithInputTypeChangesTypeButKeepsMagnitude) {
 }
 
 TEST(DivideTypeByInteger, IntegerTypeDividedByIntegerTooBigToRepresentGivesZero) {
-    EXPECT_THAT((DivideTypeByInteger<uint8_t, decltype(mag<256>())>::apply_to(uint8_t{1})),
-                SameTypeAndValue(PromotedType<uint8_t>{0}));
+    EXPECT_THAT((DivideTypeByInteger<uint32_t, decltype(pow<32>(mag<2>()))>::apply_to(uint32_t{1})),
+                SameTypeAndValue(uint32_t{0}));
 }
 
 TEST(DivideTypeByInteger, IntegerTypeDividedByIntegerMagGreaterThanDividendGivesZero) {
-    EXPECT_THAT((DivideTypeByInteger<uint8_t, decltype(mag<2>())>::apply_to(uint8_t{1})),
-                SameTypeAndValue(PromotedType<uint8_t>{0}));
+    EXPECT_THAT((DivideTypeByInteger<uint32_t, decltype(mag<2>())>::apply_to(uint32_t{1})),
+                SameTypeAndValue(uint32_t{0}));
 
     EXPECT_THAT((DivideTypeByInteger<int, decltype(mag<2025>())>::apply_to(int{2024})),
                 SameTypeAndValue(int{0}));
