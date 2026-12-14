@@ -334,6 +334,15 @@ TEST(WouldValueOverflow, MatchesBruteForceForDividingInt32ByMinusOne) {
         DivideTypeByInteger<int32_t, decltype(-mag<1>())>>();
 }
 
+TEST(WouldValueOverflow, MatchesBruteForceForDividingInt32ByLowest) {
+    // `-2^31` fits in `int32_t`, but its absolute value does not.  The quotient is 1 for
+    // `x = -2^31`, and 0 for every other `x`.  So the bounds are exact.
+    expect_brute_force_match_for_limits_containing_zero<
+        DivideTypeByInteger<int32_t, decltype(-pow<31>(mag<2>()))>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        DivideTypeByInteger<int32_t, decltype(-pow<31>(mag<2>()))>>();
+}
+
 TEST(WouldValueOverflow, CatchesEveryOverflowForDividingInt32WithLimitsExcludingZero) {
     expect_sound_brute_force_match_for_limits_excluding_zero<
         DivideTypeByInteger<int32_t, decltype(mag<7>())>>();
