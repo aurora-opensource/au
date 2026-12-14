@@ -25,7 +25,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-63-g177fffc2
+// Version identifier: 0.6.0-base-64-g565ded78
 // <iostream> support: EXCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -6070,6 +6070,22 @@ using OpSequence = FlattenAs<OpSequenceImpl, Ops...>;
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // IMPLEMENTATION DETAILS (`abstract_operations.hh`):
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+// Tags for choosing an overload, e.g. `negate(x, IfSigned{})`.
+
+struct IfSigned {};
+struct IfUnsigned {};
+struct IfIntegral {};
+struct IfNotIntegral {};
+
+// The tag for whether `T` is signed: `IfSigned` or `IfUnsigned`.
+template <typename T>
+using SignednessTag = std::conditional_t<std::numeric_limits<T>::is_signed, IfSigned, IfUnsigned>;
+
+// The tag for whether `T` is integral: `IfIntegral` or `IfNotIntegral`.
+template <typename T>
+using IntegralityTag = std::conditional_t<std::is_integral<T>::value, IfIntegral, IfNotIntegral>;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `StaticCast<T, U>` implementation.
