@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-64-g565ded78
+// Version identifier: 0.6.0-base-65-gf2ddbfda
 // <iostream> support: EXCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -6464,6 +6464,21 @@ template <typename T, typename M>
 struct DivideTypeByInteger;
 
 //
+// `RequirePromotedInput<Op>` checks, via `static_assert`, that the input type `T` of an arithmetic
+// op (`MultiplyTypeBy`, `DivideTypeByInteger`) is already promoted: that is, that `T` is the same
+// as `PromotedType<T>`.
+//
+// Arithmetic ops never promote.  Their risk assessments (overflow bounds and truncation risk)
+// assume that the arithmetic happens in the input type, which isn't true for, say, `int8_t` (where
+// it happens in `int`).  To apply an arithmetic op to such a type, start with an explicit
+// `StaticCast<T, PromotedType<T>>`.
+//
+// Multiplying by the identity magnitude is exempt, because it does no arithmetic.
+//
+template <typename Op>
+struct RequirePromotedInput;
+
+//
 // `OpSequence<Ops...>` represents an ordered sequence of operations.
 //
 // We require that the output type of each operation is the same as the input type of the next one
@@ -6557,7 +6572,8 @@ template <typename T, typename M>
 struct OpInputImpl<MultiplyTypeBy<T, M>> : stdx::type_identity<T> {};
 template <typename T, typename M>
 struct OpOutputImpl<MultiplyTypeBy<T, M>>
-    : stdx::type_identity<decltype(std::declval<T>() * std::declval<RealPart<T>>())> {};
+    : stdx::type_identity<decltype(std::declval<T>() * std::declval<RealPart<T>>())>,
+      RequirePromotedInput<MultiplyTypeBy<T, M>> {};
 
 // Identity magnitude preserves type.
 template <typename T>
@@ -6600,7 +6616,8 @@ template <typename T, typename M>
 struct OpInputImpl<DivideTypeByInteger<T, M>> : stdx::type_identity<T> {};
 template <typename T, typename M>
 struct OpOutputImpl<DivideTypeByInteger<T, M>>
-    : stdx::type_identity<decltype(std::declval<T>() / std::declval<RealPart<T>>())> {};
+    : stdx::type_identity<decltype(std::declval<T>() / std::declval<RealPart<T>>())>,
+      RequirePromotedInput<DivideTypeByInteger<T, M>> {};
 
 // `WithInputType`:
 template <typename T, typename M, typename NewT>
@@ -6630,6 +6647,22 @@ struct DivideTypeByInteger
                   "Internal library error: inappropriate operation"
                   " (use `MultiplyTypeBy` with inverse instead)");
 };
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+// `RequirePromotedInput<Op>` implementation.
+
+template <typename T>
+struct RequirePromotedType {
+    static_assert(std::is_same<T, PromotedType<T>>::value,
+                  "Internal library error: arithmetic ops need an already-promoted input type "
+                  "(start with a `StaticCast<T, PromotedType<T>>`)");
+};
+
+template <typename Op>
+struct RequirePromotedInput : RequirePromotedType<OpInput<Op>> {};
+
+template <typename T>
+struct RequirePromotedInput<MultiplyTypeBy<T, Magnitude<>>> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `OpSequence<Ops...>` implementation.
