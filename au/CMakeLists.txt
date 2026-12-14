@@ -599,6 +599,7 @@ gtest_based_test(
 gtest_based_test(
   NAME overflow_boundary_test
   SRCS
+    overflow_boundary_brute_force_test.cc
     overflow_boundary_test.cc
   DEPS
     au
