@@ -166,24 +166,15 @@ std::vector<OpInput<Op>> inputs_to_check() {
     return result;
 }
 
-// `kExact`: `would_value_overflow` must be right for every input.
-//
-// `kSound`: `would_value_overflow` must catch every input that overflows, but may also flag some
-// inputs that don't.  (This is a temporary workaround for division, because its boundaries are
-// currently too conservative.)
-enum class Accuracy { kExact, kSound };
-
-template <typename BareOp, typename Limits, Accuracy A>
+template <typename BareOp, typename Limits>
 void expect_overflow_check_matches_brute_force() {
     using Op = ConstrainedOutput<BareOp, Limits>;
 
     for (const auto x : inputs_to_check<Op>()) {
         const bool overflows = !ApplyExactly<Op>::to(x).is_every_step_in_range;
         const bool predicted = would_value_overflow<Op>(x);
-        if (A == Accuracy::kExact || overflows) {
-            // Unary `+` prints 8-bit types as numbers, rather than as characters.
-            EXPECT_THAT(predicted, Eq(overflows)) << "x = " << +x;
-        }
+        // Unary `+` prints 8-bit types as numbers, rather than as characters.
+        EXPECT_THAT(predicted, Eq(overflows)) << "x = " << +x;
     }
 }
 
@@ -195,15 +186,15 @@ struct IntegerLimits {
 
 template <bool LimitsFit>
 struct IfLimitsFitImpl {
-    template <typename Op, typename Limits, Accuracy A>
+    template <typename Op, typename Limits>
     static void expect_match() {
-        expect_overflow_check_matches_brute_force<Op, Limits, A>();
+        expect_overflow_check_matches_brute_force<Op, Limits>();
     }
 };
 
 template <>
 struct IfLimitsFitImpl<false> {
-    template <typename Op, typename Limits, Accuracy A>
+    template <typename Op, typename Limits>
     static void expect_match() {
         // Nothing to do.
     }
@@ -216,62 +207,45 @@ struct IfLimitsFit : IfLimitsFitImpl<fits_in<T>(Lower) && fits_in<T>(Upper)> {};
 //
 // We must decide this at compile time: limits that don't fit would wrap around, and the code under
 // test could then fail to compile.
-template <typename Op, std::intmax_t Lower, std::intmax_t Upper, Accuracy A>
+template <typename Op, std::intmax_t Lower, std::intmax_t Upper>
 void expect_overflow_check_matches_brute_force_if_limits_fit() {
     using Out = OpOutput<Op>;
-    IfLimitsFit<Out, Lower, Upper>::
-        template expect_match<Op, IntegerLimits<Out, Lower, Upper>, A>();
+    IfLimitsFit<Out, Lower, Upper>::template expect_match<Op, IntegerLimits<Out, Lower, Upper>>();
 }
 
-template <typename Op, Accuracy A = Accuracy::kExact>
+template <typename Op>
 void expect_brute_force_match_for_limits_containing_zero() {
-    expect_overflow_check_matches_brute_force<Op, void, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 0, 0, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 0, 20, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 0, 200, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 0, 255, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -5, 5, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -20, 0, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -100, 3, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -128, 127, A>();
+    expect_overflow_check_matches_brute_force<Op, void>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 0, 0>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 0, 20>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 0, 200>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 0, 255>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -5, 5>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -20, 0>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -100, 3>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -128, 127>();
 
     // Large limits that aren't multiples of any factor we use, so that rounding matters at scale.
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -1'000'000'007, 999'999'937, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 0, 4'000'000'001, A>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -1'000'000'007, 999'999'937>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 0, 4'000'000'001>();
 
     // Just inside the ends of `int32_t`.
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -2'147'483'647, 2'147'483'646, A>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -2'147'483'647, 2'147'483'646>();
 }
 
 template <typename Op>
-void expect_sound_brute_force_match_for_limits_containing_zero() {
-    expect_brute_force_match_for_limits_containing_zero<Op, Accuracy::kSound>();
-}
-
-template <typename Op, Accuracy A = Accuracy::kExact>
 void expect_brute_force_match_for_limits_excluding_zero() {
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 5, 200, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -200, -5, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 1, 1, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -1, -1, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 5, 4'000'000'001, A>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 5, 200>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -200, -5>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 1, 1>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -1, -1>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 5, 4'000'000'001>();
 
     // Near the ends of `int32_t`, and at them.
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 999'999'937, 2'147'483'647, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op,
-                                                            -2'147'483'648,
-                                                            -1'000'000'007,
-                                                            A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 2'147'483'647, 2'147'483'647, A>();
-    expect_overflow_check_matches_brute_force_if_limits_fit<Op,
-                                                            -2'147'483'648,
-                                                            -2'147'483'648,
-                                                            A>();
-}
-
-template <typename Op>
-void expect_sound_brute_force_match_for_limits_excluding_zero() {
-    expect_brute_force_match_for_limits_excluding_zero<Op, Accuracy::kSound>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 999'999'937, 2'147'483'647>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -2'147'483'648, -1'000'000'007>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 2'147'483'647, 2'147'483'647>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -2'147'483'648, -2'147'483'648>();
 }
 
 // The library never multiplies or divides a type smaller than `int`: it promotes to `int` first
@@ -311,18 +285,18 @@ TEST(WouldValueOverflow, MatchesBruteForceForMultiplyingInt32NearBoundaries) {
         MultiplyTypeBy<uint32_t, decltype(-mag<3>())>>();
 }
 
-TEST(WouldValueOverflow, CatchesEveryOverflowForDividingPromotedSmallTypes) {
-    expect_sound_brute_force_match_for_limits_containing_zero<
+TEST(WouldValueOverflow, MatchesBruteForceForDividingPromotedSmallTypes) {
+    expect_brute_force_match_for_limits_containing_zero<
         AfterPromoting<int8_t, DivideTypeByInteger<int, decltype(mag<2>())>>>();
-    expect_sound_brute_force_match_for_limits_containing_zero<
+    expect_brute_force_match_for_limits_containing_zero<
         AfterPromoting<int8_t, DivideTypeByInteger<int, decltype(mag<7>())>>>();
-    expect_sound_brute_force_match_for_limits_containing_zero<
+    expect_brute_force_match_for_limits_containing_zero<
         AfterPromoting<int8_t, DivideTypeByInteger<int, decltype(-mag<1>())>>>();
-    expect_sound_brute_force_match_for_limits_containing_zero<
+    expect_brute_force_match_for_limits_containing_zero<
         AfterPromoting<int16_t, DivideTypeByInteger<int, decltype(-mag<7>())>>>();
-    expect_sound_brute_force_match_for_limits_containing_zero<
+    expect_brute_force_match_for_limits_containing_zero<
         AfterPromoting<uint8_t, DivideTypeByInteger<int, decltype(mag<3>())>>>();
-    expect_sound_brute_force_match_for_limits_containing_zero<
+    expect_brute_force_match_for_limits_containing_zero<
         AfterPromoting<uint8_t, DivideTypeByInteger<int, decltype(-mag<3>())>>>();
 }
 
@@ -343,27 +317,27 @@ TEST(WouldValueOverflow, MatchesBruteForceForDividingInt32ByLowest) {
         DivideTypeByInteger<int32_t, decltype(-pow<31>(mag<2>()))>>();
 }
 
-TEST(WouldValueOverflow, CatchesEveryOverflowForDividingInt32WithLimitsExcludingZero) {
-    expect_sound_brute_force_match_for_limits_excluding_zero<
+TEST(WouldValueOverflow, MatchesBruteForceForDividingInt32WithLimitsExcludingZero) {
+    expect_brute_force_match_for_limits_excluding_zero<
         DivideTypeByInteger<int32_t, decltype(mag<7>())>>();
-    expect_sound_brute_force_match_for_limits_excluding_zero<
+    expect_brute_force_match_for_limits_excluding_zero<
         DivideTypeByInteger<int32_t, decltype(-mag<7>())>>();
-    expect_sound_brute_force_match_for_limits_excluding_zero<
+    expect_brute_force_match_for_limits_excluding_zero<
         DivideTypeByInteger<int32_t, decltype(mag<1000>())>>();
-    expect_sound_brute_force_match_for_limits_excluding_zero<
+    expect_brute_force_match_for_limits_excluding_zero<
         DivideTypeByInteger<uint32_t, decltype(mag<3>())>>();
-    expect_sound_brute_force_match_for_limits_excluding_zero<
+    expect_brute_force_match_for_limits_excluding_zero<
         DivideTypeByInteger<uint32_t, decltype(mag<5'000'000'000>())>>();
 }
 
-TEST(WouldValueOverflow, CatchesEveryOverflowForDividingInt32NearBoundaries) {
-    expect_sound_brute_force_match_for_limits_containing_zero<
+TEST(WouldValueOverflow, MatchesBruteForceForDividingInt32NearBoundaries) {
+    expect_brute_force_match_for_limits_containing_zero<
         DivideTypeByInteger<int32_t, decltype(mag<7>())>>();
-    expect_sound_brute_force_match_for_limits_containing_zero<
+    expect_brute_force_match_for_limits_containing_zero<
         DivideTypeByInteger<int32_t, decltype(-mag<7>())>>();
-    expect_sound_brute_force_match_for_limits_containing_zero<
+    expect_brute_force_match_for_limits_containing_zero<
         DivideTypeByInteger<int32_t, decltype(mag<1000>())>>();
-    expect_sound_brute_force_match_for_limits_containing_zero<
+    expect_brute_force_match_for_limits_containing_zero<
         DivideTypeByInteger<uint32_t, decltype(mag<3>())>>();
 }
 
@@ -391,12 +365,12 @@ TEST(WouldValueOverflow, MatchesBruteForceForFullConversionSequences) {
         OpSequence<StaticCast<int16_t, int>,
                    MultiplyTypeBy<int, decltype(-mag<3>())>,
                    StaticCast<int, int8_t>>>();
-    expect_sound_brute_force_match_for_limits_containing_zero<
+    expect_brute_force_match_for_limits_containing_zero<
         OpSequence<StaticCast<int16_t, int>,
                    MultiplyTypeBy<int, decltype(mag<2>())>,
                    DivideTypeByInteger<int, decltype(mag<3>())>,
                    StaticCast<int, int8_t>>>();
-    expect_sound_brute_force_match_for_limits_containing_zero<
+    expect_brute_force_match_for_limits_containing_zero<
         OpSequence<StaticCast<uint16_t, int>,
                    MultiplyTypeBy<int, decltype(mag<2>())>,
                    DivideTypeByInteger<int, decltype(-mag<3>())>,
