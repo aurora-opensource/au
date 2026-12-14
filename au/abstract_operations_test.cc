@@ -25,6 +25,30 @@ namespace auimpl {
 namespace {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+// Overload tag section:
+
+TEST(SignednessTag, IsIfSignedForSignedTypes) {
+    StaticAssertTypeEq<SignednessTag<int8_t>, IfSigned>();
+    StaticAssertTypeEq<SignednessTag<int64_t>, IfSigned>();
+    StaticAssertTypeEq<SignednessTag<float>, IfSigned>();
+}
+
+TEST(SignednessTag, IsIfUnsignedForUnsignedTypes) {
+    StaticAssertTypeEq<SignednessTag<uint8_t>, IfUnsigned>();
+    StaticAssertTypeEq<SignednessTag<uint64_t>, IfUnsigned>();
+}
+
+TEST(IntegralityTag, IsIfIntegralForIntegralTypes) {
+    StaticAssertTypeEq<IntegralityTag<int16_t>, IfIntegral>();
+    StaticAssertTypeEq<IntegralityTag<uint32_t>, IfIntegral>();
+}
+
+TEST(IntegralityTag, IsIfNotIntegralForFloatingPointTypes) {
+    StaticAssertTypeEq<IntegralityTag<float>, IfNotIntegral>();
+    StaticAssertTypeEq<IntegralityTag<double>, IfNotIntegral>();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
 // `StaticCast` section:
 
 TEST(StaticCast, HasExpectedInputAndOutputTypes) {
