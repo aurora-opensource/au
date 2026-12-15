@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-67-g3bbc2fcf
+// Version identifier: 0.6.0-base-68-g424ea53d
 // <iostream> support: EXCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -7838,6 +7838,13 @@ struct NegatedLimitsAsBounds {
     static constexpr Bound<T> upper() { return negate(LowerLimit<T, Limits>::value()); }
 };
 
+// Whether `x` is within the limits.
+template <typename Limits, typename T>
+constexpr bool limits_contain(T x) {
+    return !Less{}(x, LowerLimit<T, Limits>::value()) &&
+           !Greater{}(x, UpperLimit<T, Limits>::value());
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MinPossible<Op>` implementation.
 
@@ -8109,15 +8116,56 @@ struct BoundsForDivisionByPositiveInteger {
     }
 };
 
-// Bounds for `x / M`.  Dividing by a negative `M` is the same as dividing by `Abs<M>`, then
-// negating, because integer division truncates toward zero.
+// Bounds for `x / M`, when `M` fits in `T`, but `Abs<M>` does not.  (In practice, this means `T` is
+// a signed integral type, and `M` is its lowest value.)  No other value of `T` is as far from 0 as
+// `M`, so the quotient is 1 when `x` is `M`, and 0 otherwise.
+//
+// Each of the two quotients may or may not be within the limits, and that decides the safe inputs:
+//
+// - both:     every input
+// - only 0:   every input above `M`
+// - only 1:   only `M`
+// - neither:  none
 template <typename T, typename M, typename Limits>
-struct BoundsForDivideTypeByInteger
+struct BoundsForDivisionByIntegerWhoseAbsCannotFit {
+    static constexpr T m() { return get_value<T>(M{}); }
+    static constexpr bool is_zero_ok() { return limits_contain<Limits>(T{0}); }
+    static constexpr bool is_one_ok() { return limits_contain<Limits>(T{1}); }
+
+    static constexpr Bound<T> lower() {
+        return is_one_ok()    ? (is_zero_ok() ? bound_below_range<T>() : bound_in_range(m()))
+               : is_zero_ok() ? bound_in_range(static_cast<T>(m() + T{1}))
+                              : bound_above_range<T>();
+    }
+    static constexpr Bound<T> upper() {
+        return is_zero_ok()  ? bound_above_range<T>()
+               : is_one_ok() ? bound_in_range(m())
+                             : bound_below_range<T>();
+    }
+};
+
+// Bounds for `x / M`, in every other case.  Dividing by a negative `M` is the same as dividing by
+// `Abs<M>`, then negating, because integer division truncates toward zero.
+template <typename T, typename M, typename Limits>
+struct BoundsForDivisionViaAbs
     : BoundsForDivisionByPositiveInteger<T,
                                          Abs<M>,
                                          std::conditional_t<IsPositive<M>::value,
                                                             LimitsAsBounds<T, Limits>,
                                                             NegatedLimitsAsBounds<T, Limits>>> {};
+
+template <typename T, typename M>
+struct DoesIntegerFitButNotItsAbs
+    : stdx::bool_constant<(get_value_result<T>(M{}).outcome == MagRepresentationOutcome::kOk) &&
+                          (get_value_result<T>(Abs<M>{}).outcome ==
+                           MagRepresentationOutcome::kErrCannotFit)> {};
+
+// Bounds for `x / M`.
+template <typename T, typename M, typename Limits>
+struct BoundsForDivideTypeByInteger
+    : std::conditional_t<DoesIntegerFitButNotItsAbs<T, M>::value,
+                         BoundsForDivisionByIntegerWhoseAbsCannotFit<T, M, Limits>,
+                         BoundsForDivisionViaAbs<T, M, Limits>> {};
 
 template <typename T, typename M, typename Limits>
 struct MinGoodImpl<DivideTypeByInteger<T, M>, Limits>
