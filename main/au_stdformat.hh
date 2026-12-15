@@ -27,7 +27,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-66-ged2ff26b
+// Version identifier: 0.6.0-base-67-g3bbc2fcf
 // <iostream> support: INCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -7349,6 +7349,90 @@ constexpr Bound<T> multiply_bound_by(const Bound<T> &b, T k) {
     return is_in_range(b) ? MultiplyValueBy<Outcome>::bound(b.value, k) : b;
 }
 
+// `QuotientBounds<Outcome>` finds the inputs `x` whose quotient `x / K` is within a bound `q`,
+// where `K` is a positive integer magnitude, and `/` is the division `DivideTypeByInteger`
+// performs. `Outcome` says how representing `K` in `T` went.  The functions take `k`, its value in
+// `T`.
+//
+// - `lowest_input_with_quotient_at_least(q, k)` is a lower bound on `x` such that `x / K >= q`.
+// - `highest_input_with_quotient_at_most(q, k)` is an upper bound on `x` such that `x / K <= q`.
+//
+// Only two outcomes are supported: `K` fits in `T` (`kOk`), or it is too big (`kErrCannotFit`).
+template <MagRepresentationOutcome Outcome>
+struct QuotientBounds {
+    static_assert(is_ok_or_err_cannot_fit(Outcome),
+                  "Internal library error: divisor must be representable in T, unless too big");
+};
+
+// For integral types, these bounds are conservative.  `x / K` truncates toward zero, so when `q` is
+// not positive, some inputs below `q * K` also produce `q` (and likewise above `q * K`, when `q` is
+// not negative).  We exclude them for now.
+template <>
+struct QuotientBounds<MagRepresentationOutcome::kOk> {
+    template <typename T>
+    static constexpr Bound<T> lowest_input_with_quotient_at_least(const Bound<T> &q, T k) {
+        return multiply_bound_by<MagRepresentationOutcome::kOk>(q, k);
+    }
+
+    template <typename T>
+    static constexpr Bound<T> highest_input_with_quotient_at_most(const Bound<T> &q, T k) {
+        return multiply_bound_by<MagRepresentationOutcome::kOk>(q, k);
+    }
+};
+
+// If `K` is too big to fit in `T`, then the quotient is always 0.  So either every input is safe,
+// or none is, depending on whether 0 is within the bound `q`.
+template <>
+struct QuotientBounds<MagRepresentationOutcome::kErrCannotFit> {
+    template <typename T>
+    static constexpr Bound<T> lowest_input_with_quotient_at_least(const Bound<T> &q, T) {
+        return (q.placement == BoundPlacement::kBelowRange ||
+                (is_in_range(q) && !Greater{}(q.value, T{0})))
+                   ? bound_below_range<T>()
+                   : bound_above_range<T>();
+    }
+
+    template <typename T>
+    static constexpr Bound<T> highest_input_with_quotient_at_most(const Bound<T> &q, T) {
+        return (q.placement == BoundPlacement::kAboveRange ||
+                (is_in_range(q) && !Less{}(q.value, T{0})))
+                   ? bound_above_range<T>()
+                   : bound_below_range<T>();
+    }
+};
+
+// A lower bound on `x` such that `x / K >= q`, for a positive integer magnitude `K`.  (See
+// `QuotientBounds` for details.)
+template <typename T, typename K>
+constexpr Bound<T> lowest_input_with_quotient_at_least(const Bound<T> &q, K) {
+    static_assert(IsPositive<K>::value, "Internal library error: divisor must be positive");
+    constexpr auto K_RESULT = get_value_result<T>(K{});
+    return QuotientBounds<K_RESULT.outcome>::lowest_input_with_quotient_at_least(q, K_RESULT.value);
+}
+
+// An upper bound on `x` such that `x / K <= q`, for a positive integer magnitude `K`.  (See
+// `QuotientBounds` for details.)
+template <typename T, typename K>
+constexpr Bound<T> highest_input_with_quotient_at_most(const Bound<T> &q, K) {
+    static_assert(IsPositive<K>::value, "Internal library error: divisor must be positive");
+    constexpr auto K_RESULT = get_value_result<T>(K{});
+    return QuotientBounds<K_RESULT.outcome>::highest_input_with_quotient_at_most(q, K_RESULT.value);
+}
+
+// The limits on an op's output, as a pair of bounds (see `MinGoodFromBounds`).
+template <typename T, typename Limits>
+struct LimitsAsBounds {
+    static constexpr Bound<T> lower() { return bound_in_range(LowerLimit<T, Limits>::value()); }
+    static constexpr Bound<T> upper() { return bound_in_range(UpperLimit<T, Limits>::value()); }
+};
+
+// The bounds on `y` such that `-y` is within the limits: that is, the negated limits, swapped.
+template <typename T, typename Limits>
+struct NegatedLimitsAsBounds {
+    static constexpr Bound<T> lower() { return negate(UpperLimit<T, Limits>::value()); }
+    static constexpr Bound<T> upper() { return negate(LowerLimit<T, Limits>::value()); }
+};
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MinPossible<Op>` implementation.
 
@@ -7608,42 +7692,37 @@ struct MaxGoodImpl<MultiplyTypeBy<T, M>, Limits>
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `DivideTypeByInteger<T, M>` implementation.
 
-//
-// `MinGood<DivideTypeByInteger<T, M>>` implementation cluster.
-//
+// Bounds on `x` such that `x / K` is within `QuotientRange` (a pair of bounds, as for
+// `MinGoodFromBounds`), for a positive integer magnitude `K`.
+template <typename T, typename K, typename QuotientRange>
+struct BoundsForDivisionByPositiveInteger {
+    static constexpr Bound<T> lower() {
+        return lowest_input_with_quotient_at_least(QuotientRange::lower(), K{});
+    }
+    static constexpr Bound<T> upper() {
+        return highest_input_with_quotient_at_most(QuotientRange::upper(), K{});
+    }
+};
 
+// Bounds for `x / M`.  Dividing by a negative `M` is the same as dividing by `Abs<M>`, then
+// negating, because integer division truncates toward zero.
 template <typename T, typename M, typename Limits>
-struct MinGoodImplForDivideTypeByIntegerAssumingSigned
-    : stdx::type_identity<ClampLowestOfLimitsTimesInverseValue<T, MagInverse<M>, Limits>> {};
-
-template <typename T, typename M, typename Limits>
-struct MinGoodImplForDivideTypeByIntegerUsingRealPart
-    : std::conditional_t<IsDefinitelyUnsigned<T>::value,
-                         stdx::type_identity<ValueOfZero<T>>,
-                         MinGoodImplForDivideTypeByIntegerAssumingSigned<T, M, Limits>> {};
+struct BoundsForDivideTypeByInteger
+    : BoundsForDivisionByPositiveInteger<T,
+                                         Abs<M>,
+                                         std::conditional_t<IsPositive<M>::value,
+                                                            LimitsAsBounds<T, Limits>,
+                                                            NegatedLimitsAsBounds<T, Limits>>> {};
 
 template <typename T, typename M, typename Limits>
 struct MinGoodImpl<DivideTypeByInteger<T, M>, Limits>
-    : MinGoodImplForDivideTypeByIntegerUsingRealPart<RealPart<T>, M, Limits> {};
-
-//
-// `MaxGood<DivideTypeByInteger<T, M>>` implementation cluster.
-//
-
-template <typename T, typename M, typename Limits>
-struct MaxGoodImplForDivideTypeByIntegerAssumingSignedTypeOrPositiveFactor
-    : stdx::type_identity<ClampHighestOfLimitsTimesInverseValue<T, MagInverse<M>, Limits>> {};
-
-template <typename T, typename M, typename Limits>
-struct MaxGoodImplForDivideTypeByIntegerUsingRealPart
-    : std::conditional_t<
-          stdx::conjunction<IsDefinitelyUnsigned<T>, stdx::negation<IsPositive<M>>>::value,
-          stdx::type_identity<ValueOfZero<T>>,
-          MaxGoodImplForDivideTypeByIntegerAssumingSignedTypeOrPositiveFactor<T, M, Limits>> {};
+    : stdx::type_identity<
+          MinGoodFromBounds<RealPart<T>, BoundsForDivideTypeByInteger<RealPart<T>, M, Limits>>> {};
 
 template <typename T, typename M, typename Limits>
 struct MaxGoodImpl<DivideTypeByInteger<T, M>, Limits>
-    : MaxGoodImplForDivideTypeByIntegerUsingRealPart<RealPart<T>, M, Limits> {};
+    : stdx::type_identity<
+          MaxGoodFromBounds<RealPart<T>, BoundsForDivideTypeByInteger<RealPart<T>, M, Limits>>> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `OpSequence<Ops...>` implementation.
