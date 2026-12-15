@@ -209,6 +209,139 @@ constexpr auto highest_floating_point_as_mag() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+// `Bound` section:
+
+// Types that stand for a single `Bound<T>`, via `::value()`.
+template <typename T, T Value>
+struct InRange {
+    static constexpr Bound<T> value() { return bound_in_range(Value); }
+};
+template <typename T>
+struct BelowRange {
+    static constexpr Bound<T> value() { return bound_below_range<T>(); }
+};
+template <typename T>
+struct AboveRange {
+    static constexpr Bound<T> value() { return bound_above_range<T>(); }
+};
+
+// A `Bounds` type for `MinGoodFromBounds` and `MaxGoodFromBounds`.
+template <typename Lower, typename Upper>
+struct BoundsOf {
+    static constexpr auto lower() { return Lower::value(); }
+    static constexpr auto upper() { return Upper::value(); }
+};
+
+MATCHER_P(IsInRangeWithValue, value, "") {
+    return arg.placement == BoundPlacement::kInRange && arg.value == value;
+}
+
+MATCHER(IsBelowRange, "") { return arg.placement == BoundPlacement::kBelowRange; }
+
+MATCHER(IsAboveRange, "") { return arg.placement == BoundPlacement::kAboveRange; }
+
+template <typename Bounds>
+int8_t min_good_from(Bounds) {
+    return MinGoodFromBounds<int8_t, Bounds>::value();
+}
+template <typename Bounds>
+int8_t max_good_from(Bounds) {
+    return MaxGoodFromBounds<int8_t, Bounds>::value();
+}
+
+TEST(Bound, InRangeBoundsGiveTheirValues) {
+    constexpr auto bounds = BoundsOf<InRange<int8_t, -5>, InRange<int8_t, 7>>{};
+    EXPECT_THAT(min_good_from(bounds), Eq(int8_t{-5}));
+    EXPECT_THAT(max_good_from(bounds), Eq(int8_t{7}));
+}
+
+TEST(Bound, BoundsOutsideRangeGiveLimitsOfType) {
+    constexpr auto bounds = BoundsOf<BelowRange<int8_t>, AboveRange<int8_t>>{};
+    EXPECT_THAT(min_good_from(bounds), Eq(int8_t{-128}));
+    EXPECT_THAT(max_good_from(bounds), Eq(int8_t{127}));
+}
+
+TEST(Bound, EmptyIntervalGivesMinGoodAboveMaxGood) {
+    // Lower bound above the range.
+    EXPECT_THAT(min_good_from(BoundsOf<AboveRange<int8_t>, AboveRange<int8_t>>{}), Eq(int8_t{127}));
+    EXPECT_THAT(max_good_from(BoundsOf<AboveRange<int8_t>, AboveRange<int8_t>>{}),
+                Eq(int8_t{-128}));
+
+    // Upper bound below the range.
+    EXPECT_THAT(min_good_from(BoundsOf<BelowRange<int8_t>, BelowRange<int8_t>>{}), Eq(int8_t{127}));
+    EXPECT_THAT(max_good_from(BoundsOf<BelowRange<int8_t>, BelowRange<int8_t>>{}),
+                Eq(int8_t{-128}));
+
+    // Lower bound greater than upper bound.
+    EXPECT_THAT(min_good_from(BoundsOf<InRange<int8_t, 7>, InRange<int8_t, 3>>{}), Eq(int8_t{127}));
+    EXPECT_THAT(max_good_from(BoundsOf<InRange<int8_t, 7>, InRange<int8_t, 3>>{}),
+                Eq(int8_t{-128}));
+}
+
+TEST(Bound, SingleValueIntervalIsNotEmpty) {
+    constexpr auto bounds = BoundsOf<InRange<int8_t, 3>, InRange<int8_t, 3>>{};
+    EXPECT_THAT(min_good_from(bounds), Eq(int8_t{3}));
+    EXPECT_THAT(max_good_from(bounds), Eq(int8_t{3}));
+}
+
+TEST(Negate, SignedNegatesValuesWithNegationInRange) {
+    EXPECT_THAT(negate(int8_t{5}), IsInRangeWithValue(int8_t{-5}));
+    EXPECT_THAT(negate(int8_t{-127}), IsInRangeWithValue(int8_t{127}));
+    EXPECT_THAT(negate(int8_t{127}), IsInRangeWithValue(int8_t{-127}));
+    EXPECT_THAT(negate(int8_t{0}), IsInRangeWithValue(int8_t{0}));
+}
+
+TEST(Negate, SignedLowestValueNegatesAboveRange) {
+    EXPECT_THAT(negate(std::numeric_limits<int32_t>::lowest()), IsAboveRange());
+}
+
+TEST(Negate, UnsignedZeroNegatesToZero) {
+    EXPECT_THAT(negate(uint32_t{0}), IsInRangeWithValue(uint32_t{0}));
+}
+
+TEST(Negate, UnsignedNonzeroNegatesBelowRange) {
+    EXPECT_THAT(negate(uint32_t{1}), IsBelowRange());
+    EXPECT_THAT(negate(std::numeric_limits<uint32_t>::max()), IsBelowRange());
+}
+
+TEST(Negate, FloatingPointNegatesEveryValue) {
+    EXPECT_THAT(negate(std::numeric_limits<double>::lowest()),
+                IsInRangeWithValue(std::numeric_limits<double>::max()));
+}
+
+TEST(MultiplyBoundBy, InRangeProductStaysInRange) {
+    constexpr auto kOk = MagRepresentationOutcome::kOk;
+    EXPECT_THAT(multiply_bound_by<kOk>(bound_in_range(int32_t{-3}), int32_t{4}),
+                IsInRangeWithValue(int32_t{-12}));
+    EXPECT_THAT(multiply_bound_by<kOk>(bound_in_range(int32_t{1} << 29), int32_t{2}),
+                IsInRangeWithValue(int32_t{1} << 30));
+    EXPECT_THAT(multiply_bound_by<kOk>(bound_in_range(-(int32_t{1} << 30)), int32_t{2}),
+                IsInRangeWithValue(std::numeric_limits<int32_t>::lowest()));
+}
+
+TEST(MultiplyBoundBy, ProductPastRangeIsOutOfRange) {
+    constexpr auto kOk = MagRepresentationOutcome::kOk;
+    EXPECT_THAT(multiply_bound_by<kOk>(bound_in_range(int32_t{1} << 30), int32_t{2}),
+                IsAboveRange());
+    EXPECT_THAT(multiply_bound_by<kOk>(bound_in_range(-(int32_t{1} << 30) - 1), int32_t{2}),
+                IsBelowRange());
+}
+
+TEST(MultiplyBoundBy, OutOfRangeBoundStaysOutOfRange) {
+    constexpr auto kOk = MagRepresentationOutcome::kOk;
+    EXPECT_THAT(multiply_bound_by<kOk>(bound_above_range<int32_t>(), int32_t{2}), IsAboveRange());
+    EXPECT_THAT(multiply_bound_by<kOk>(bound_below_range<int32_t>(), int32_t{2}), IsBelowRange());
+}
+
+TEST(MultiplyBoundBy, FactorTooBigToFitSendsEveryNonzeroValueOutOfRange) {
+    constexpr auto kTooBig = MagRepresentationOutcome::kErrCannotFit;
+    EXPECT_THAT(multiply_bound_by<kTooBig>(bound_in_range(int8_t{1}), int8_t{0}), IsAboveRange());
+    EXPECT_THAT(multiply_bound_by<kTooBig>(bound_in_range(int8_t{-1}), int8_t{0}), IsBelowRange());
+    EXPECT_THAT(multiply_bound_by<kTooBig>(bound_in_range(int8_t{0}), int8_t{0}),
+                IsInRangeWithValue(int8_t{0}));
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MinPossible` section:
 
 TEST(MinPossible, GivesStdNumericLimitsLowestForSimpleTypes) {
