@@ -25,7 +25,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-65-gf2ddbfda
+// Version identifier: 0.6.0-base-66-ged2ff26b
 // <iostream> support: EXCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -7205,6 +7205,147 @@ constexpr bool is_ok_or_err_cannot_fit(MagRepresentationOutcome outcome) {
 template <typename T, typename M>
 struct IsCompatibleApartFromMaybeOverflow
     : stdx::bool_constant<is_ok_or_err_cannot_fit(get_value_result<T>(M{}).outcome)> {};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+// `Bound<T>`: one end of the range of safe inputs, before it is fitted into `T`.
+//
+// For each op, we compute the ideal lower and upper bounds of the inputs whose output is within the
+// limits.  An ideal bound need not be a value of `T`: it can be below the lowest value of `T`, or
+// above the highest.  `Bound<T>` records which of these is the case, and holds the value when it is
+// in range.
+//
+// `MinGood` and `MaxGood` come from the pair of bounds as follows:
+//
+// - A lower bound below the range of `T` makes `MinGood` the lowest value of `T`.
+// - An upper bound above the range of `T` makes `MaxGood` the highest value of `T`.
+// - If no value of `T` lies between the bounds, then there is no safe input.  This happens if the
+//   lower bound is above the range, if the upper bound is below it, or if the lower bound is
+//   greater than the upper bound.  We represent it by making `MinGood` the highest value of `T`,
+//   and `MaxGood` the lowest.
+//
+// In general, _any_ result with `MinGood > MaxGood` means "no safe input": every input fails the
+// overflow checks.
+
+enum class BoundPlacement { kBelowRange, kInRange, kAboveRange };
+
+template <typename T>
+struct Bound {
+    BoundPlacement placement;
+
+    // Meaningful only when `placement` is `kInRange`.
+    T value;
+};
+
+template <typename T>
+constexpr Bound<T> bound_in_range(T value) {
+    return Bound<T>{BoundPlacement::kInRange, value};
+}
+
+template <typename T>
+constexpr Bound<T> bound_below_range() {
+    return Bound<T>{BoundPlacement::kBelowRange, T{0}};
+}
+
+template <typename T>
+constexpr Bound<T> bound_above_range() {
+    return Bound<T>{BoundPlacement::kAboveRange, T{0}};
+}
+
+template <typename T>
+constexpr bool is_in_range(const Bound<T> &b) {
+    return b.placement == BoundPlacement::kInRange;
+}
+
+template <typename T>
+constexpr bool bounds_enclose_nothing(const Bound<T> &lower, const Bound<T> &upper) {
+    return (lower.placement == BoundPlacement::kAboveRange) ||
+           (upper.placement == BoundPlacement::kBelowRange) ||
+           (is_in_range(lower) && is_in_range(upper) && Less{}(upper.value, lower.value));
+}
+
+// A type whose `::value()` is `MinGood`, given `Bounds`: a type with static constexpr functions
+// `lower()` and `upper()`, which each return a `Bound<T>`.
+template <typename T, typename Bounds>
+struct MinGoodFromBounds {
+    static constexpr T value() {
+        constexpr Bound<T> LOWER = Bounds::lower();
+        constexpr Bound<T> UPPER = Bounds::upper();
+        return bounds_enclose_nothing(LOWER, UPPER)               ? std::numeric_limits<T>::max()
+               : (LOWER.placement == BoundPlacement::kBelowRange) ? std::numeric_limits<T>::lowest()
+                                                                  : LOWER.value;
+    }
+};
+
+// A type whose `::value()` is `MaxGood`, given `Bounds` (see `MinGoodFromBounds` above).
+template <typename T, typename Bounds>
+struct MaxGoodFromBounds {
+    static constexpr T value() {
+        constexpr Bound<T> LOWER = Bounds::lower();
+        constexpr Bound<T> UPPER = Bounds::upper();
+        return bounds_enclose_nothing(LOWER, UPPER)               ? std::numeric_limits<T>::lowest()
+               : (UPPER.placement == BoundPlacement::kAboveRange) ? std::numeric_limits<T>::max()
+                                                                  : UPPER.value;
+    }
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+// Arithmetic helpers for computing bounds.
+
+// The ideal bound for `-x`.  For a signed integral type, the lowest value has no negation in range.
+// For an unsigned type, every nonzero value has a negation below the range.
+template <typename T>
+constexpr Bound<T> negate(T x, IfSigned) {
+    return Less{}(x, -std::numeric_limits<T>::max()) ? bound_above_range<T>()
+                                                     : bound_in_range(static_cast<T>(-x));
+}
+template <typename T>
+constexpr Bound<T> negate(T x, IfUnsigned) {
+    return (x == T{0}) ? bound_in_range(T{0}) : bound_below_range<T>();
+}
+template <typename T>
+constexpr Bound<T> negate(T x) {
+    return negate(x, SignednessTag<T>{});
+}
+
+// `MultiplyValueBy<Outcome>::bound(x, k)` is `x * k`, as an ideal bound.  Here, `k` is the value
+// of a positive magnitude that is at least 1, as represented in `T`, and `Outcome` says how that
+// representation went.  Only two outcomes are supported: the magnitude fits in `T` (`kOk`), or it
+// is too big (`kErrCannotFit`).  Any other outcome (e.g., a non-integer magnitude, when `T` is
+// integral) is a compile time error.
+template <MagRepresentationOutcome Outcome>
+struct MultiplyValueBy {
+    static_assert(is_ok_or_err_cannot_fit(Outcome),
+                  "Internal library error: factor must be representable in T, unless too big");
+};
+
+template <>
+struct MultiplyValueBy<MagRepresentationOutcome::kOk> {
+    template <typename T>
+    static constexpr Bound<T> bound(T x, T k) {
+        return Greater{}(x, std::numeric_limits<T>::max() / k) ? bound_above_range<T>()
+               : Less{}(x, std::numeric_limits<T>::lowest() / k)
+                   ? bound_below_range<T>()
+                   : bound_in_range(static_cast<T>(x * k));
+    }
+};
+
+// The magnitude is too big to fit in `T` (so `k` is meaningless): every nonzero `x` leaves the
+// range.
+template <>
+struct MultiplyValueBy<MagRepresentationOutcome::kErrCannotFit> {
+    template <typename T>
+    static constexpr Bound<T> bound(T x, T) {
+        return Greater{}(x, T{0}) ? bound_above_range<T>()
+               : Less{}(x, T{0})  ? bound_below_range<T>()
+                                  : bound_in_range(T{0});
+    }
+};
+
+// `b * k`, as an ideal bound.  See `MultiplyValueBy` for the meaning of `Outcome` and `k`.
+template <MagRepresentationOutcome Outcome, typename T>
+constexpr Bound<T> multiply_bound_by(const Bound<T> &b, T k) {
+    return is_in_range(b) ? MultiplyValueBy<Outcome>::bound(b.value, k) : b;
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MinPossible<Op>` implementation.
