@@ -248,6 +248,32 @@ void expect_sound_brute_force_match_for_limits_containing_zero() {
     expect_brute_force_match_for_limits_containing_zero<Op, Accuracy::kSound>();
 }
 
+template <typename Op, Accuracy A = Accuracy::kExact>
+void expect_brute_force_match_for_limits_excluding_zero() {
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 5, 200, A>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -200, -5, A>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 1, 1, A>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, -1, -1, A>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 5, 4'000'000'001, A>();
+
+    // Near the ends of `int32_t`, and at them.
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 999'999'937, 2'147'483'647, A>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op,
+                                                            -2'147'483'648,
+                                                            -1'000'000'007,
+                                                            A>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op, 2'147'483'647, 2'147'483'647, A>();
+    expect_overflow_check_matches_brute_force_if_limits_fit<Op,
+                                                            -2'147'483'648,
+                                                            -2'147'483'648,
+                                                            A>();
+}
+
+template <typename Op>
+void expect_sound_brute_force_match_for_limits_excluding_zero() {
+    expect_brute_force_match_for_limits_excluding_zero<Op, Accuracy::kSound>();
+}
+
 // The library never multiplies or divides a type smaller than `int`: it promotes to `int` first
 // (see `conversion_strategy.hh`).  So to cover every input of a small type, we check the sequence
 // the library really uses: cast to `int`, then apply the op.
@@ -300,9 +326,28 @@ TEST(WouldValueOverflow, CatchesEveryOverflowForDividingPromotedSmallTypes) {
         AfterPromoting<uint8_t, DivideTypeByInteger<int, decltype(-mag<3>())>>>();
 }
 
+TEST(WouldValueOverflow, MatchesBruteForceForDividingInt32ByMinusOne) {
+    // Dividing by 1 never truncates, so these bounds are exact.  Note that `lowest / -1` overflows.
+    expect_brute_force_match_for_limits_containing_zero<
+        DivideTypeByInteger<int32_t, decltype(-mag<1>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        DivideTypeByInteger<int32_t, decltype(-mag<1>())>>();
+}
+
+TEST(WouldValueOverflow, CatchesEveryOverflowForDividingInt32WithLimitsExcludingZero) {
+    expect_sound_brute_force_match_for_limits_excluding_zero<
+        DivideTypeByInteger<int32_t, decltype(mag<7>())>>();
+    expect_sound_brute_force_match_for_limits_excluding_zero<
+        DivideTypeByInteger<int32_t, decltype(-mag<7>())>>();
+    expect_sound_brute_force_match_for_limits_excluding_zero<
+        DivideTypeByInteger<int32_t, decltype(mag<1000>())>>();
+    expect_sound_brute_force_match_for_limits_excluding_zero<
+        DivideTypeByInteger<uint32_t, decltype(mag<3>())>>();
+    expect_sound_brute_force_match_for_limits_excluding_zero<
+        DivideTypeByInteger<uint32_t, decltype(mag<5'000'000'000>())>>();
+}
+
 TEST(WouldValueOverflow, CatchesEveryOverflowForDividingInt32NearBoundaries) {
-    // Not yet included: `DivideTypeByInteger<int32_t, -1>`.  The current code treats the lowest
-    // value as safe, but `lowest / -1` overflows.  (No conversion produces this op today.)
     expect_sound_brute_force_match_for_limits_containing_zero<
         DivideTypeByInteger<int32_t, decltype(mag<7>())>>();
     expect_sound_brute_force_match_for_limits_containing_zero<

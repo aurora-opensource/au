@@ -1453,12 +1453,68 @@ TEST(MultiplyTypeBy, MaxGoodForComplexOfTProvidesAnswerAsT) {
 // `MinGood<DivideTypeByInteger>`:
 //
 
-TEST(DivideTypeByInteger, MinGoodForUnsignedIsAlwaysZero) {
+TEST(DivideTypeByInteger, MinGoodForUnlimitedUnsignedIsZero) {
     EXPECT_THAT(min_good_value(after_promoting<uint8_t>(divide_type_by_integer<int>(mag<1>()))),
                 SameTypeAndValue(uint8_t{0}));
 
     EXPECT_THAT(min_good_value(after_promoting<uint16_t>(divide_type_by_integer<int>(mag<123>()))),
                 SameTypeAndValue(uint16_t{0}));
+}
+
+TEST(DivideTypeByInteger, MinGoodForUnsignedRespectsLowerLimitAboveZero) {
+    struct U8LowerLimit5 : NoUpperLimit<uint8_t> {
+        static constexpr uint8_t lower() { return 5; }
+    };
+
+    EXPECT_THAT(min_good_value(after_promoting<uint8_t>(divide_type_by_integer<int>(mag<3>())),
+                               U8LowerLimit5{}),
+                SameTypeAndValue(uint8_t{15}));
+}
+
+TEST(DivideTypeByInteger, MinGoodForSignedDivByMinusOneExcludesLowest) {
+    // `lowest / -1` would be `max + 1`.
+    EXPECT_THAT(min_good_value(divide_type_by_integer<int32_t>(-mag<1>())),
+                SameTypeAndValue(-std::numeric_limits<int32_t>::max()));
+}
+
+TEST(DivideTypeByInteger, NoSafeInputMakesMinGoodHighestAndMaxGoodLowest) {
+    // Only `lowest / -1` could give `lowest`, and that overflows.  So no input is safe.
+    struct I32OnlyLowest {
+        static constexpr int32_t lower() { return std::numeric_limits<int32_t>::lowest(); }
+        static constexpr int32_t upper() { return std::numeric_limits<int32_t>::lowest(); }
+    };
+
+    EXPECT_THAT(min_good_value(divide_type_by_integer<int32_t>(-mag<1>()), I32OnlyLowest{}),
+                SameTypeAndValue(std::numeric_limits<int32_t>::max()));
+    EXPECT_THAT(max_good_value(divide_type_by_integer<int32_t>(-mag<1>()), I32OnlyLowest{}),
+                SameTypeAndValue(std::numeric_limits<int32_t>::lowest()));
+}
+
+TEST(DivideTypeByInteger, NoSafeInputIfLimitsExcludeZeroAndDivisorIsTooBigToFit) {
+    // Dividing by 2^31 always gives 0 for `int32_t`.
+    struct I32LowerLimit5 : NoUpperLimit<int32_t> {
+        static constexpr int32_t lower() { return 5; }
+    };
+
+    EXPECT_THAT(min_good_value(divide_type_by_integer<int32_t>(pow<31>(2_mag)), I32LowerLimit5{}),
+                SameTypeAndValue(std::numeric_limits<int32_t>::max()));
+    EXPECT_THAT(max_good_value(divide_type_by_integer<int32_t>(pow<31>(2_mag)), I32LowerLimit5{}),
+                SameTypeAndValue(std::numeric_limits<int32_t>::lowest()));
+}
+
+TEST(DivideTypeByInteger, EveryInputIsSafeIfLimitsTouchZeroAndDivisorIsTooBigToFit) {
+    // Dividing by 2^31 always gives 0 for `int32_t`, so a limit of exactly 0 excludes no input.
+    // (Note that _multiplying_ by a factor too big to fit would make every nonzero input unsafe.)
+    EXPECT_THAT(min_good_value(divide_type_by_integer<int32_t>(pow<31>(2_mag)),
+                               LowerLimitOfZero<int32_t>{}),
+                SameTypeAndValue(std::numeric_limits<int32_t>::lowest()));
+
+    struct I32UpperLimitOfZero : NoLowerLimit<int32_t> {
+        static constexpr int32_t upper() { return 0; }
+    };
+    EXPECT_THAT(
+        max_good_value(divide_type_by_integer<int32_t>(pow<31>(2_mag)), I32UpperLimitOfZero{}),
+        SameTypeAndValue(std::numeric_limits<int32_t>::max()));
 }
 
 TEST(DivideTypeByInteger, MinGoodForSignedDivByPosIntIsCappedLowerLimitTimesMagInv) {
@@ -1693,6 +1749,19 @@ TEST(DivideTypeByInteger, MaxGoodForFloatDivByNegIntIsCappedLowerLimitTimesMagIn
     EXPECT_THAT(
         max_good_value(divide_type_by_integer<float>(m * mag<2>()), FloatLowerLimitMinus64{}),
         SameTypeAndValue(std::numeric_limits<float>::max()));
+}
+
+TEST(DivideTypeByInteger, MaxGoodForSignedRespectsUpperLimitBelowZero) {
+    struct I8UpperLimitMinus5 : NoLowerLimit<int8_t> {
+        static constexpr int8_t upper() { return -5; }
+    };
+
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<3>())),
+                               I8UpperLimitMinus5{}),
+                SameTypeAndValue(int8_t{-15}));
+    EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<3>())),
+                               I8UpperLimitMinus5{}),
+                SameTypeAndValue(int8_t{-128}));
 }
 
 TEST(DivideTypeByInteger, MaxGoodForComplexOfTProvidesAnswerAsT) {
