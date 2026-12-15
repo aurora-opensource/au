@@ -16,6 +16,7 @@
 
 #include <cmath>
 #include <complex>
+#include <cstdint>
 #include <limits>
 
 #include "au/testing.hh"
@@ -24,8 +25,12 @@
 
 using ::testing::Eq;
 using ::testing::FloatEq;
+using ::testing::Ge;
+using ::testing::Gt;
 using ::testing::IsFalse;
 using ::testing::IsTrue;
+using ::testing::Le;
+using ::testing::Lt;
 using ::testing::StaticAssertTypeEq;
 
 using namespace ::au::au_literals;
@@ -56,6 +61,36 @@ struct ImplicitLimits {
     static constexpr T lower() { return std::numeric_limits<T>::lowest(); }
     static constexpr T upper() { return std::numeric_limits<T>::max(); }
 };
+
+template <typename Out, std::intmax_t Lower, std::intmax_t Upper>
+struct IntegerLimits {
+    static constexpr Out lower() { return static_cast<Out>(Lower); }
+    static constexpr Out upper() { return static_cast<Out>(Upper); }
+};
+
+// "No safe input" means that `MinGood` is greater than `MaxGood`.
+template <typename Op, typename Limits>
+void expect_no_safe_input(Op, Limits) {
+    using T = RealPart<OpInput<Op>>;
+    constexpr auto min_good = MinGood<Op, Limits>::value();
+    constexpr auto max_good = MaxGood<Op, Limits>::value();
+    StaticAssertTypeEq<std::decay_t<decltype(min_good)>, T>();
+    StaticAssertTypeEq<std::decay_t<decltype(max_good)>, T>();
+    EXPECT_THAT(min_good, Gt(max_good));
+}
+
+template <typename Op, typename Limits, typename T>
+void expect_safe_range(Op, Limits, T min_good, T max_good) {
+    EXPECT_THAT((MinGood<Op, Limits>::value()), SameTypeAndValue(min_good));
+    EXPECT_THAT((MaxGood<Op, Limits>::value()), SameTypeAndValue(max_good));
+}
+
+// The same, with no limits beyond the range of the output type.
+template <typename Op, typename T>
+void expect_safe_range(Op, T min_good, T max_good) {
+    EXPECT_THAT((MinGood<Op>::value()), SameTypeAndValue(min_good));
+    EXPECT_THAT((MaxGood<Op>::value()), SameTypeAndValue(max_good));
+}
 
 template <typename T, typename M>
 constexpr MultiplyTypeBy<T, M> multiply_type_by(M) {
@@ -133,7 +168,9 @@ using CastLikeOps = ::testing::Types<CastLikeOp<StaticCast>, CastLikeOp<Implicit
 
 template <typename T>
 class CastLikeOpTest : public ::testing::Test {
- protected:
+ public:
+    // Public, because the namespace-scope `Convert` alias below names `Op` (gcc enforces access
+    // there; clang does not).
     template <typename Src, typename Dst>
     using Op = typename T::template Convert<Src, Dst>;
 };
@@ -201,12 +238,12 @@ struct MagFromFloatingPointConstantImpl {
 
 template <typename Float>
 constexpr auto lowest_floating_point_as_mag() {
-    return MagFromFloatingPointConstantImpl<Float, ValueOfLowestInDestination<Float>>::value();
+    return MagFromFloatingPointConstantImpl<Float, LowerLimit<Float, void>>::value();
 }
 
 template <typename Float>
 constexpr auto highest_floating_point_as_mag() {
-    return MagFromFloatingPointConstantImpl<Float, ValueOfHighestInDestination<Float>>::value();
+    return MagFromFloatingPointConstantImpl<Float, UpperLimit<Float, void>>::value();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1150,6 +1187,274 @@ TYPED_TEST(CastLikeOpTest, MaxGoodForComplexOfTProvidesAnswerAsT) {
 
     EXPECT_THAT((MaxGood<Convert<TestFixture, std::complex<double>, std::complex<float>>>::value()),
                 SameTypeAndValue(static_cast<double>(std::numeric_limits<float>::max())));
+}
+
+//
+// Limits that need not contain zero.
+//
+
+TYPED_TEST(CastLikeOpTest, LimitsWithinSourceRangeAreUsedDirectly) {
+    expect_safe_range(Convert<TestFixture, int16_t, int8_t>{},
+                      IntegerLimits<int8_t, 5, 100>{},
+                      int16_t{5},
+                      int16_t{100});
+    expect_safe_range(Convert<TestFixture, int16_t, int8_t>{},
+                      IntegerLimits<int8_t, -100, -5>{},
+                      int16_t{-100},
+                      int16_t{-5});
+    expect_safe_range(Convert<TestFixture, uint16_t, uint8_t>{},
+                      IntegerLimits<uint8_t, 5, 100>{},
+                      uint16_t{5},
+                      uint16_t{100});
+}
+
+TYPED_TEST(CastLikeOpTest, LimitsPartlyOutsideSourceRangeAreClampedToSourceRange) {
+    expect_safe_range(Convert<TestFixture, int8_t, int16_t>{},
+                      IntegerLimits<int16_t, 5, 200>{},
+                      int8_t{5},
+                      int8_t{127});
+    expect_safe_range(Convert<TestFixture, int8_t, int16_t>{},
+                      IntegerLimits<int16_t, -200, -5>{},
+                      int8_t{-128},
+                      int8_t{-5});
+    expect_safe_range(Convert<TestFixture, int8_t, uint16_t>{},
+                      IntegerLimits<uint16_t, 5, 200>{},
+                      int8_t{5},
+                      int8_t{127});
+}
+
+TYPED_TEST(CastLikeOpTest, NoSafeInputIfLimitsEntirelyOutsideSourceRange) {
+    expect_no_safe_input(Convert<TestFixture, int8_t, int16_t>{},
+                         IntegerLimits<int16_t, 200, 300>{});
+    expect_no_safe_input(Convert<TestFixture, int8_t, int16_t>{},
+                         IntegerLimits<int16_t, -300, -200>{});
+    expect_no_safe_input(Convert<TestFixture, uint8_t, int16_t>{},
+                         IntegerLimits<int16_t, -200, -5>{});
+    expect_no_safe_input(Convert<TestFixture, int8_t, uint16_t>{},
+                         IntegerLimits<uint16_t, 200, 300>{});
+}
+
+TYPED_TEST(CastLikeOpTest, NoSafeInputIfLimitsAreInverted) {
+    expect_no_safe_input(Convert<TestFixture, int32_t, int16_t>{}, IntegerLimits<int16_t, 6, 5>{});
+}
+
+TYPED_TEST(CastLikeOpTest, FloatLimitsRoundInwardForIntegralSource) {
+    struct Limits2Point5To7Point5 {
+        static constexpr double lower() { return 2.5; }
+        static constexpr double upper() { return 7.5; }
+    };
+    expect_safe_range(
+        Convert<TestFixture, int32_t, double>{}, Limits2Point5To7Point5{}, int32_t{3}, int32_t{7});
+
+    struct LimitsMinus7Point5ToMinus2Point5 {
+        static constexpr double lower() { return -7.5; }
+        static constexpr double upper() { return -2.5; }
+    };
+    expect_safe_range(Convert<TestFixture, int32_t, double>{},
+                      LimitsMinus7Point5ToMinus2Point5{},
+                      int32_t{-7},
+                      int32_t{-3});
+
+    struct Limits2Point25To2Point75 {
+        static constexpr double lower() { return 2.25; }
+        static constexpr double upper() { return 2.75; }
+    };
+    expect_no_safe_input(Convert<TestFixture, int32_t, double>{}, Limits2Point25To2Point75{});
+
+    struct LimitsAboveInt32 {
+        static constexpr double lower() { return 3e9; }
+        static constexpr double upper() { return 4e9; }
+    };
+    expect_no_safe_input(Convert<TestFixture, int32_t, double>{}, LimitsAboveInt32{});
+
+    // 127.5 is within the range that `int8_t` covers, but no `int8_t` value is as big.
+    struct LimitsJustAboveInt8Max {
+        static constexpr double lower() { return 127.5; }
+        static constexpr double upper() { return 200.0; }
+    };
+    expect_no_safe_input(Convert<TestFixture, int8_t, double>{}, LimitsJustAboveInt8Max{});
+}
+
+TYPED_TEST(CastLikeOpTest, IntegralLimitsRoundInwardForFloatingPointSource) {
+    // Above 2^24, `float` can only represent even integers.
+    constexpr auto TWO_TO_THE_24 = get_value<int32_t>(pow<24>(mag<2>()));
+
+    using Limits1To3AboveTwoToThe24 = IntegerLimits<int32_t, TWO_TO_THE_24 + 1, TWO_TO_THE_24 + 3>;
+    expect_safe_range(Convert<TestFixture, float, int32_t>{},
+                      Limits1To3AboveTwoToThe24{},
+                      static_cast<float>(TWO_TO_THE_24 + 2),
+                      static_cast<float>(TWO_TO_THE_24 + 2));
+
+    using LimitsOnlyOddInteger = IntegerLimits<int32_t, TWO_TO_THE_24 + 1, TWO_TO_THE_24 + 1>;
+    expect_no_safe_input(Convert<TestFixture, float, int32_t>{}, LimitsOnlyOddInteger{});
+}
+
+TYPED_TEST(CastLikeOpTest, FloatingPointLimitsRoundInwardForNarrowerFloatingPointSource) {
+    // `float` rounds 0.1 and 0.2 up, so the upper limit needs a step down.
+    static_assert(static_cast<double>(0.1f) > 0.1, "Test premise: `float` rounds 0.1 up");
+    static_assert(static_cast<double>(0.2f) > 0.2, "Test premise: `float` rounds 0.2 up");
+    struct Limits0Point1To0Point2 {
+        static constexpr double lower() { return 0.1; }
+        static constexpr double upper() { return 0.2; }
+    };
+    expect_safe_range(Convert<TestFixture, float, double>{},
+                      Limits0Point1To0Point2{},
+                      0.1f,
+                      std::nextafter(0.2f, 0.0f));
+
+    // `float` rounds 0.7 and 0.9 down, so the lower limit needs a step up.
+    static_assert(static_cast<double>(0.7f) < 0.7, "Test premise: `float` rounds 0.7 down");
+    static_assert(static_cast<double>(0.9f) < 0.9, "Test premise: `float` rounds 0.9 down");
+    struct Limits0Point7To0Point9 {
+        static constexpr double lower() { return 0.7; }
+        static constexpr double upper() { return 0.9; }
+    };
+    expect_safe_range(Convert<TestFixture, float, double>{},
+                      Limits0Point7To0Point9{},
+                      std::nextafter(0.7f, 1.0f),
+                      0.9f);
+}
+
+TYPED_TEST(CastLikeOpTest, NoSafeInputIfFloatLimitsOutsideNarrowerFloatRange) {
+    struct LimitsAboveFloat {
+        static constexpr double lower() { return 1e300; }
+        static constexpr double upper() { return 1e301; }
+    };
+    expect_no_safe_input(Convert<TestFixture, float, double>{}, LimitsAboveFloat{});
+
+    struct LimitsBelowFloat {
+        static constexpr double lower() { return -1e301; }
+        static constexpr double upper() { return -1e300; }
+    };
+    expect_no_safe_input(Convert<TestFixture, float, double>{}, LimitsBelowFloat{});
+
+    // These limits lie between two adjacent `float` values.
+    struct LimitsBetweenFloats {
+        static constexpr double lower() { return 0.10000000001; }
+        static constexpr double upper() { return 0.10000000002; }
+    };
+    expect_no_safe_input(Convert<TestFixture, float, double>{}, LimitsBetweenFloats{});
+}
+
+// Check that the bounds are tight, using `std::nextafter` as an independent reference.  `MinGood`
+// must be the smallest value of `T` that is at least the lower limit, and `MaxGood` must be the
+// largest value of `T` that is at most the upper limit.
+//
+// We compare in `double`, so every value of `T`, and both limits, must be exact in `double`.
+template <typename T>
+T value_just_below(T x, IfIntegral) {
+    return static_cast<T>(x - 1);
+}
+template <typename T>
+T value_just_below(T x, IfNotIntegral) {
+    return std::nextafter(x, std::numeric_limits<T>::lowest());
+}
+template <typename T>
+T value_just_above(T x, IfIntegral) {
+    return static_cast<T>(x + 1);
+}
+template <typename T>
+T value_just_above(T x, IfNotIntegral) {
+    return std::nextafter(x, std::numeric_limits<T>::max());
+}
+
+template <typename T, typename U, typename Limits>
+void expect_cast_bounds_are_tight() {
+    static_assert(std::numeric_limits<T>::digits <= std::numeric_limits<double>::digits,
+                  "Values of T must be exact in double");
+
+    using Op = StaticCast<T, U>;
+    const T min_good = MinGood<Op, Limits>::value();
+    const T max_good = MaxGood<Op, Limits>::value();
+    const auto lower = static_cast<double>(Limits::lower());
+    const auto upper = static_cast<double>(Limits::upper());
+
+    ASSERT_THAT(min_good, Le(max_good)) << "Expected some safe input";
+
+    EXPECT_THAT(static_cast<double>(min_good), Ge(lower));
+    if (min_good != std::numeric_limits<T>::lowest()) {
+        EXPECT_THAT(static_cast<double>(value_just_below(min_good, IntegralityTag<T>{})),
+                    Lt(lower));
+    }
+
+    EXPECT_THAT(static_cast<double>(max_good), Le(upper));
+    if (max_good != std::numeric_limits<T>::max()) {
+        EXPECT_THAT(static_cast<double>(value_just_above(max_good, IntegralityTag<T>{})),
+                    Gt(upper));
+    }
+}
+
+TEST(StaticCast, BoundsAreTightForFloatSourceAndDoubleLimits) {
+    struct A {
+        static constexpr double lower() { return 0.1; }
+        static constexpr double upper() { return 0.2; }
+    };
+    expect_cast_bounds_are_tight<float, double, A>();
+
+    struct B {
+        static constexpr double lower() { return -0.9; }
+        static constexpr double upper() { return -0.7; }
+    };
+    expect_cast_bounds_are_tight<float, double, B>();
+
+    // Within the range of subnormal `float` values.
+    struct C {
+        static constexpr double lower() { return -1e-40; }
+        static constexpr double upper() { return 3e-41; }
+    };
+    expect_cast_bounds_are_tight<float, double, C>();
+
+    struct D {
+        static constexpr double lower() { return 1e38; }
+        static constexpr double upper() { return 3e38; }
+    };
+    expect_cast_bounds_are_tight<float, double, D>();
+
+    struct E {
+        static constexpr double lower() { return -3.3e38; }
+        static constexpr double upper() { return 1e-50; }
+    };
+    expect_cast_bounds_are_tight<float, double, E>();
+}
+
+TEST(StaticCast, BoundsAreTightForFloatSourceAndIntegralLimits) {
+    expect_cast_bounds_are_tight<float, int32_t, IntegerLimits<int32_t, 16'777'217, 16'777'219>>();
+    expect_cast_bounds_are_tight<float,
+                                 int32_t,
+                                 IntegerLimits<int32_t, -2'147'483'647, 2'147'483'647>>();
+    expect_cast_bounds_are_tight<float,
+                                 int32_t,
+                                 IntegerLimits<int32_t, -1'000'000'007, -999'999'937>>();
+    expect_cast_bounds_are_tight<float, uint32_t, IntegerLimits<uint32_t, 5, 4'000'000'001>>();
+    expect_cast_bounds_are_tight<double, int32_t, IntegerLimits<int32_t, -5, 7>>();
+}
+
+TEST(StaticCast, BoundsAreTightForIntegralSourceAndFloatingPointLimits) {
+    struct A {
+        static constexpr double lower() { return -0.5; }
+        static constexpr double upper() { return 0.5; }
+    };
+    expect_cast_bounds_are_tight<int16_t, double, A>();
+    expect_cast_bounds_are_tight<uint8_t, double, A>();
+
+    struct B {
+        static constexpr double lower() { return 0.5; }
+        static constexpr double upper() { return 254.5; }
+    };
+    expect_cast_bounds_are_tight<uint8_t, double, B>();
+    expect_cast_bounds_are_tight<int8_t, double, B>();
+
+    struct C {
+        static constexpr double lower() { return -2'147'483'648.5; }
+        static constexpr double upper() { return 2'147'483'647.5; }
+    };
+    expect_cast_bounds_are_tight<int32_t, double, C>();
+
+    struct D {
+        static constexpr float lower() { return -40'000.5f; }
+        static constexpr float upper() { return -1.25f; }
+    };
+    expect_cast_bounds_are_tight<int16_t, float, D>();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
