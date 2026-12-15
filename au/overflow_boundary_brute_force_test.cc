@@ -285,6 +285,45 @@ TEST(WouldValueOverflow, MatchesBruteForceForMultiplyingInt32NearBoundaries) {
         MultiplyTypeBy<uint32_t, decltype(-mag<3>())>>();
 }
 
+TEST(WouldValueOverflow, MatchesBruteForceForMultiplyingInt32ByExtremeFactors) {
+    // `-2^31` fits in `int32_t`, but its absolute value does not.
+    expect_brute_force_match_for_limits_containing_zero<
+        MultiplyTypeBy<int32_t, decltype(-mag<2'147'483'648>())>>();
+
+    // Too big to fit in `int32_t`, so only 0 can be safe.
+    expect_brute_force_match_for_limits_containing_zero<
+        MultiplyTypeBy<int32_t, decltype(mag<3'000'000'000>())>>();
+
+    // Fits in `uint32_t`, but not in `int32_t`.
+    expect_brute_force_match_for_limits_containing_zero<
+        MultiplyTypeBy<uint32_t, decltype(mag<2'000'000'000>())>>();
+}
+
+TEST(WouldValueOverflow, MatchesBruteForceForMultiplyingInt32WithLimitsExcludingZero) {
+    expect_brute_force_match_for_limits_excluding_zero<MultiplyTypeBy<int32_t, Magnitude<>>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        MultiplyTypeBy<int32_t, decltype(mag<2>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        MultiplyTypeBy<int32_t, decltype(mag<3>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        MultiplyTypeBy<int32_t, decltype(-mag<1>())>>();
+
+    // Negating the lowest `int32_t` leaves the range, so these check the bound at exactly `-2^31`.
+    expect_brute_force_match_for_limits_excluding_zero<
+        MultiplyTypeBy<int32_t, decltype(-mag<2>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        MultiplyTypeBy<int32_t, decltype(-mag<2'147'483'648>())>>();
+
+    expect_brute_force_match_for_limits_excluding_zero<
+        MultiplyTypeBy<int32_t, decltype(-mag<3>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        MultiplyTypeBy<int32_t, decltype(mag<3'000'000'000>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        MultiplyTypeBy<uint32_t, decltype(mag<3>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        MultiplyTypeBy<uint32_t, decltype(-mag<3>())>>();
+}
+
 TEST(WouldValueOverflow, MatchesBruteForceForDividingPromotedSmallTypes) {
     expect_brute_force_match_for_limits_containing_zero<
         AfterPromoting<int8_t, DivideTypeByInteger<int, decltype(mag<2>())>>>();

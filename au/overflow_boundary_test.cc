@@ -1009,7 +1009,7 @@ TYPED_TEST(CastLikeOpTest, MaxGoodForComplexOfTProvidesAnswerAsT) {
 // `MinGood<MultiplyTypeBy>`:
 //
 
-TEST(MultiplyTypeBy, MinGoodForUnsignedIsAlwaysZero) {
+TEST(MultiplyTypeBy, MinGoodForUnlimitedUnsignedIsZero) {
     EXPECT_THAT(min_good_value(after_promoting<uint8_t>(multiply_type_by<int>(mag<1>()))),
                 SameTypeAndValue(uint8_t{0}));
 
@@ -1204,6 +1204,90 @@ TEST(MultiplyTypeBy, MinGoodForFloatTimesNegIrrationalSmallerThanOneIsClampedUpp
                 SameTypeAndValue(-std::numeric_limits<float>::max()));
 }
 
+TEST(MultiplyTypeBy, MinGoodForUnsignedRespectsLowerLimitAboveZero) {
+    struct U8LowerLimit5 : NoUpperLimit<uint8_t> {
+        static constexpr uint8_t lower() { return 5; }
+    };
+
+    // `1 * 3` is below the limit, but `2 * 3` is not.
+    EXPECT_THAT(
+        min_good_value(after_promoting<uint8_t>(multiply_type_by<int>(mag<3>())), U8LowerLimit5{}),
+        SameTypeAndValue(uint8_t{2}));
+}
+
+TEST(MultiplyTypeBy, MinGoodForSignedTimesNegIntRespectsUpperLimitBelowZero) {
+    struct I8UpperLimitMinus5 : NoLowerLimit<int8_t> {
+        static constexpr int8_t upper() { return -5; }
+    };
+
+    // `1 * (-3)` is above the limit, but `2 * (-3)` is not.
+    EXPECT_THAT(min_good_value(after_promoting<int8_t>(multiply_type_by<int>(-mag<3>())),
+                               I8UpperLimitMinus5{}),
+                SameTypeAndValue(int8_t{2}));
+}
+
+TEST(MultiplyTypeBy, MinGoodForFloatTimesSmallFactorRespectsLowerLimitAboveZero) {
+    struct FloatLowerLimit5 : NoUpperLimit<float> {
+        static constexpr float lower() { return 5.0f; }
+    };
+
+    EXPECT_THAT(min_good_value(multiply_type_by<float>(mag<1>() / mag<4>()), FloatLowerLimit5{}),
+                SameTypeAndValue(20.0f));
+}
+
+TEST(MultiplyTypeBy, NoSafeInputForUnsignedTimesNegativeIfLimitsExcludeZero) {
+    struct U32LowerLimit5 : NoUpperLimit<uint32_t> {
+        static constexpr uint32_t lower() { return 5; }
+    };
+
+    EXPECT_THAT(min_good_value(multiply_type_by<uint32_t>(-mag<3>()), U32LowerLimit5{}),
+                SameTypeAndValue(std::numeric_limits<uint32_t>::max()));
+    EXPECT_THAT(max_good_value(multiply_type_by<uint32_t>(-mag<3>()), U32LowerLimit5{}),
+                SameTypeAndValue(std::numeric_limits<uint32_t>::lowest()));
+}
+
+TEST(MultiplyTypeBy, OnlyZeroIsSafeIfFactorIsTooBigToFit) {
+    EXPECT_THAT(min_good_value(multiply_type_by<int32_t>(pow<31>(2_mag))),
+                SameTypeAndValue(int32_t{0}));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(pow<31>(2_mag))),
+                SameTypeAndValue(int32_t{0}));
+}
+
+TEST(MultiplyTypeBy, NoSafeInputIfLimitsExcludeZeroAndFactorIsTooBigToFit) {
+    struct I32LowerLimit5 : NoUpperLimit<int32_t> {
+        static constexpr int32_t lower() { return 5; }
+    };
+
+    EXPECT_THAT(min_good_value(multiply_type_by<int32_t>(pow<31>(2_mag)), I32LowerLimit5{}),
+                SameTypeAndValue(std::numeric_limits<int32_t>::max()));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(pow<31>(2_mag)), I32LowerLimit5{}),
+                SameTypeAndValue(std::numeric_limits<int32_t>::lowest()));
+}
+
+TEST(MultiplyTypeBy, NoSafeInputIfLimitsExcludeZeroForIntTimesIrrationalPlaceholder) {
+    struct I32LowerLimit5 : NoUpperLimit<int32_t> {
+        static constexpr int32_t lower() { return 5; }
+    };
+
+    EXPECT_THAT(min_good_value(multiply_type_by<int32_t>(PI), I32LowerLimit5{}),
+                SameTypeAndValue(std::numeric_limits<int32_t>::max()));
+    EXPECT_THAT(max_good_value(multiply_type_by<int32_t>(PI), I32LowerLimit5{}),
+                SameTypeAndValue(std::numeric_limits<int32_t>::lowest()));
+}
+
+TEST(MultiplyTypeBy, NoSafeInputIfFloatTimesTinyFactorCannotReachLowerLimit) {
+    struct FloatLowerLimit64 : NoUpperLimit<float> {
+        static constexpr float lower() { return 64.0f; }
+    };
+
+    // Even the highest `float` times this factor is less than 64.
+    constexpr auto m = mag<16>() * PI / highest_floating_point_as_mag<float>();
+    EXPECT_THAT(min_good_value(multiply_type_by<float>(m), FloatLowerLimit64{}),
+                SameTypeAndValue(std::numeric_limits<float>::max()));
+    EXPECT_THAT(max_good_value(multiply_type_by<float>(m), FloatLowerLimit64{}),
+                SameTypeAndValue(std::numeric_limits<float>::lowest()));
+}
+
 TEST(MultiplyTypeBy, MinGoodForComplexOfTProvidesAnswerAsT) {
     EXPECT_THAT(min_good_value(multiply_type_by<std::complex<int32_t>>(mag<12>())),
                 SameTypeAndValue(min_good_value(multiply_type_by<int32_t>(mag<12>()))));
@@ -1213,7 +1297,7 @@ TEST(MultiplyTypeBy, MinGoodForComplexOfTProvidesAnswerAsT) {
 // `MaxGood<MultiplyTypeBy>`:
 //
 
-TEST(MultiplyTypeBy, MaxGoodForUnsignedIsAlwaysZeroIfMagIsNegative) {
+TEST(MultiplyTypeBy, MaxGoodForUnlimitedUnsignedTimesNegativeIsZero) {
     EXPECT_THAT(max_good_value(multiply_type_by<uint32_t>(-mag<1>())),
                 SameTypeAndValue(uint32_t{0}));
 
@@ -1439,6 +1523,45 @@ TEST(MultiplyTypeBy, MaxGoodForFloatTimesNegIrrationalSmallerThanOneIsClampedLow
     ASSERT_THAT(is_positive(m_clamping), IsFalse());
     EXPECT_THAT(max_good_value(multiply_type_by<float>(m_clamping), FloatLowerLimitMinus64{}),
                 SameTypeAndValue(-std::numeric_limits<float>::lowest()));
+}
+
+TEST(MultiplyTypeBy, MaxGoodForSignedRespectsUpperLimitBelowZero) {
+    struct I8UpperLimitMinus5 : NoLowerLimit<int8_t> {
+        static constexpr int8_t upper() { return -5; }
+    };
+
+    // `-1 * 3` is above the limit, but `-2 * 3` is not.
+    EXPECT_THAT(max_good_value(after_promoting<int8_t>(multiply_type_by<int>(mag<3>())),
+                               I8UpperLimitMinus5{}),
+                SameTypeAndValue(int8_t{-2}));
+    EXPECT_THAT(min_good_value(after_promoting<int8_t>(multiply_type_by<int>(mag<3>())),
+                               I8UpperLimitMinus5{}),
+                SameTypeAndValue(int8_t{-42}));
+}
+
+TEST(MultiplyTypeBy, MaxGoodForSignedTimesNegIntRespectsLowerLimitAboveZero) {
+    struct I8LowerLimit5 : NoUpperLimit<int8_t> {
+        static constexpr int8_t lower() { return 5; }
+    };
+
+    // `-1 * (-3)` is below the limit, but `-2 * (-3)` is not.
+    EXPECT_THAT(
+        max_good_value(after_promoting<int8_t>(multiply_type_by<int>(-mag<3>())), I8LowerLimit5{}),
+        SameTypeAndValue(int8_t{-2}));
+    EXPECT_THAT(
+        min_good_value(after_promoting<int8_t>(multiply_type_by<int>(-mag<3>())), I8LowerLimit5{}),
+        SameTypeAndValue(int8_t{-42}));
+}
+
+TEST(MultiplyTypeBy, MaxGoodForFloatTimesSmallNegativeFactorRespectsLowerLimitAboveZero) {
+    struct FloatLowerLimit5 : NoUpperLimit<float> {
+        static constexpr float lower() { return 5.0f; }
+    };
+
+    EXPECT_THAT(max_good_value(multiply_type_by<float>(-mag<1>() / mag<4>()), FloatLowerLimit5{}),
+                SameTypeAndValue(-20.0f));
+    EXPECT_THAT(min_good_value(multiply_type_by<float>(-mag<1>() / mag<4>()), FloatLowerLimit5{}),
+                SameTypeAndValue(std::numeric_limits<float>::lowest()));
 }
 
 TEST(MultiplyTypeBy, MaxGoodForComplexOfTProvidesAnswerAsT) {
@@ -1934,32 +2057,6 @@ TEST(CanOverflowAbove, FalseIfValueCannotBeBigEnoughToGoOutsideBounds) {
     EXPECT_THAT(can_overflow_above(after_promoting<uint8_t>(divide_type_by_integer<int>(mag<8>()))),
                 IsFalse());
     EXPECT_THAT(can_overflow_above(multiply_type_by<double>(-mag<1>() / PI)), IsFalse());
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////
-// `clamped_negate()` section
-
-TEST(ClampedNegate, SimplyNegatesWhenLimitsOfTypeAreNotRelevant) {
-    EXPECT_THAT(clamped_negate(15), SameTypeAndValue(-15));
-    EXPECT_THAT(clamped_negate(-15), SameTypeAndValue(15));
-}
-
-TEST(ClampedNegate, ClampsSignedIntMinToIntMax) {
-    EXPECT_THAT(clamped_negate(int8_t{-128}), SameTypeAndValue(int8_t{127}));
-
-    EXPECT_THAT(clamped_negate(int16_t{-32768}), SameTypeAndValue(int16_t{32767}));
-
-    EXPECT_THAT(clamped_negate(int32_t{-2147483648}), SameTypeAndValue(int32_t{2147483647}));
-}
-
-TEST(ClampedNegate, MapsAnyUnsignedInputToZero) {
-    EXPECT_THAT(clamped_negate(123u), SameTypeAndValue(0u));
-
-    EXPECT_THAT(clamped_negate(uint64_t{123'456'789'012'345'678u}), SameTypeAndValue(uint64_t{0}));
-}
-
-TEST(ClampedNegate, SupportsFloatingPointBySimplyNegating) {
-    EXPECT_THAT(clamped_negate(3.14f), FloatEq(-3.14f));
 }
 
 }  // namespace
