@@ -1522,9 +1522,11 @@ TEST(DivideTypeByInteger, MinGoodForSignedDivByPosIntIsCappedLowerLimitTimesMagI
         static constexpr int8_t lower() { return -16; }
     };
 
+    // Integer division truncates toward zero, so the quotient stays at the limit for inputs up to
+    // (divisor - 1) beyond the limit times the divisor.
     EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<2>())),
                                I8LowerLimitMinus16{}),
-                SameTypeAndValue(int8_t{-32}));
+                SameTypeAndValue(int8_t{-33}));
 
     EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<8>())),
                                I8LowerLimitMinus16{}),
@@ -1541,9 +1543,11 @@ TEST(DivideTypeByInteger, MinGoodForSignedDivByNegativeIntIsCappedUpperLimitTime
         static constexpr int8_t upper() { return 16; }
     };
 
+    // Integer division truncates toward zero, so the quotient stays at the limit for inputs up to
+    // (divisor - 1) beyond the limit times the divisor.
     EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<2>())),
                                I8UpperLimit16{}),
-                SameTypeAndValue(int8_t{-32}));
+                SameTypeAndValue(int8_t{-33}));
 
     EXPECT_THAT(min_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<8>())),
                                I8UpperLimit16{}),
@@ -1610,12 +1614,14 @@ TEST(DivideTypeByInteger, MinGoodForComplexOfTProvidesAnswerAsT) {
 // `MaxGood<DivideTypeByInteger>`:
 //
 
-TEST(DivideTypeByInteger, MaxGoodForUnsignedIsAlwaysZeroIfMagIsNegative) {
+TEST(DivideTypeByInteger, MaxGoodForUnsignedDivByNegIntIsOneLessThanAbsOfDivisor) {
+    // Every positive quotient becomes negative, which overflows an unsigned type.  But integer
+    // division truncates toward zero, so the inputs below `|M|` all give a quotient of zero.
     EXPECT_THAT(max_good_value(divide_type_by_integer<uint32_t>(-mag<1>())),
                 SameTypeAndValue(uint32_t{0}));
 
-    EXPECT_THAT(max_good_value(divide_type_by_integer<uint64_t>(-mag<123>())),
-                SameTypeAndValue(uint64_t{0}));
+    EXPECT_THAT(max_good_value(divide_type_by_integer<uint32_t>(-mag<123>())),
+                SameTypeAndValue(uint32_t{122}));
 }
 
 TEST(DivideTypeByInteger, MaxGoodForUnlimitedUnsignedDivByPosIntIsUpperLimit) {
@@ -1666,13 +1672,15 @@ TEST(DivideTypeByInteger, MaxGoodForSignedDivByPosIntIsCappedUpperLimitTimesMagI
         static constexpr int8_t upper() { return 16; }
     };
 
+    // Integer division truncates toward zero, so the quotient stays at the limit for inputs up to
+    // (divisor - 1) beyond the limit times the divisor.
     EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<2>())),
                                I8UpperLimit16{}),
-                SameTypeAndValue(int8_t{32}));
+                SameTypeAndValue(int8_t{33}));
 
     EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<7>())),
                                I8UpperLimit16{}),
-                SameTypeAndValue(int8_t{112}));
+                SameTypeAndValue(int8_t{118}));
 
     // Clamped cases.
     EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(mag<8>())),
@@ -1688,13 +1696,15 @@ TEST(DivideTypeByInteger, MaxGoodForSignedDivByNegativeIntIsCappedLowerLimitTime
         static constexpr int8_t lower() { return -16; }
     };
 
+    // Integer division truncates toward zero, so the quotient stays at the limit for inputs up to
+    // (divisor - 1) beyond the limit times the divisor.
     EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<2>())),
                                I8LowerLimitMinus16{}),
-                SameTypeAndValue(int8_t{32}));
+                SameTypeAndValue(int8_t{33}));
 
     EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<7>())),
                                I8LowerLimitMinus16{}),
-                SameTypeAndValue(int8_t{112}));
+                SameTypeAndValue(int8_t{118}));
 
     // Clamped cases.
     EXPECT_THAT(max_good_value(after_promoting<int8_t>(divide_type_by_integer<int>(-mag<8>())),
@@ -1794,9 +1804,10 @@ TEST(OpSequence, MinGoodForDivideThenNarrowIsLimitsOfTypeIfDivisorIsBigEnough) {
 }
 
 TEST(OpSequence, MinGoodForDivideThenNarrowIsScaledUpDestinationBoundIfDivisorIsSmallEnough) {
+    // Integer division truncates toward zero: `-1289 / 10` is `-128`, which fits in `int8_t`.
     constexpr auto div_op = after_promoting<int16_t>(divide_type_by_integer<int>(mag<10>()));
     EXPECT_THAT(min_good_value(op_sequence(div_op, static_cast_output_type_to<int8_t>(div_op))),
-                SameTypeAndValue(int16_t{-1280}));
+                SameTypeAndValue(int16_t{-1289}));
 }
 
 TEST(OpSequence, MinGoodOfStaticCastSequenceIsMostConstrainingType) {
@@ -1841,9 +1852,10 @@ TEST(OpSequence, MaxGoodForDivideThenNarrowIsLimitsOfTypeIfDivisorIsBigEnough) {
 }
 
 TEST(OpSequence, MaxGoodForDivideThenNarrowIsScaledDownDestinationBoundIfDivisorIsSmallEnough) {
+    // Integer division truncates toward zero: `2559 / 10` is `255`, which fits in `uint8_t`.
     constexpr auto div_op = after_promoting<uint16_t>(divide_type_by_integer<int>(mag<10>()));
     EXPECT_THAT(max_good_value(op_sequence(div_op, static_cast_output_type_to<uint8_t>(div_op))),
-                SameTypeAndValue(uint16_t{2550}));
+                SameTypeAndValue(uint16_t{2559}));
 }
 
 TEST(OpSequence, MaxGoodOfStaticCastSequenceIsMostConstrainingType) {
@@ -1854,7 +1866,9 @@ TEST(OpSequence, MaxGoodOfStaticCastSequenceIsMostConstrainingType) {
                 SameTypeAndValue(static_cast<int64_t>(std::numeric_limits<int16_t>::max())));
 }
 
-TEST(OpSequence, MaxGoodIsZeroIfUnsignedTypeFoundOnBothSidesOfNegativeMultiplication) {
+TEST(OpSequence, MaxGoodIsDivisorMinusOneIfUnsignedTypeFoundOnBothSidesOfNegativeDivision) {
+    // The unsigned type after the division makes every negative quotient overflow.  Integer
+    // division truncates toward zero, so the quotient is zero (not negative) up to `233 / -234`.
     constexpr auto div_op = after_promoting<int16_t>(divide_type_by_integer<int>(-mag<234>()));
     EXPECT_THAT(max_good_value(op_sequence(StaticCast<int64_t, float>{},
                                            StaticCast<float, uint32_t>{},
@@ -1863,7 +1877,7 @@ TEST(OpSequence, MaxGoodIsZeroIfUnsignedTypeFoundOnBothSidesOfNegativeMultiplica
                                            static_cast_output_type_to<double>(div_op),
                                            StaticCast<double, uint8_t>{},
                                            StaticCast<uint8_t, int32_t>{})),
-                SameTypeAndValue(int64_t{0}));
+                SameTypeAndValue(int64_t{233}));
 }
 
 TEST(OpSequence, DividingByTooBigNumberResetsTheLimitToTheMax) {

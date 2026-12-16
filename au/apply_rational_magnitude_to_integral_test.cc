@@ -177,13 +177,16 @@ TEST(MaxNonOverflowingValue, ZeroIfFactorIsNegativeAndTypeIsUnsigned) {
             max_u32);
         EXPECT_THAT(max_u32, Eq(0u));
     }
+
+    // Promotable types compute in `int`, where integer division truncates toward zero.  So the
+    // input `1` gives `(1 * 2) / -3 == 0`, which is not negative, and does not overflow.
     {
         uint16_t max_u16 = 123u;
         populate_max_non_overflowing_value(
             {IsPromotable::YES, NumFitsInPromotedType::YES, DenFitsInPromotedType::YES},
             ratio,
             max_u16);
-        EXPECT_THAT(max_u16, Eq(0u));
+        EXPECT_THAT(max_u16, Eq(1u));
     }
     {
         uint8_t max_u8 = 123u;
@@ -191,7 +194,7 @@ TEST(MaxNonOverflowingValue, ZeroIfFactorIsNegativeAndTypeIsUnsigned) {
             {IsPromotable::YES, NumFitsInPromotedType::YES, DenFitsInPromotedType::YES},
             ratio,
             max_u8);
-        EXPECT_THAT(max_u8, Eq(0u));
+        EXPECT_THAT(max_u8, Eq(1u));
     }
 }
 
