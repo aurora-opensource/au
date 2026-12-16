@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-68-g424ea53d
+// Version identifier: 0.6.0-base-69-ge4b1f4d1
 // <iostream> support: INCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -7363,19 +7363,52 @@ struct QuotientBounds {
                   "Internal library error: divisor must be representable in T, unless too big");
 };
 
-// For integral types, these bounds are conservative.  `x / K` truncates toward zero, so when `q` is
-// not positive, some inputs below `q * K` also produce `q` (and likewise above `q * K`, when `q` is
-// not negative).  We exclude them for now.
+// Integer division truncates toward zero.  So if `q` is not positive, the inputs that produce `q`
+// reach down to `q * k - (k - 1)`, not just `q * k`.  (For example, `-13 / 7 == -1`.)  If `q` is
+// positive, `q * k` is already the lowest of them, so there is nothing to widen.
+//
+// `product` is the bound `q * k`.  Since `k` is positive, `product` has the same sign as `q`.
+template <typename T>
+constexpr Bound<T> widen_lower_bound_for_truncation(const Bound<T> &product, T k, IfIntegral) {
+    return (!is_in_range(product) || Greater{}(product.value, T{0})) ? product
+           : Less{}(product.value, static_cast<T>(std::numeric_limits<T>::lowest() + (k - T{1})))
+               ? bound_below_range<T>()
+               : bound_in_range(static_cast<T>(product.value - (k - T{1})));
+}
+template <typename T>
+constexpr Bound<T> widen_lower_bound_for_truncation(const Bound<T> &product, T, IfNotIntegral) {
+    return product;
+}
+
+// The mirror image of `widen_lower_bound_for_truncation`: if `q` is not negative, the inputs that
+// produce `q` reach up to `q * k + (k - 1)`.
+template <typename T>
+constexpr Bound<T> widen_upper_bound_for_truncation(const Bound<T> &product, T k, IfIntegral) {
+    return (!is_in_range(product) || Less{}(product.value, T{0})) ? product
+           : Greater{}(product.value, static_cast<T>(std::numeric_limits<T>::max() - (k - T{1})))
+               ? bound_above_range<T>()
+               : bound_in_range(static_cast<T>(product.value + (k - T{1})));
+}
+template <typename T>
+constexpr Bound<T> widen_upper_bound_for_truncation(const Bound<T> &product, T, IfNotIntegral) {
+    return product;
+}
+
+// For integral types, `x / K` truncates toward zero, so we widen the bound `q * K` to include every
+// input whose quotient is `q` (see `widen_lower_bound_for_truncation`).  For other types, division
+// is taken to be exact, and `q * K` is the bound.
 template <>
 struct QuotientBounds<MagRepresentationOutcome::kOk> {
     template <typename T>
     static constexpr Bound<T> lowest_input_with_quotient_at_least(const Bound<T> &q, T k) {
-        return multiply_bound_by<MagRepresentationOutcome::kOk>(q, k);
+        return widen_lower_bound_for_truncation(
+            multiply_bound_by<MagRepresentationOutcome::kOk>(q, k), k, IntegralityTag<T>{});
     }
 
     template <typename T>
     static constexpr Bound<T> highest_input_with_quotient_at_most(const Bound<T> &q, T k) {
-        return multiply_bound_by<MagRepresentationOutcome::kOk>(q, k);
+        return widen_upper_bound_for_truncation(
+            multiply_bound_by<MagRepresentationOutcome::kOk>(q, k), k, IntegralityTag<T>{});
     }
 };
 
