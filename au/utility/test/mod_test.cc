@@ -23,6 +23,7 @@
 namespace au {
 
 using ::testing::Eq;
+using ::testing::Lt;
 
 namespace auimpl {
 namespace {
@@ -147,6 +148,56 @@ TEST(PowMod, ProducesSameAnswerAsRepeatedModMulForLargeNumbers) {
     const auto to_pow_11 = mul_mod(x, to_pow_10, MAX);
     const auto to_pow_22 = mul_mod(to_pow_11, to_pow_11, MAX);
     EXPECT_THAT(pow_mod(x, 22u, MAX), Eq(to_pow_22));
+}
+
+TEST(InverseMod, HandlesSimpleCases) {
+    EXPECT_THAT(inverse_mod(3u, 7u), Eq(5u));
+    EXPECT_THAT(inverse_mod(1u, 7u), Eq(1u));
+    EXPECT_THAT(inverse_mod(6u, 7u), Eq(6u));
+}
+
+TEST(InverseMod, IsZeroForModulusOfOne) { EXPECT_THAT(inverse_mod(5u, 1u), Eq(0u)); }
+
+TEST(InverseMod, ReducesInputFirst) { EXPECT_THAT(inverse_mod(10u, 7u), Eq(5u)); }
+
+TEST(InverseMod, CanBeComputedAtCompileTime) {
+    constexpr auto inverse = inverse_mod(3u, 7u);
+    EXPECT_THAT(inverse, Eq(5u));
+}
+
+TEST(InverseMod, GivesInverseForEveryCoprimeInputForSmallModuli) {
+    const auto gcd = [](uint64_t a, uint64_t b) {
+        while (b != 0u) {
+            const auto r = a % b;
+            a = b;
+            b = r;
+        }
+        return a;
+    };
+
+    for (uint64_t n = 1u; n <= 60u; ++n) {
+        for (uint64_t a = 0u; a < 2u * n; ++a) {
+            if (gcd(a, n) != 1u) {
+                continue;
+            }
+            const auto inverse = inverse_mod(a, n);
+            EXPECT_THAT(inverse, Lt(n)) << "a = " << a << ", n = " << n;
+            EXPECT_THAT((a * inverse) % n, Eq(1u % n)) << "a = " << a << ", n = " << n;
+        }
+    }
+}
+
+TEST(InverseMod, HandlesNumbersThatWouldOverflow) {
+    // `2 * 2^63 = MAX + 1`.
+    EXPECT_THAT(inverse_mod(2u, MAX), Eq(uint64_t{1} << 63));
+
+    // `MAX - 1` is `-1`, modulo `MAX`, which is its own inverse.
+    EXPECT_THAT(inverse_mod(MAX - 1u, MAX), Eq(MAX - 1u));
+
+    // Every odd number is coprime with a power of two.
+    constexpr auto TWO_TO_THE_63 = uint64_t{1} << 63;
+    const auto a = MAX / 3u * 2u + 1u;
+    EXPECT_THAT(mul_mod(a % TWO_TO_THE_63, inverse_mod(a, TWO_TO_THE_63), TWO_TO_THE_63), Eq(1u));
 }
 
 }  // namespace
