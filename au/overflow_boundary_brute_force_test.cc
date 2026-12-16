@@ -416,6 +416,101 @@ TEST(WouldValueOverflow, MatchesBruteForceForFullConversionSequences) {
                    StaticCast<int, uint8_t>>>();
 }
 
+TEST(WouldValueOverflow, MatchesBruteForceForAddingToSmallTypes) {
+    // Each of these promotes to `int`.
+    expect_brute_force_match_for_limits_containing_zero<
+        AfterPromoting<int8_t, AddToType<int, decltype(mag<100>())>>>();
+    expect_brute_force_match_for_limits_containing_zero<
+        AfterPromoting<int16_t, AddToType<int, decltype(-mag<30'000>())>>>();
+    expect_brute_force_match_for_limits_containing_zero<
+        AfterPromoting<uint8_t, AddToType<int, decltype(-mag<300>())>>>();
+    expect_brute_force_match_for_limits_containing_zero<
+        AfterPromoting<uint16_t, AddToType<int, decltype(mag<70'000>())>>>();
+
+    expect_brute_force_match_for_limits_excluding_zero<
+        AfterPromoting<int8_t, AddToType<int, decltype(mag<100>())>>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        AfterPromoting<int16_t, AddToType<int, decltype(-mag<30'000>())>>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        AfterPromoting<uint8_t, AddToType<int, decltype(-mag<300>())>>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        AfterPromoting<uint16_t, AddToType<int, decltype(mag<70'000>())>>>();
+}
+
+TEST(WouldValueOverflow, MatchesBruteForceForAddingToInt32) {
+    expect_brute_force_match_for_limits_containing_zero<AddToType<int32_t, decltype(mag<1>())>>();
+    expect_brute_force_match_for_limits_containing_zero<AddToType<int32_t, decltype(mag<7>())>>();
+    expect_brute_force_match_for_limits_containing_zero<AddToType<int32_t, decltype(-mag<7>())>>();
+    expect_brute_force_match_for_limits_containing_zero<
+        AddToType<int32_t, decltype(mag<1'000'000'007>())>>();
+    expect_brute_force_match_for_limits_containing_zero<
+        AddToType<int32_t, decltype(-mag<2'147'483'647>())>>();
+    expect_brute_force_match_for_limits_containing_zero<AddToType<uint32_t, decltype(mag<3>())>>();
+    expect_brute_force_match_for_limits_containing_zero<AddToType<uint32_t, decltype(-mag<3>())>>();
+    expect_brute_force_match_for_limits_containing_zero<
+        AddToType<uint32_t, decltype(mag<4'000'000'000>())>>();
+
+    expect_brute_force_match_for_limits_excluding_zero<AddToType<int32_t, decltype(mag<7>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<AddToType<int32_t, decltype(-mag<7>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        AddToType<int32_t, decltype(mag<1'000'000'007>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        AddToType<int32_t, decltype(-mag<2'147'483'647>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<AddToType<uint32_t, decltype(mag<3>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<AddToType<uint32_t, decltype(-mag<3>())>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        AddToType<uint32_t, decltype(mag<4'000'000'000>())>>();
+}
+
+TEST(WouldValueOverflow, MatchesBruteForceForAddingMagnitudeTooBigToFit) {
+    // `AddToType` treats every input as unsafe when `Abs<M>` doesn't fit.  The reference agrees
+    // in these cases, because no input could bring the sum back into range.  (It would _not_ agree
+    // for `int32_t` plus `-2^31`: the reference says `0 + (-2^31)` is fine, but `AddToType` can't
+    // compute it.  See the unit test `NoSafeInputIfAbsOfMagnitudeCannotBeRepresented`.)
+    expect_brute_force_match_for_limits_containing_zero<
+        AddToType<uint32_t, decltype(mag<5'000'000'000>())>>();
+    expect_brute_force_match_for_limits_containing_zero<
+        AfterPromoting<int8_t, AddToType<int, decltype(mag<3'000'000'000>())>>>();
+    expect_brute_force_match_for_limits_containing_zero<
+        AfterPromoting<uint16_t, AddToType<int, decltype(-mag<3'000'000'000>())>>>();
+}
+
+TEST(WouldValueOverflow, MatchesBruteForceForSequencesWithAddition) {
+    // The kinds of sequences a point conversion might produce: promote, shift the origin, maybe
+    // apply a factor, and cast to the destination type.
+    expect_brute_force_match_for_limits_containing_zero<
+        OpSequence<StaticCast<int16_t, int>,
+                   AddToType<int, decltype(mag<273>())>,
+                   StaticCast<int, uint8_t>>>();
+    expect_brute_force_match_for_limits_containing_zero<
+        OpSequence<StaticCast<uint8_t, int>,
+                   AddToType<int, decltype(-mag<100>())>,
+                   MultiplyTypeBy<int, decltype(mag<3>())>,
+                   StaticCast<int, int8_t>>>();
+    expect_brute_force_match_for_limits_containing_zero<
+        OpSequence<StaticCast<int16_t, int>,
+                   MultiplyTypeBy<int, decltype(mag<5>())>,
+                   DivideTypeByInteger<int, decltype(mag<9>())>,
+                   AddToType<int, decltype(-mag<32>())>,
+                   StaticCast<int, int8_t>>>();
+
+    expect_brute_force_match_for_limits_excluding_zero<
+        OpSequence<StaticCast<int16_t, int>,
+                   AddToType<int, decltype(mag<273>())>,
+                   StaticCast<int, uint8_t>>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        OpSequence<StaticCast<uint8_t, int>,
+                   AddToType<int, decltype(-mag<100>())>,
+                   MultiplyTypeBy<int, decltype(mag<3>())>,
+                   StaticCast<int, int8_t>>>();
+    expect_brute_force_match_for_limits_excluding_zero<
+        OpSequence<StaticCast<int16_t, int>,
+                   MultiplyTypeBy<int, decltype(mag<5>())>,
+                   DivideTypeByInteger<int, decltype(mag<9>())>,
+                   AddToType<int, decltype(-mag<32>())>,
+                   StaticCast<int, int8_t>>>();
+}
+
 }  // namespace
 }  // namespace auimpl
 }  // namespace au
