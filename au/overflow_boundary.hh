@@ -651,6 +651,168 @@ struct BoundsAllowingOnlyZero {
     }
 };
 
+// The value of `T` just above (`next_value_up`) or just below (`next_value_down`) `x`, for a
+// floating point `x` that has such a neighbour.  (C++14 has no `constexpr` version of
+// `std::nextafter`.)
+//
+// We find the smallest power of two, `step`, such that moving `x` by `step` changes it.  Let `gap`
+// be the distance to the neighbour (also a power of two).  Any `step` below `gap / 2` rounds back
+// to `x`.  A `step` of `gap / 2` is a tie: it rounds either to `x` or to the neighbour.  A `step`
+// of `gap` lands exactly on the neighbour.  So the first `step` that changes `x` always gives the
+// neighbour.
+//
+// We start from the smallest positive value, and double.  The search takes at most a couple of
+// thousand steps (for `double`), and only runs when a limit falls between two values of `T`.
+template <typename T>
+constexpr T next_value_up(T x) {
+    T step = std::numeric_limits<T>::denorm_min();
+    while (x + step == x) {
+        step += step;
+    }
+    return x + step;
+}
+template <typename T>
+constexpr T next_value_down(T x) {
+    T step = std::numeric_limits<T>::denorm_min();
+    while (x - step == x) {
+        step += step;
+    }
+    return x - step;
+}
+
+//
+// `FitIntoType<T, U>` brings a limit `x`, which is a value of `U`, into the type `T`, rounding
+// inward:
+//
+// - `lowest_at_least(x)` is the ideal bound for the smallest value of `T` that is at least `x`.
+// - `highest_at_most(x)` is the ideal bound for the largest value of `T` that is at most `x`.
+//
+// Both `T` and `U` must be arithmetic, so "not integral" means floating point.  In the comments, we
+// write `T <- U`: for example, `(F) <- (I)` brings an integral value into a floating point type.
+//
+template <typename T,
+          typename U,
+          typename TIntegrality = IntegralityTag<T>,
+          typename UIntegrality = IntegralityTag<U>>
+struct FitIntoType;
+
+// (I) <- (I)
+//
+// Every value of `T` is an integer, so a value of `U` in the range of `T` is also a value of `T`.
+template <typename T, typename U>
+struct FitIntoType<T, U, IfIntegral, IfIntegral> {
+    static constexpr Bound<T> fit(U x) {
+        return Less{}(x, std::numeric_limits<T>::lowest())   ? bound_below_range<T>()
+               : Greater{}(x, std::numeric_limits<T>::max()) ? bound_above_range<T>()
+                                                             : bound_in_range(static_cast<T>(x));
+    }
+    static constexpr Bound<T> lowest_at_least(U x) { return fit(x); }
+    static constexpr Bound<T> highest_at_most(U x) { return fit(x); }
+};
+
+// (F) <- (F)
+//
+// When `T` is narrower than `U`, a value of `U` in the range of `T` can fall between two values of
+// `T`.  Casting it rounds to the nearest of these, so we step to the other one if this rounded the
+// wrong way.  (Comparing values of `T` and `U` with the built-in operators is exact, because the
+// narrower type converts to the wider one, which never rounds.)
+template <typename T, typename U>
+struct FitIntoType<T, U, IfNotIntegral, IfNotIntegral> {
+    static constexpr Bound<T> lowest_at_least(U x) {
+        return x < std::numeric_limits<T>::lowest() ? bound_below_range<T>()
+               : x > std::numeric_limits<T>::max()  ? bound_above_range<T>()
+               : static_cast<T>(x) < x ? bound_in_range(next_value_up(static_cast<T>(x)))
+                                       : bound_in_range(static_cast<T>(x));
+    }
+    static constexpr Bound<T> highest_at_most(U x) {
+        return x < std::numeric_limits<T>::lowest() ? bound_below_range<T>()
+               : x > std::numeric_limits<T>::max()  ? bound_above_range<T>()
+               : static_cast<T>(x) > x ? bound_in_range(next_value_down(static_cast<T>(x)))
+                                       : bound_in_range(static_cast<T>(x));
+    }
+};
+
+// (F) <- (I)
+//
+// Every integer is within the range of a floating point type, but not every integer is a value of
+// it.  As for `(F) <- (F)`, we cast, and then step to the neighbouring value if we rounded the
+// wrong way.  But here, comparing the values exactly takes more care.
+template <typename T, typename U>
+struct FitIntoType<T, U, IfNotIntegral, IfIntegral> {
+    // One more than the highest value of `U`.  This is a power of two, so it is exact in `T`.
+    static constexpr T one_past_max_of_u() {
+        return static_cast<T>(std::numeric_limits<U>::max() / 2 + 1) * T{2};
+    }
+
+    // The sign of `(f - x)`, computed exactly, when `f` is the value of `T` nearest to `x`.
+    //
+    // Since `f` is nearest to `x`, it can't be below the lowest value of `U` (which is 0 or a power
+    // of two, so it's exact in `T`).  If it is below `one_past_max_of_u()`, then it is a value of
+    // `U`, and we can compare in `U`.  Otherwise, it is above every value of `U`.
+    static constexpr int compare(T f, U x) {
+        return !(f < one_past_max_of_u())        ? 1
+               : Less{}(static_cast<U>(f), x)    ? -1
+               : Greater{}(static_cast<U>(f), x) ? 1
+                                                 : 0;
+    }
+
+    static constexpr Bound<T> lowest_at_least(U x) {
+        return bound_in_range((compare(static_cast<T>(x), x) < 0) ? next_value_up(static_cast<T>(x))
+                                                                  : static_cast<T>(x));
+    }
+    static constexpr Bound<T> highest_at_most(U x) {
+        return bound_in_range((compare(static_cast<T>(x), x) > 0)
+                                  ? next_value_down(static_cast<T>(x))
+                                  : static_cast<T>(x));
+    }
+};
+
+// (I) <- (F)
+//
+// We first check whether `x` is outside the range of `T`.  If not, then casting `x` to `T`
+// truncates toward zero, and we adjust by 1 if this rounded the wrong way.
+//
+// Casting the truncated value back to `U` is exact.  If `x` is at least `2^D` in size (where `D` is
+// the number of digits in `U`), then `x` is already an integer.  Otherwise, the truncated value is
+// an integer smaller than `2^D`, which `U` can represent.
+template <typename T, typename U>
+struct FitIntoType<T, U, IfIntegral, IfNotIntegral> {
+    // The lowest value of `T` is 0 or a (negative) power of two, so it is exact in `U`.
+    static constexpr U lowest_of_t() { return static_cast<U>(std::numeric_limits<T>::lowest()); }
+
+    // One more than the highest value of `T`.  This is a power of two, so it is exact in `U`.
+    static constexpr U one_past_max_of_t() {
+        return static_cast<U>(std::numeric_limits<T>::max() / 2 + 1) * U{2};
+    }
+
+    static constexpr bool is_below_range(U x) { return x < lowest_of_t(); }
+    static constexpr bool is_above_range(U x) { return !(x < one_past_max_of_t()); }
+
+    // Requires `x` to be within the range of `T`.
+    static constexpr T truncated(U x) { return static_cast<T>(x); }
+
+    static constexpr Bound<T> lowest_at_least(U x) {
+        return is_below_range(x)                     ? bound_below_range<T>()
+               : is_above_range(x)                   ? bound_above_range<T>()
+               : !(static_cast<U>(truncated(x)) < x) ? bound_in_range(truncated(x))
+               // Truncation rounded down.  If it was already at the top of the range, then no value
+               // of `T` is big enough.
+               : (truncated(x) == std::numeric_limits<T>::max())
+                   ? bound_above_range<T>()
+                   : bound_in_range(static_cast<T>(truncated(x) + T{1}));
+    }
+
+    static constexpr Bound<T> highest_at_most(U x) {
+        return is_below_range(x)   ? bound_below_range<T>()
+               : is_above_range(x) ? bound_above_range<T>()
+               // Truncation rounded up.  This can't happen at the bottom of the range, because `x`
+               // is at least the lowest value of `T`.
+               : (static_cast<U>(truncated(x)) > x)
+                   ? bound_in_range(static_cast<T>(truncated(x) - T{1}))
+                   : bound_in_range(truncated(x));
+    }
+};
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MinPossible<Op>` implementation.
 

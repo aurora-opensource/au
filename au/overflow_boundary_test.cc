@@ -14,6 +14,7 @@
 
 #include "au/overflow_boundary.hh"
 
+#include <cmath>
 #include <complex>
 #include <limits>
 
@@ -339,6 +340,155 @@ TEST(MultiplyBoundBy, FactorTooBigToFitSendsEveryNonzeroValueOutOfRange) {
     EXPECT_THAT(multiply_bound_by<kTooBig>(bound_in_range(int8_t{-1}), int8_t{0}), IsBelowRange());
     EXPECT_THAT(multiply_bound_by<kTooBig>(bound_in_range(int8_t{0}), int8_t{0}),
                 IsInRangeWithValue(int8_t{0}));
+}
+
+TEST(NextValueUp, MatchesStdNextafter) {
+    for (const float x : {-1.0f, 0.0f, 1.0f, 3.0f, 1e30f, -1e-40f}) {
+        EXPECT_THAT(next_value_up(x),
+                    Eq(std::nextafter(x, std::numeric_limits<float>::infinity())));
+    }
+    for (const double x : {-1.0, 0.0, 1.0, 3.0, 1e300, -1e-310}) {
+        EXPECT_THAT(next_value_up(x),
+                    Eq(std::nextafter(x, std::numeric_limits<double>::infinity())));
+    }
+}
+
+TEST(NextValueDown, MatchesStdNextafter) {
+    // `1.0` is a power of two, so the gap below it is half the gap above it.
+    for (const float x : {-1.0f, 0.0f, 1.0f, 3.0f, 1e30f, 1e-40f}) {
+        EXPECT_THAT(next_value_down(x),
+                    Eq(std::nextafter(x, -std::numeric_limits<float>::infinity())));
+    }
+    for (const double x : {-1.0, 0.0, 1.0, 3.0, 1e300, 1e-310}) {
+        EXPECT_THAT(next_value_down(x),
+                    Eq(std::nextafter(x, -std::numeric_limits<double>::infinity())));
+    }
+}
+
+TEST(NextValue, IsConstexpr) {
+    constexpr float up = next_value_up(1.0f);
+    constexpr float down = next_value_down(1.0f);
+    EXPECT_THAT(up, Eq(1.0f + std::numeric_limits<float>::epsilon()));
+    EXPECT_THAT(down, Eq(1.0f - std::numeric_limits<float>::epsilon() / 2));
+}
+
+TEST(FitIntoType, IntegralFromIntegralKeepsValuesInRange) {
+    EXPECT_THAT((FitIntoType<int8_t, int32_t>::lowest_at_least(-128)),
+                IsInRangeWithValue(int8_t{-128}));
+    EXPECT_THAT((FitIntoType<int8_t, int32_t>::highest_at_most(127)),
+                IsInRangeWithValue(int8_t{127}));
+    EXPECT_THAT((FitIntoType<uint8_t, int32_t>::lowest_at_least(0)),
+                IsInRangeWithValue(uint8_t{0}));
+}
+
+TEST(FitIntoType, IntegralFromIntegralPlacesValuesOutsideRange) {
+    EXPECT_THAT((FitIntoType<int8_t, int32_t>::lowest_at_least(-129)), IsBelowRange());
+    EXPECT_THAT((FitIntoType<int8_t, int32_t>::highest_at_most(128)), IsAboveRange());
+    EXPECT_THAT((FitIntoType<uint8_t, int32_t>::highest_at_most(-1)), IsBelowRange());
+    EXPECT_THAT(
+        (FitIntoType<int32_t, uint32_t>::lowest_at_least(std::numeric_limits<uint32_t>::max())),
+        IsAboveRange());
+}
+
+TEST(FitIntoType, FloatFromDoubleKeepsExactValues) {
+    EXPECT_THAT((FitIntoType<float, double>::lowest_at_least(0.5)), IsInRangeWithValue(0.5f));
+    EXPECT_THAT((FitIntoType<float, double>::highest_at_most(0.5)), IsInRangeWithValue(0.5f));
+}
+
+TEST(FitIntoType, FloatFromDoubleRoundsInward) {
+    // Between `1.0f` and the next float up; casting rounds down to `1.0f`.
+    const double x = 1.0 + std::ldexp(1.0, -30);
+    EXPECT_THAT((FitIntoType<float, double>::lowest_at_least(x)),
+                IsInRangeWithValue(next_value_up(1.0f)));
+    EXPECT_THAT((FitIntoType<float, double>::highest_at_most(x)), IsInRangeWithValue(1.0f));
+
+    // Same, mirrored: casting rounds up (toward zero) to `-1.0f`.
+    EXPECT_THAT((FitIntoType<float, double>::lowest_at_least(-x)), IsInRangeWithValue(-1.0f));
+    EXPECT_THAT((FitIntoType<float, double>::highest_at_most(-x)),
+                IsInRangeWithValue(next_value_down(-1.0f)));
+}
+
+TEST(FitIntoType, FloatFromDoublePlacesValuesOutsideRange) {
+    EXPECT_THAT((FitIntoType<float, double>::lowest_at_least(1e300)), IsAboveRange());
+    EXPECT_THAT((FitIntoType<float, double>::highest_at_most(1e300)), IsAboveRange());
+    EXPECT_THAT((FitIntoType<float, double>::lowest_at_least(-1e300)), IsBelowRange());
+    EXPECT_THAT((FitIntoType<float, double>::highest_at_most(-1e300)), IsBelowRange());
+}
+
+TEST(FitIntoType, FloatFromIntegralKeepsExactValues) {
+    constexpr int32_t x = (1 << 24);
+    EXPECT_THAT((FitIntoType<float, int32_t>::lowest_at_least(x)),
+                IsInRangeWithValue(static_cast<float>(x)));
+    EXPECT_THAT((FitIntoType<float, int32_t>::highest_at_most(x)),
+                IsInRangeWithValue(static_cast<float>(x)));
+}
+
+TEST(FitIntoType, FloatFromIntegralRoundsInward) {
+    // `2^24 + 1` is the first integer that `float` can't represent.
+    constexpr int32_t x = (1 << 24) + 1;
+    EXPECT_THAT((FitIntoType<float, int32_t>::lowest_at_least(x)),
+                IsInRangeWithValue(static_cast<float>(x + 1)));
+    EXPECT_THAT((FitIntoType<float, int32_t>::highest_at_most(x)),
+                IsInRangeWithValue(static_cast<float>(x - 1)));
+    EXPECT_THAT((FitIntoType<float, int32_t>::lowest_at_least(-x)),
+                IsInRangeWithValue(static_cast<float>(-x + 1)));
+    EXPECT_THAT((FitIntoType<float, int32_t>::highest_at_most(-x)),
+                IsInRangeWithValue(static_cast<float>(-x - 1)));
+}
+
+TEST(FitIntoType, FloatFromIntegralHandlesValuesThatRoundPastMaxOfSource) {
+    // The max of `int64_t` is `2^63 - 1`, which rounds up to `2^63` in `float`.
+    constexpr auto x = std::numeric_limits<int64_t>::max();
+    const float two_to_63 = std::ldexp(1.0f, 63);
+    EXPECT_THAT((FitIntoType<float, int64_t>::lowest_at_least(x)), IsInRangeWithValue(two_to_63));
+    EXPECT_THAT((FitIntoType<float, int64_t>::highest_at_most(x)),
+                IsInRangeWithValue(next_value_down(two_to_63)));
+
+    // Likewise for `uint64_t`, whose max is `2^64 - 1`.
+    constexpr auto y = std::numeric_limits<uint64_t>::max();
+    const float two_to_64 = std::ldexp(1.0f, 64);
+    EXPECT_THAT((FitIntoType<float, uint64_t>::lowest_at_least(y)), IsInRangeWithValue(two_to_64));
+    EXPECT_THAT((FitIntoType<float, uint64_t>::highest_at_most(y)),
+                IsInRangeWithValue(next_value_down(two_to_64)));
+}
+
+TEST(FitIntoType, IntegralFromFloatKeepsIntegerValues) {
+    EXPECT_THAT((FitIntoType<int8_t, double>::lowest_at_least(-128.0)),
+                IsInRangeWithValue(int8_t{-128}));
+    EXPECT_THAT((FitIntoType<int8_t, double>::highest_at_most(127.0)),
+                IsInRangeWithValue(int8_t{127}));
+}
+
+TEST(FitIntoType, IntegralFromFloatRoundsInward) {
+    EXPECT_THAT((FitIntoType<int8_t, double>::lowest_at_least(2.5)), IsInRangeWithValue(int8_t{3}));
+    EXPECT_THAT((FitIntoType<int8_t, double>::highest_at_most(2.5)), IsInRangeWithValue(int8_t{2}));
+    EXPECT_THAT((FitIntoType<int8_t, double>::lowest_at_least(-2.5)),
+                IsInRangeWithValue(int8_t{-2}));
+    EXPECT_THAT((FitIntoType<int8_t, double>::highest_at_most(-2.5)),
+                IsInRangeWithValue(int8_t{-3}));
+}
+
+TEST(FitIntoType, IntegralFromFloatHandlesValuesJustInsideEdgesOfRange) {
+    // Above the max, but below one past it: no value of `T` is at least `x`.
+    EXPECT_THAT((FitIntoType<int8_t, double>::lowest_at_least(127.5)), IsAboveRange());
+    EXPECT_THAT((FitIntoType<int8_t, double>::highest_at_most(127.5)),
+                IsInRangeWithValue(int8_t{127}));
+
+    // Just above the lowest value.
+    EXPECT_THAT((FitIntoType<int8_t, double>::highest_at_most(-127.5)),
+                IsInRangeWithValue(int8_t{-128}));
+}
+
+TEST(FitIntoType, IntegralFromFloatPlacesValuesOutsideRange) {
+    EXPECT_THAT((FitIntoType<int8_t, double>::lowest_at_least(128.0)), IsAboveRange());
+    EXPECT_THAT((FitIntoType<int8_t, double>::highest_at_most(128.0)), IsAboveRange());
+    EXPECT_THAT((FitIntoType<int8_t, double>::lowest_at_least(-128.5)), IsBelowRange());
+    EXPECT_THAT((FitIntoType<int8_t, double>::highest_at_most(-128.5)), IsBelowRange());
+    EXPECT_THAT((FitIntoType<uint8_t, double>::highest_at_most(-0.5)), IsBelowRange());
+
+    // `2^63` is one past the max of `int64_t`.
+    EXPECT_THAT((FitIntoType<int64_t, double>::lowest_at_least(std::ldexp(1.0, 63))),
+                IsAboveRange());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
