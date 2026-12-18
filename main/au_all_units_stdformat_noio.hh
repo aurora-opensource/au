@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-69-ge4b1f4d1
+// Version identifier: 0.6.0-base-70-gb78a7bd8
 // <iostream> support: EXCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -1003,7 +1003,13 @@ using detected_or_t = typename detected_or<Default, Op, Args...>::type;
 
 namespace au {
 
-struct Hertz;
+struct Kelvins;
+
+}  // namespace au
+
+namespace au {
+
+struct Joules;
 
 }  // namespace au
 
@@ -1015,13 +1021,7 @@ struct Moles;
 
 namespace au {
 
-struct Kelvins;
-
-}  // namespace au
-
-namespace au {
-
-struct Joules;
+struct Hertz;
 
 }  // namespace au
 
@@ -1039,18 +1039,6 @@ struct Seconds;
 
 namespace au {
 
-struct Meters;
-
-}  // namespace au
-
-namespace au {
-
-struct StandardGravity;
-
-}  // namespace au
-
-namespace au {
-
 struct Watts;
 
 }  // namespace au
@@ -1063,7 +1051,49 @@ struct Lumens;
 
 namespace au {
 
+struct Meters;
+
+}  // namespace au
+
+namespace au {
+
+struct StandardGravity;
+
+}  // namespace au
+
+namespace au {
+
+struct Newtons;
+
+}  // namespace au
+
+namespace au {
+
+struct Liters;
+
+}  // namespace au
+
+namespace au {
+
+struct Knots;
+
+}  // namespace au
+
+namespace au {
+
 struct Yards;
+
+}  // namespace au
+
+namespace au {
+
+struct FootballFields;
+
+}  // namespace au
+
+namespace au {
+
+struct Slugs;
 
 }  // namespace au
 
@@ -1075,67 +1105,37 @@ struct NauticalMiles;
 
 namespace au {
 
-struct Becquerel;
+struct Arcminutes;
 
 }  // namespace au
 
 namespace au {
 
-struct Bits;
+struct AstronomicalUnits;
 
 }  // namespace au
 
 namespace au {
 
-struct Feet;
+struct Grams;
 
 }  // namespace au
 
 namespace au {
 
-struct PoundsMass;
+struct Percent;
 
 }  // namespace au
 
 namespace au {
 
-struct Fathoms;
+struct USQuarts;
 
 }  // namespace au
 
 namespace au {
 
-struct Inches;
-
-}  // namespace au
-
-namespace au {
-
-struct Candelas;
-
-}  // namespace au
-
-namespace au {
-
-struct Bars;
-
-}  // namespace au
-
-namespace au {
-
-struct Siemens;
-
-}  // namespace au
-
-namespace au {
-
-struct Henries;
-
-}  // namespace au
-
-namespace au {
-
-struct Celsius;
+struct Amperes;
 
 }  // namespace au
 
@@ -1147,19 +1147,13 @@ struct Pascals;
 
 namespace au {
 
-struct Days;
+struct Hours;
 
 }  // namespace au
 
 namespace au {
 
-struct Arcminutes;
-
-}  // namespace au
-
-namespace au {
-
-struct Newtons;
+struct Tesla;
 
 }  // namespace au
 
@@ -1177,31 +1171,25 @@ struct Bytes;
 
 namespace au {
 
+struct Minutes;
+
+}  // namespace au
+
+namespace au {
+
 struct Lux;
 
 }  // namespace au
 
 namespace au {
 
-struct USPints;
+struct Radians;
 
 }  // namespace au
 
 namespace au {
 
-struct Katals;
-
-}  // namespace au
-
-namespace au {
-
-struct Slugs;
-
-}  // namespace au
-
-namespace au {
-
-struct FootballFields;
+struct Candelas;
 
 }  // namespace au
 
@@ -1213,37 +1201,7 @@ struct Revolutions;
 
 namespace au {
 
-struct Webers;
-
-}  // namespace au
-
-namespace au {
-
-struct Grams;
-
-}  // namespace au
-
-namespace au {
-
-struct Amperes;
-
-}  // namespace au
-
-namespace au {
-
-struct USQuarts;
-
-}  // namespace au
-
-namespace au {
-
-struct Percent;
-
-}  // namespace au
-
-namespace au {
-
-struct Volts;
+struct Katals;
 
 }  // namespace au
 
@@ -1255,31 +1213,19 @@ struct Fahrenheit;
 
 namespace au {
 
-struct Farads;
+struct Feet;
 
 }  // namespace au
 
 namespace au {
 
-struct Ohms;
+struct Bits;
 
 }  // namespace au
 
 namespace au {
 
-struct Tesla;
-
-}  // namespace au
-
-namespace au {
-
-struct Minutes;
-
-}  // namespace au
-
-namespace au {
-
-struct Degrees;
+struct Days;
 
 }  // namespace au
 
@@ -1291,7 +1237,91 @@ struct Grays;
 
 namespace au {
 
-struct AstronomicalUnits;
+struct Becquerel;
+
+}  // namespace au
+
+namespace au {
+
+struct USPints;
+
+}  // namespace au
+
+namespace au {
+
+struct Inches;
+
+}  // namespace au
+
+namespace au {
+
+struct Celsius;
+
+}  // namespace au
+
+namespace au {
+
+struct Ohms;
+
+}  // namespace au
+
+namespace au {
+
+struct Siemens;
+
+}  // namespace au
+
+namespace au {
+
+struct Steradians;
+
+}  // namespace au
+
+namespace au {
+
+struct Degrees;
+
+}  // namespace au
+
+namespace au {
+
+struct Henries;
+
+}  // namespace au
+
+namespace au {
+
+struct Farads;
+
+}  // namespace au
+
+namespace au {
+
+struct Rankine;
+
+}  // namespace au
+
+namespace au {
+
+struct PoundsMass;
+
+}  // namespace au
+
+namespace au {
+
+struct Bars;
+
+}  // namespace au
+
+namespace au {
+
+struct Furlongs;
+
+}  // namespace au
+
+namespace au {
+
+struct Arcseconds;
 
 }  // namespace au
 
@@ -1309,49 +1339,19 @@ struct PoundsForce;
 
 namespace au {
 
-struct Arcseconds;
+struct Volts;
 
 }  // namespace au
 
 namespace au {
 
-struct Rankine;
+struct Fathoms;
 
 }  // namespace au
 
 namespace au {
 
-struct Hours;
-
-}  // namespace au
-
-namespace au {
-
-struct Furlongs;
-
-}  // namespace au
-
-namespace au {
-
-struct Radians;
-
-}  // namespace au
-
-namespace au {
-
-struct Knots;
-
-}  // namespace au
-
-namespace au {
-
-struct Liters;
-
-}  // namespace au
-
-namespace au {
-
-struct Steradians;
+struct Webers;
 
 }  // namespace au
 
@@ -7233,7 +7233,7 @@ using MaxPossible = typename MaxPossibleImpl<Op>::type;
 // `MinGood<Op>::value()` is a constexpr constant of the "scalar type" for `OpInput<Op>` that is the
 // minimum value that does not overflow.
 //
-// IMPORTANT: the result must always be non-positive.  The code is structured on this assumption.
+// If no input is safe, then `MinGood` is greater than `MaxGood`.
 //
 template <typename Op, typename Limits>
 struct MinGoodImpl;
@@ -7244,7 +7244,7 @@ using MinGood = typename MinGoodImpl<Op, Limits>::type;
 // `MaxGood<Op>::value()` is a constexpr constant of the "scalar type" for `OpInput<Op>` that is the
 // maximum value that does not overflow.
 //
-// IMPORTANT: the result must always be non-negative.  The code is structured on this assumption.
+// If no input is safe, then `MaxGood` is less than `MinGood`.
 //
 template <typename Op, typename Limits = void>
 struct MaxGoodImpl;
@@ -7363,17 +7363,6 @@ struct LowerLimit<T, void> {
     static constexpr T value() { return std::numeric_limits<T>::lowest(); }
 };
 
-template <typename T>
-constexpr T clamped_negate(T x) {
-    if (Less{}(x, T{0}) && Less{}(x, -std::numeric_limits<T>::max())) {
-        return std::numeric_limits<T>::max();
-    }
-    if (Greater{}(x, T{0}) && Greater{}(x, clamped_negate(std::numeric_limits<T>::lowest()))) {
-        return std::numeric_limits<T>::lowest();
-    }
-    return -x;
-}
-
 // `LimitsFor<Op, Limits>` produces a type which can be the `Limits` argument for some other op.
 template <typename Op, typename Limits>
 struct LimitsFor {
@@ -7482,125 +7471,6 @@ struct ValueOfMaxFloatNotExceedingMaxInt {
         constexpr Float EXPLICIT_LIMIT = static_cast<Float>(UpperLimit<Int, IntLimit>::value());
         constexpr Float RESULT = (FLOAT_LIMIT <= EXPLICIT_LIMIT) ? FLOAT_LIMIT : EXPLICIT_LIMIT;
         return RESULT;
-    }
-};
-
-template <typename T, typename MagT, MagRepresentationOutcome Outcome>
-struct MagHelper {
-    static constexpr bool equal(const T &, const T &) { return false; }
-    static constexpr T div(const T &, const T &) {
-        static_assert(Outcome == MagRepresentationOutcome::kErrCannotFit, "Internal library error");
-
-        // Dividing by a number that is too big to fit in the type implies a result of 0.
-        return T{0};
-    }
-};
-
-template <typename T, typename MagT>
-struct MagHelper<T, MagT, MagRepresentationOutcome::kOk> {
-    static constexpr bool equal(const T &x, const T &value) { return x == value; }
-    static constexpr T div(const T &a, const T &b) { return a / b; }
-};
-
-template <typename T, typename... BPs>
-constexpr T divide_by_mag(const T &x, Magnitude<BPs...> m) {
-    constexpr auto result = get_value_result<T>(m);
-    return MagHelper<T, Magnitude<BPs...>, result.outcome>::div(x, result.value);
-}
-
-// Name reads as "lowest of (limits divided by value)".  Remember that the value can be negative, so
-// we just take whichever limit is smaller _after_ dividing.
-//
-// This utility should only be called when `Abs<M>` is greater than 1.  (We can't easily check this
-// condition, so we simply assume it; all callers are library-internal anyway, and we have unit
-// tests.)  Since `Abs<M>` can be assumed to be greater than one, we know that dividing by `M` will
-// shrink values, so we don't risk overflow.
-template <typename T, typename M, typename Limits>
-struct LowestOfLimitsDividedByValue {
-    static constexpr T value() {
-        constexpr auto RELEVANT_LIMIT =
-            IsPositive<M>::value ? LowerLimit<T, Limits>::value() : UpperLimit<T, Limits>::value();
-
-        return divide_by_mag(RELEVANT_LIMIT, M{});
-    }
-};
-
-// Name reads as "clamp lowest of (limits times inverse value)".  First, remember that the value can
-// be negative, so multiplying can sometimes switch the sign: we want whichever is smaller _after_
-// that operation.  Next, if clamping is relevant, that means both that the type is bounded (so
-// overflow is _possible_), and that `Abs<M>` is _smaller_ than 1 (implying that its _inverse_ can
-// _grow_ values, so we risk overflow).  Therefore, we have to start from the bounds of the type,
-// and back out the most extreme value for the limit that will _not_ overflow.
-template <typename T, typename M, typename Limits>
-struct ClampLowestOfLimitsTimesInverseValue {
-    static constexpr T value() {
-        constexpr auto ABS_DIVISOR = MagInverse<Abs<M>>{};
-
-        constexpr T RELEVANT_LIMIT = IsPositive<M>::value
-                                         ? LowerLimit<T, Limits>::value()
-                                         : clamped_negate(UpperLimit<T, Limits>::value());
-
-        constexpr T RELEVANT_BOUND =
-            IsPositive<M>::value
-                ? divide_by_mag(std::numeric_limits<T>::lowest(), ABS_DIVISOR)
-                : clamped_negate(divide_by_mag(std::numeric_limits<T>::max(), ABS_DIVISOR));
-        constexpr bool SHOULD_CLAMP = RELEVANT_BOUND >= RELEVANT_LIMIT;
-
-        // This value will be meaningless if `get_value_result<T>(ABS_DIVISOR).outcome` is not
-        // `kOk`, but we won't end up actually using the value in those cases.
-        constexpr auto ABS_DIVISOR_AS_T = get_value_result<T>(ABS_DIVISOR).value;
-
-        return SHOULD_CLAMP ? std::numeric_limits<T>::lowest() : RELEVANT_LIMIT * ABS_DIVISOR_AS_T;
-    }
-};
-
-template <typename T, typename... BPs>
-constexpr bool mag_representation_equals(const T &x, Magnitude<BPs...> m) {
-    constexpr auto result = get_value_result<T>(m);
-    return MagHelper<T, Magnitude<BPs...>, result.outcome>::equal(x, result.value);
-}
-
-// Name reads as "highest of (limits divided by value)".  Of course, normally this is just the
-// higher limit divided by the value.  But if the value is negative, then the _lower limit_ will
-// give the higher result _after_ we divide.
-//
-// Also, `Abs<M>` can be assumed to be greater than one, or else we would have been shunted into the
-// clamping variant.  This means that dividing by `M` will shrink values, so we don't risk overflow.
-template <typename T, typename M, typename Limits>
-struct HighestOfLimitsDividedByValue {
-    static constexpr T value() {
-        if (mag_representation_equals(LowerLimit<T, Limits>::value(), M{})) {
-            return T{1};
-        }
-
-        return (IsPositive<M>::value)
-                   ? divide_by_mag(UpperLimit<T, Limits>::value(), M{})
-                   : clamped_negate(divide_by_mag(LowerLimit<T, Limits>::value(), Abs<M>{}));
-    }
-};
-
-// Name reads as "clamp highest of (limits times inverse value)".  See comments for
-// `ClampLowestOfLimitsTimesInverseValue` for more details on the motivation and logic.
-template <typename T, typename M, typename Limits>
-struct ClampHighestOfLimitsTimesInverseValue {
-    static constexpr T value() {
-        constexpr auto ABS_DIVISOR = MagInverse<Abs<M>>{};
-
-        constexpr T RELEVANT_LIMIT = IsPositive<M>::value
-                                         ? UpperLimit<T, Limits>::value()
-                                         : clamped_negate(LowerLimit<T, Limits>::value());
-
-        constexpr T RELEVANT_BOUND =
-            IsPositive<M>::value
-                ? divide_by_mag(std::numeric_limits<T>::max(), ABS_DIVISOR)
-                : clamped_negate(divide_by_mag(std::numeric_limits<T>::lowest(), ABS_DIVISOR));
-        constexpr bool SHOULD_CLAMP = RELEVANT_BOUND <= RELEVANT_LIMIT;
-
-        // This value will be meaningless if `get_value_result<T>(ABS_DIVISOR).outcome` is not
-        // `kOk`, but we won't end up actually using the value in those cases.
-        constexpr auto ABS_DIVISOR_AS_T = get_value_result<T>(ABS_DIVISOR).value;
-
-        return SHOULD_CLAMP ? std::numeric_limits<T>::max() : RELEVANT_LIMIT * ABS_DIVISOR_AS_T;
     }
 };
 
@@ -7714,6 +7584,65 @@ constexpr Bound<T> negate(T x) {
     return negate(x, SignednessTag<T>{});
 }
 
+//
+// `a / d`, rounded toward negative infinity (`divide_rounding_down`) or positive infinity
+// (`divide_rounding_up`), as an ideal bound.  The divisor `d` must not be 0.
+//
+
+// For integral types, the only quotient out of range is the lowest value of a signed type, divided
+// by -1.  For any other type, division is taken to be exact.
+template <typename T>
+constexpr bool is_minus_one(T x) {
+    return Less{}(x, T{0}) && (x + T{1} == T{0});
+}
+template <typename T>
+constexpr bool is_quotient_above_range(T a, T d) {
+    return is_minus_one(d) && (a == std::numeric_limits<T>::lowest());
+}
+
+// Integer division truncates toward zero.  So when `a / d` is not an integer, truncating rounds it
+// up if it is negative (that is, if `a` and `d` have opposite signs), and down if it is positive.
+//
+// These require that `a / d` is in range (see `is_quotient_above_range`).
+template <typename T>
+constexpr bool does_truncation_round_up(T a, T d) {
+    return (a % d != T{0}) && (Less{}(a, T{0}) != Less{}(d, T{0}));
+}
+template <typename T>
+constexpr bool does_truncation_round_down(T a, T d) {
+    return (a % d != T{0}) && (Less{}(a, T{0}) == Less{}(d, T{0}));
+}
+
+template <typename T>
+constexpr Bound<T> divide_rounding_down(T a, T d, IfIntegral) {
+    return is_quotient_above_range(a, d)
+               ? bound_above_range<T>()
+               : bound_in_range(static_cast<T>(a / d - T{does_truncation_round_up(a, d)}));
+}
+template <typename T>
+constexpr Bound<T> divide_rounding_down(T a, T d, IfNotIntegral) {
+    return bound_in_range(static_cast<T>(a / d));
+}
+template <typename T>
+constexpr Bound<T> divide_rounding_down(T a, T d) {
+    return divide_rounding_down(a, d, IntegralityTag<T>{});
+}
+
+template <typename T>
+constexpr Bound<T> divide_rounding_up(T a, T d, IfIntegral) {
+    return is_quotient_above_range(a, d)
+               ? bound_above_range<T>()
+               : bound_in_range(static_cast<T>(a / d + T{does_truncation_round_down(a, d)}));
+}
+template <typename T>
+constexpr Bound<T> divide_rounding_up(T a, T d, IfNotIntegral) {
+    return bound_in_range(static_cast<T>(a / d));
+}
+template <typename T>
+constexpr Bound<T> divide_rounding_up(T a, T d) {
+    return divide_rounding_up(a, d, IntegralityTag<T>{});
+}
+
 // `MultiplyValueBy<Outcome>::bound(x, k)` is `x * k`, as an ideal bound.  Here, `k` is the value
 // of a positive magnitude that is at least 1, as represented in `T`, and `Outcome` says how that
 // representation went.  Only two outcomes are supported: the magnitude fits in `T` (`kOk`), or it
@@ -7752,6 +7681,13 @@ struct MultiplyValueBy<MagRepresentationOutcome::kErrCannotFit> {
 template <MagRepresentationOutcome Outcome, typename T>
 constexpr Bound<T> multiply_bound_by(const Bound<T> &b, T k) {
     return is_in_range(b) ? MultiplyValueBy<Outcome>::bound(b.value, k) : b;
+}
+
+// `b * K`, as an ideal bound, for a positive magnitude `K` that is at least 1.
+template <typename T, typename K>
+constexpr Bound<T> multiply_bound_by_mag(const Bound<T> &b, K) {
+    constexpr auto K_RESULT = get_value_result<T>(K{});
+    return multiply_bound_by<K_RESULT.outcome>(b, K_RESULT.value);
 }
 
 // `QuotientBounds<Outcome>` finds the inputs `x` whose quotient `x / K` is within a bound `q`,
@@ -7878,25 +7814,31 @@ constexpr bool limits_contain(T x) {
            !Greater{}(x, UpperLimit<T, Limits>::value());
 }
 
+// The bounds for an op whose only possible safe input is 0: it is safe if 0 is within the limits,
+// and otherwise no input is safe.
+template <typename T, typename Limits>
+struct BoundsAllowingOnlyZero {
+    static constexpr Bound<T> lower() {
+        return limits_contain<Limits>(T{0}) ? bound_in_range(T{0}) : bound_above_range<T>();
+    }
+    static constexpr Bound<T> upper() {
+        return limits_contain<Limits>(T{0}) ? bound_in_range(T{0}) : bound_below_range<T>();
+    }
+};
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MinPossible<Op>` implementation.
 
-// Why this lazy implementation, instead of using `std::numeric_limits` directly?  Simply because we
-// need a _type_ whose _`value()` method_ returns the given value.  We already built that for more
-// complicated use cases (it's called `LowestOfLimitsDividedByValue`), so we can just reuse it here.
+// A "limit" of `void` means "no limit", so its `value()` is the lowest value of the type.
 template <typename Op>
-struct MinPossibleImpl
-    : stdx::type_identity<LowestOfLimitsDividedByValue<RealPart<OpInput<Op>>, Magnitude<>, void>> {
-};
+struct MinPossibleImpl : stdx::type_identity<LowerLimit<RealPart<OpInput<Op>>, void>> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MaxPossible<Op>` implementation.
 
-// See `MinPossibleImpl` comments above for explanation of this lazy approach.
+// A "limit" of `void` means "no limit", so its `value()` is the highest value of the type.
 template <typename Op>
-struct MaxPossibleImpl
-    : stdx::type_identity<HighestOfLimitsDividedByValue<RealPart<OpInput<Op>>, Magnitude<>, void>> {
-};
+struct MaxPossibleImpl : stdx::type_identity<UpperLimit<RealPart<OpInput<Op>>, void>> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `StaticCast<T, U>` implementation.
@@ -8077,62 +8019,94 @@ struct MaxGoodImpl<ImplicitConversion<T, U>, ULimit> : MaxGoodImpl<StaticCast<T,
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MultiplyTypeBy<T, M>` implementation.
 
+// `true` if `T` is bounded, and `Abs<M>` is smaller than 1.  Then the bounds on `x` are the limits
+// divided by `M`, which can be outside the range of `T`.  (In practice, this means `T` is floating
+// point: no integral type can represent such an `M`.)
 template <typename T, typename M>
-using IsClampingRequired =
+using IsShrinkingFactorInBoundedType =
     stdx::conjunction<stdx::negation<IsAbsProbablyBiggerThanOne<T, M>>, IsDefinitelyBounded<T>>;
 
+// Bounds for `x * M`, when `Abs<M>` is at least 1 (or `T` is unbounded), so that dividing the
+// limits by `M` can't leave the range of `T`.  We divide the limits by `M` (whose value in `T` is
+// `m`), rounding inward.  A negative `m` swaps the limits.
 //
-// `MinGood<MultiplyTypeBy<T, M>>` implementation cluster.
-//
+// This primary template handles the case where `M` is too big to fit in `T`: then only `x = 0` can
+// produce a result in range.
+template <typename T, typename M, typename Limits, MagRepresentationOutcome Outcome>
+struct BoundsForMultiplyByDividingLimits : BoundsAllowingOnlyZero<T, Limits> {
+    static_assert(Outcome == MagRepresentationOutcome::kErrCannotFit,
+                  "Internal library error: factor must be representable in T, unless too big");
+};
 
 template <typename T, typename M, typename Limits>
-struct MinGoodImplForMultiplyCompatibleTypeBy
-    : std::conditional<IsClampingRequired<T, M>::value,
-                       ClampLowestOfLimitsTimesInverseValue<T, M, Limits>,
-                       LowestOfLimitsDividedByValue<T, M, Limits>> {};
+struct BoundsForMultiplyByDividingLimits<T, M, Limits, MagRepresentationOutcome::kOk> {
+    static constexpr T m() { return get_value<T>(M{}); }
+
+    static constexpr Bound<T> lower() {
+        return divide_rounding_up(
+            IsPositive<M>::value ? LowerLimit<T, Limits>::value() : UpperLimit<T, Limits>::value(),
+            m());
+    }
+    static constexpr Bound<T> upper() {
+        return divide_rounding_down(
+            IsPositive<M>::value ? UpperLimit<T, Limits>::value() : LowerLimit<T, Limits>::value(),
+            m());
+    }
+};
+
+// Bounds for `x * M`, when `Abs<M>` is less than 1 and `T` is bounded.  `x * M` is within the
+// limits exactly when `x * Abs<M>` is within the limits (or, for negative `M`, the negated limits).
+// We multiply those by the inverse of `Abs<M>`, noting when this leaves the range.
+//
+// (Negating the limits is exact here, unlike for `BoundsForMultiplyByDividingLimits`, because `T`
+// is in practice floating point.)
+template <typename T, typename M, typename Limits>
+struct BoundsForMultiplyByMultiplyingLimitsByInverse {
+    using LimitsOnProductWithAbs = std::conditional_t<IsPositive<M>::value,
+                                                      LimitsAsBounds<T, Limits>,
+                                                      NegatedLimitsAsBounds<T, Limits>>;
+
+    static constexpr Bound<T> lower() {
+        return multiply_bound_by_mag(LimitsOnProductWithAbs::lower(), MagInverse<Abs<M>>{});
+    }
+    static constexpr Bound<T> upper() {
+        return multiply_bound_by_mag(LimitsOnProductWithAbs::upper(), MagInverse<Abs<M>>{});
+    }
+};
 
 template <typename T, typename M, typename Limits>
-struct MinGoodImplForMultiplyTypeByAssumingSigned
+struct BoundsForMultiplyCompatibleTypeBy
+    : std::conditional_t<
+          IsShrinkingFactorInBoundedType<T, M>::value,
+          BoundsForMultiplyByMultiplyingLimitsByInverse<T, M, Limits>,
+          BoundsForMultiplyByDividingLimits<T, M, Limits, get_value_result<T>(M{}).outcome>> {};
+
+// If `M` cannot be represented in `T` (apart from being too big), we can't yet compute the bounds.
+// As an extremely conservative placeholder, we treat 0 as the only safe input.
+template <typename T, typename M, typename Limits>
+struct BoundsForMultiplyTypeByAssumingSignedTypeOrPositiveFactor
     : std::conditional_t<IsCompatibleApartFromMaybeOverflow<T, M>::value,
-                         MinGoodImplForMultiplyCompatibleTypeBy<T, M, Limits>,
-                         stdx::type_identity<ValueOfZero<T>>> {};
+                         BoundsForMultiplyCompatibleTypeBy<T, M, Limits>,
+                         BoundsAllowingOnlyZero<T, Limits>> {};
 
+// Multiplying an unsigned value by a negative factor makes every nonzero value negative, so only 0
+// can be safe.
 template <typename T, typename M, typename Limits>
-struct MinGoodImplForMultiplyTypeByUsingRealPart
-    : std::conditional_t<IsDefinitelyUnsigned<T>::value,
-                         stdx::type_identity<ValueOfZero<T>>,
-                         MinGoodImplForMultiplyTypeByAssumingSigned<T, M, Limits>> {};
+struct BoundsForMultiplyTypeBy
+    : std::conditional_t<
+          stdx::conjunction<IsDefinitelyUnsigned<T>, stdx::negation<IsPositive<M>>>::value,
+          BoundsAllowingOnlyZero<T, Limits>,
+          BoundsForMultiplyTypeByAssumingSignedTypeOrPositiveFactor<T, M, Limits>> {};
 
 template <typename T, typename M, typename Limits>
 struct MinGoodImpl<MultiplyTypeBy<T, M>, Limits>
-    : MinGoodImplForMultiplyTypeByUsingRealPart<RealPart<T>, M, Limits> {};
-
-//
-// `MaxGood<MultiplyTypeBy<T, M>>` implementation cluster.
-//
-
-template <typename T, typename M, typename Limits>
-struct MaxGoodImplForMultiplyCompatibleTypeBy
-    : std::conditional<IsClampingRequired<T, M>::value,
-                       ClampHighestOfLimitsTimesInverseValue<T, M, Limits>,
-                       HighestOfLimitsDividedByValue<T, M, Limits>> {};
-
-template <typename T, typename M, typename Limits>
-struct MaxGoodImplForMultiplyTypeByAssumingSignedTypeOrPositiveFactor
-    : std::conditional_t<IsCompatibleApartFromMaybeOverflow<T, M>::value,
-                         MaxGoodImplForMultiplyCompatibleTypeBy<T, M, Limits>,
-                         stdx::type_identity<ValueOfZero<T>>> {};
-
-template <typename T, typename M, typename Limits>
-struct MaxGoodImplForMultiplyTypeByUsingRealPart
-    : std::conditional_t<
-          stdx::conjunction<IsDefinitelyUnsigned<T>, stdx::negation<IsPositive<M>>>::value,
-          stdx::type_identity<ValueOfZero<T>>,
-          MaxGoodImplForMultiplyTypeByAssumingSignedTypeOrPositiveFactor<T, M, Limits>> {};
+    : stdx::type_identity<
+          MinGoodFromBounds<RealPart<T>, BoundsForMultiplyTypeBy<RealPart<T>, M, Limits>>> {};
 
 template <typename T, typename M, typename Limits>
 struct MaxGoodImpl<MultiplyTypeBy<T, M>, Limits>
-    : MaxGoodImplForMultiplyTypeByUsingRealPart<RealPart<T>, M, Limits> {};
+    : stdx::type_identity<
+          MaxGoodFromBounds<RealPart<T>, BoundsForMultiplyTypeBy<RealPart<T>, M, Limits>>> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `DivideTypeByInteger<T, M>` implementation.
@@ -10827,24 +10801,26 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct HertzLabel {
-    static constexpr const char label[] = "Hz";
+struct JoulesLabel {
+    static constexpr const char label[] = "J";
 };
 template <typename T>
-constexpr const char HertzLabel<T>::label[];
-struct Hertz
+constexpr const char JoulesLabel<T>::label[];
+struct Joules
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Time, -1>>>,
-      HertzLabel<void> {
-    using HertzLabel<void>::label;
+    : UnitImpl<Dimension<Pow<base_dim::Length, 2>, base_dim::Mass, Pow<base_dim::Time, -2>>,
+               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
+      JoulesLabel<void> {
+    using JoulesLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto hertz = QuantityMaker<Hertz>{};
+AU_DEVICE_VAR constexpr auto joule = SingularNameFor<Joules>{};
+AU_DEVICE_VAR constexpr auto joules = QuantityMaker<Joules>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto Hz = SymbolFor<Hertz>{};
+AU_DEVICE_VAR constexpr auto J = SymbolFor<Joules>{};
 }
 }  // namespace au
 
@@ -10878,26 +10854,24 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct JoulesLabel {
-    static constexpr const char label[] = "J";
+struct HertzLabel {
+    static constexpr const char label[] = "Hz";
 };
 template <typename T>
-constexpr const char JoulesLabel<T>::label[];
-struct Joules
+constexpr const char HertzLabel<T>::label[];
+struct Hertz
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, 2>, base_dim::Mass, Pow<base_dim::Time, -2>>,
-               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
-      JoulesLabel<void> {
-    using JoulesLabel<void>::label;
+    : UnitImpl<Dimension<Pow<base_dim::Time, -1>>>,
+      HertzLabel<void> {
+    using HertzLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto joule = SingularNameFor<Joules>{};
-AU_DEVICE_VAR constexpr auto joules = QuantityMaker<Joules>{};
+AU_DEVICE_VAR constexpr auto hertz = QuantityMaker<Hertz>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto J = SymbolFor<Joules>{};
+AU_DEVICE_VAR constexpr auto Hz = SymbolFor<Hertz>{};
 }
 }  // namespace au
 
@@ -10950,35 +10924,6 @@ AU_DEVICE_VAR constexpr auto seconds = QuantityMaker<Seconds>{};
 
 namespace symbols {
 AU_DEVICE_VAR constexpr auto s = SymbolFor<Seconds>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct StandardGravityLabel {
-    static constexpr const char label[] = "g_0";
-};
-template <typename T>
-constexpr const char StandardGravityLabel<T>::label[];
-struct StandardGravity
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<base_dim::Length, Pow<base_dim::Time, -2>>,
-               Magnitude<Pow<Prime<2>, -5>, Pow<Prime<5>, -4>, Prime<7>, Prime<28019>>>,
-      StandardGravityLabel<void> {
-    using StandardGravityLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto standard_gravity = QuantityMaker<StandardGravity>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto g_0 = SymbolFor<StandardGravity>{};
 }
 }  // namespace au
 
@@ -11048,6 +10993,125 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
+struct StandardGravityLabel {
+    static constexpr const char label[] = "g_0";
+};
+template <typename T>
+constexpr const char StandardGravityLabel<T>::label[];
+struct StandardGravity
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<base_dim::Length, Pow<base_dim::Time, -2>>,
+               Magnitude<Pow<Prime<2>, -5>, Pow<Prime<5>, -4>, Prime<7>, Prime<28019>>>,
+      StandardGravityLabel<void> {
+    using StandardGravityLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto standard_gravity = QuantityMaker<StandardGravity>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto g_0 = SymbolFor<StandardGravity>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct NewtonsLabel {
+    static constexpr const char label[] = "N";
+};
+template <typename T>
+constexpr const char NewtonsLabel<T>::label[];
+struct Newtons
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<base_dim::Length, base_dim::Mass, Pow<base_dim::Time, -2>>,
+               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
+      NewtonsLabel<void> {
+    using NewtonsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto newton = SingularNameFor<Newtons>{};
+AU_DEVICE_VAR constexpr auto newtons = QuantityMaker<Newtons>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto N = SymbolFor<Newtons>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct LitersLabel {
+    static constexpr const char label[] = "L";
+};
+template <typename T>
+constexpr const char LitersLabel<T>::label[];
+struct Liters
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<Pow<base_dim::Length, 3>>,
+               Magnitude<Pow<Prime<2>, -3>, Pow<Prime<5>, -3>>>,
+      LitersLabel<void> {
+    using LitersLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto liter = SingularNameFor<Liters>{};
+AU_DEVICE_VAR constexpr auto liters = QuantityMaker<Liters>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto L = SymbolFor<Liters>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct KnotsLabel {
+    static constexpr const char label[] = "kn";
+};
+template <typename T>
+constexpr const char KnotsLabel<T>::label[];
+struct Knots
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<base_dim::Length, Pow<base_dim::Time, -1>>,
+               Magnitude<Pow<Prime<2>, -2>, Pow<Prime<3>, -2>, Pow<Prime<5>, -2>, Prime<463>>>,
+      KnotsLabel<void> {
+    using KnotsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto knot = SingularNameFor<Knots>{};
+AU_DEVICE_VAR constexpr auto knots = QuantityMaker<Knots>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto kn = SymbolFor<Knots>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
 struct YardsLabel {
     static constexpr const char label[] = "yd";
 };
@@ -11078,6 +11142,73 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
+struct FootballFieldsLabel {
+    static constexpr const char label[] = "ftbl_fld";
+};
+template <typename T>
+constexpr const char FootballFieldsLabel<T>::label[];
+struct FootballFields
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Length, Magnitude<Prime<2>, Pow<Prime<3>, 2>, Pow<Prime<5>, -2>, Prime<127>>>,
+      FootballFieldsLabel<void> {
+    using FootballFieldsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto football_field = SingularNameFor<FootballFields>{};
+AU_DEVICE_VAR constexpr auto football_fields = QuantityMaker<FootballFields>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto ftbl_fld = SymbolFor<FootballFields>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct SlugsLabel {
+    static constexpr const char label[] = "slug";
+};
+template <typename T>
+constexpr const char SlugsLabel<T>::label[];
+struct Slugs
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Mass,
+               Magnitude<Pow<Prime<2>, -9>,
+                         Pow<Prime<3>, -1>,
+                         Pow<Prime<5>, -5>,
+                         Pow<Prime<7>, 2>,
+                         Prime<11>,
+                         Prime<97>,
+                         Pow<Prime<127>, -1>,
+                         Prime<6073>,
+                         Prime<28019>>>,
+      SlugsLabel<void> {
+    using SlugsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto slug = SingularNameFor<Slugs>{};
+AU_DEVICE_VAR constexpr auto slugs = QuantityMaker<Slugs>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto slug = SymbolFor<Slugs>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
 struct NauticalMilesLabel {
     static constexpr const char label[] = "nmi";
 };
@@ -11097,327 +11228,6 @@ AU_DEVICE_VAR constexpr auto nautical_miles = QuantityMaker<NauticalMiles>{};
 
 namespace symbols {
 AU_DEVICE_VAR constexpr auto nmi = SymbolFor<NauticalMiles>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct BecquerelLabel {
-    static constexpr const char label[] = "Bq";
-};
-template <typename T>
-constexpr const char BecquerelLabel<T>::label[];
-struct Becquerel
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Time, -1>>>,
-      BecquerelLabel<void> {
-    using BecquerelLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto becquerel = QuantityMaker<Becquerel>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto Bq = SymbolFor<Becquerel>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct BitsLabel {
-    static constexpr const char label[] = "b";
-};
-template <typename T>
-constexpr const char BitsLabel<T>::label[];
-struct Bits : UnitImpl<Information>, BitsLabel<void> {
-    using BitsLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto bit = SingularNameFor<Bits>{};
-AU_DEVICE_VAR constexpr auto bits = QuantityMaker<Bits>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto b = SymbolFor<Bits>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct FeetLabel {
-    static constexpr const char label[] = "ft";
-};
-template <typename T>
-constexpr const char FeetLabel<T>::label[];
-struct Feet
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Length, Magnitude<Pow<Prime<2>, -1>, Prime<3>, Pow<Prime<5>, -4>, Prime<127>>>,
-      FeetLabel<void> {
-    using FeetLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto foot = SingularNameFor<Feet>{};
-AU_DEVICE_VAR constexpr auto feet = QuantityMaker<Feet>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto ft = SymbolFor<Feet>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct PoundsMassLabel {
-    static constexpr const char label[] = "lb";
-};
-template <typename T>
-constexpr const char PoundsMassLabel<T>::label[];
-struct PoundsMass
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Mass,
-               Magnitude<Pow<Prime<2>, -5>,
-                         Pow<Prime<5>, -5>,
-                         Prime<7>,
-                         Prime<11>,
-                         Prime<97>,
-                         Prime<6073>>>,
-      PoundsMassLabel<void> {
-    using PoundsMassLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto pound_mass = SingularNameFor<PoundsMass>{};
-AU_DEVICE_VAR constexpr auto pounds_mass = QuantityMaker<PoundsMass>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto lb = SymbolFor<PoundsMass>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct FathomsLabel {
-    static constexpr const char label[] = "ftm";
-};
-template <typename T>
-constexpr const char FathomsLabel<T>::label[];
-struct Fathoms
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Length, Magnitude<Pow<Prime<3>, 2>, Pow<Prime<5>, -4>, Prime<127>>>,
-      FathomsLabel<void> {
-    using FathomsLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto fathom = SingularNameFor<Fathoms>{};
-AU_DEVICE_VAR constexpr auto fathoms = QuantityMaker<Fathoms>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto ftm = SymbolFor<Fathoms>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct InchesLabel {
-    static constexpr const char label[] = "in";
-};
-template <typename T>
-constexpr const char InchesLabel<T>::label[];
-struct Inches
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Length, Magnitude<Pow<Prime<2>, -3>, Pow<Prime<5>, -4>, Prime<127>>>,
-      InchesLabel<void> {
-    using InchesLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto inch = SingularNameFor<Inches>{};
-AU_DEVICE_VAR constexpr auto inches = QuantityMaker<Inches>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto in = SymbolFor<Inches>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct CandelasLabel {
-    static constexpr const char label[] = "cd";
-};
-template <typename T>
-constexpr const char CandelasLabel<T>::label[];
-struct Candelas : UnitImpl<LuminousIntensity>, CandelasLabel<void> {
-    using CandelasLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto candela = SingularNameFor<Candelas>{};
-AU_DEVICE_VAR constexpr auto candelas = QuantityMaker<Candelas>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto cd = SymbolFor<Candelas>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct BarsLabel {
-    static constexpr const char label[] = "bar";
-};
-template <typename T>
-constexpr const char BarsLabel<T>::label[];
-struct Bars
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, -1>, base_dim::Mass, Pow<base_dim::Time, -2>>,
-               Magnitude<Pow<Prime<2>, 8>, Pow<Prime<5>, 8>>>,
-      BarsLabel<void> {
-    using BarsLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto bar = SingularNameFor<Bars>{};
-AU_DEVICE_VAR constexpr auto bars = QuantityMaker<Bars>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto bar = SymbolFor<Bars>{};
-}  // namespace symbols
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct SiemensLabel {
-    static constexpr const char label[] = "S";
-};
-template <typename T>
-constexpr const char SiemensLabel<T>::label[];
-struct Siemens
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, -2>,
-                         Pow<base_dim::Mass, -1>,
-                         Pow<base_dim::Time, 3>,
-                         Pow<base_dim::Current, 2>>,
-               Magnitude<Pow<Prime<2>, -3>, Pow<Prime<5>, -3>>>,
-      SiemensLabel<void> {
-    using SiemensLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto siemen = SingularNameFor<Siemens>{};
-AU_DEVICE_VAR constexpr auto siemens = QuantityMaker<Siemens>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto S = SymbolFor<Siemens>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct HenriesLabel {
-    static constexpr const char label[] = "H";
-};
-template <typename T>
-constexpr const char HenriesLabel<T>::label[];
-struct Henries
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, 2>,
-                         base_dim::Mass,
-                         Pow<base_dim::Time, -2>,
-                         Pow<base_dim::Current, -2>>,
-               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
-      HenriesLabel<void> {
-    using HenriesLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto henry = SingularNameFor<Henries>{};
-AU_DEVICE_VAR constexpr auto henries = QuantityMaker<Henries>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto H = SymbolFor<Henries>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct DaysLabel {
-    static constexpr const char label[] = "d";
-};
-template <typename T>
-constexpr const char DaysLabel<T>::label[];
-struct Days
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Time, Magnitude<Pow<Prime<2>, 7>, Pow<Prime<3>, 3>, Pow<Prime<5>, 2>>>,
-      DaysLabel<void> {
-    using DaysLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto day = SingularNameFor<Days>{};
-AU_DEVICE_VAR constexpr auto days = QuantityMaker<Days>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto d = SymbolFor<Days>{};
 }
 }  // namespace au
 
@@ -11458,26 +11268,200 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct NewtonsLabel {
-    static constexpr const char label[] = "N";
+struct AstronomicalUnitsLabel {
+    static constexpr const char label[] = "AU";
 };
 template <typename T>
-constexpr const char NewtonsLabel<T>::label[];
-struct Newtons
+constexpr const char AstronomicalUnitsLabel<T>::label[];
+struct AstronomicalUnits
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
-    : UnitImpl<Dimension<base_dim::Length, base_dim::Mass, Pow<base_dim::Time, -2>>,
-               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
-      NewtonsLabel<void> {
-    using NewtonsLabel<void>::label;
+    : UnitImpl<Length,
+               Magnitude<Pow<Prime<2>, 2>,
+                         Prime<3>,
+                         Pow<Prime<5>, 2>,
+                         Prime<73>,
+                         Prime<877>,
+                         Prime<7789>>>,
+      AstronomicalUnitsLabel<void> {
+    using AstronomicalUnitsLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto newton = SingularNameFor<Newtons>{};
-AU_DEVICE_VAR constexpr auto newtons = QuantityMaker<Newtons>{};
+AU_DEVICE_VAR constexpr auto astronomical_unit = SingularNameFor<AstronomicalUnits>{};
+AU_DEVICE_VAR constexpr auto astronomical_units = QuantityMaker<AstronomicalUnits>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto N = SymbolFor<Newtons>{};
+AU_DEVICE_VAR constexpr auto AU = SymbolFor<AstronomicalUnits>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct GramsLabel {
+    static constexpr const char label[] = "g";
+};
+template <typename T>
+constexpr const char GramsLabel<T>::label[];
+struct Grams : UnitImpl<Mass>, GramsLabel<void> {
+    using GramsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto gram = SingularNameFor<Grams>{};
+AU_DEVICE_VAR constexpr auto grams = QuantityMaker<Grams>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto g = SymbolFor<Grams>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct PercentLabel {
+    static constexpr const char label[] = "%";
+};
+template <typename T>
+constexpr const char PercentLabel<T>::label[];
+struct Percent
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<>, Magnitude<Pow<Prime<2>, -2>, Pow<Prime<5>, -2>>>,
+      PercentLabel<void> {
+    using PercentLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto percent = QuantityMaker<Percent>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto pct = SymbolFor<Percent>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct USQuartsLabel {
+    static constexpr const char label[] = "US_qt";
+};
+template <typename T>
+constexpr const char USQuartsLabel<T>::label[];
+struct USQuarts
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<Pow<base_dim::Length, 3>>,
+               Magnitude<Pow<Prime<2>, -11>,
+                         Prime<3>,
+                         Pow<Prime<5>, -12>,
+                         Prime<7>,
+                         Prime<11>,
+                         Pow<Prime<127>, 3>>>,
+      USQuartsLabel<void> {
+    using USQuartsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto us_quart = SingularNameFor<USQuarts>{};
+AU_DEVICE_VAR constexpr auto us_quarts = QuantityMaker<USQuarts>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto US_qt = SymbolFor<USQuarts>{};
+}
+
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct AmperesLabel {
+    static constexpr const char label[] = "A";
+};
+template <typename T>
+constexpr const char AmperesLabel<T>::label[];
+struct Amperes : UnitImpl<Current>, AmperesLabel<void> {
+    using AmperesLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto ampere = SingularNameFor<Amperes>{};
+AU_DEVICE_VAR constexpr auto amperes = QuantityMaker<Amperes>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto A = SymbolFor<Amperes>{};
+}
+
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct HoursLabel {
+    static constexpr const char label[] = "h";
+};
+template <typename T>
+constexpr const char HoursLabel<T>::label[];
+struct Hours
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Time, Magnitude<Pow<Prime<2>, 4>, Pow<Prime<3>, 2>, Pow<Prime<5>, 2>>>,
+      HoursLabel<void> {
+    using HoursLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto hour = SingularNameFor<Hours>{};
+AU_DEVICE_VAR constexpr auto hours = QuantityMaker<Hours>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto h = SymbolFor<Hours>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct TeslaLabel {
+    static constexpr const char label[] = "T";
+};
+template <typename T>
+constexpr const char TeslaLabel<T>::label[];
+struct Tesla
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<base_dim::Mass, Pow<base_dim::Time, -2>, Pow<base_dim::Current, -1>>,
+               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
+      TeslaLabel<void> {
+    using TeslaLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto tesla = QuantityMaker<Tesla>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto T = SymbolFor<Tesla>{};
 }
 }  // namespace au
 
@@ -11553,6 +11537,35 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
+struct MinutesLabel {
+    static constexpr const char label[] = "min";
+};
+template <typename T>
+constexpr const char MinutesLabel<T>::label[];
+struct Minutes
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Time, Magnitude<Pow<Prime<2>, 2>, Prime<3>, Prime<5>>>,
+      MinutesLabel<void> {
+    using MinutesLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto minute = SingularNameFor<Minutes>{};
+AU_DEVICE_VAR constexpr auto minutes = QuantityMaker<Minutes>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto min = SymbolFor<Minutes>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
 struct LuxLabel {
     static constexpr const char label[] = "lx";
 };
@@ -11573,6 +11586,248 @@ AU_DEVICE_VAR constexpr auto lux = QuantityMaker<Lux>{};
 
 namespace symbols {
 AU_DEVICE_VAR constexpr auto lx = SymbolFor<Lux>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct RadiansLabel {
+    static constexpr const char label[] = "rad";
+};
+template <typename T>
+constexpr const char RadiansLabel<T>::label[];
+struct Radians : UnitImpl<Angle>, RadiansLabel<void> {
+    using RadiansLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto radian = SingularNameFor<Radians>{};
+AU_DEVICE_VAR constexpr auto radians = QuantityMaker<Radians>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto rad = SymbolFor<Radians>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct CandelasLabel {
+    static constexpr const char label[] = "cd";
+};
+template <typename T>
+constexpr const char CandelasLabel<T>::label[];
+struct Candelas : UnitImpl<LuminousIntensity>, CandelasLabel<void> {
+    using CandelasLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto candela = SingularNameFor<Candelas>{};
+AU_DEVICE_VAR constexpr auto candelas = QuantityMaker<Candelas>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto cd = SymbolFor<Candelas>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct RevolutionsLabel {
+    static constexpr const char label[] = "rev";
+};
+template <typename T>
+constexpr const char RevolutionsLabel<T>::label[];
+struct Revolutions
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Angle, Magnitude<Prime<2>, Pi>>,
+      RevolutionsLabel<void> {
+    using RevolutionsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto revolution = SingularNameFor<Revolutions>{};
+AU_DEVICE_VAR constexpr auto revolutions = QuantityMaker<Revolutions>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto rev = SymbolFor<Revolutions>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct KatalsLabel {
+    static constexpr const char label[] = "kat";
+};
+template <typename T>
+constexpr const char KatalsLabel<T>::label[];
+struct Katals
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<Pow<base_dim::Time, -1>, base_dim::AmountOfSubstance>>,
+      KatalsLabel<void> {
+    using KatalsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto katal = SingularNameFor<Katals>{};
+AU_DEVICE_VAR constexpr auto katals = QuantityMaker<Katals>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto kat = SymbolFor<Katals>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct FeetLabel {
+    static constexpr const char label[] = "ft";
+};
+template <typename T>
+constexpr const char FeetLabel<T>::label[];
+struct Feet
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Length, Magnitude<Pow<Prime<2>, -1>, Prime<3>, Pow<Prime<5>, -4>, Prime<127>>>,
+      FeetLabel<void> {
+    using FeetLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto foot = SingularNameFor<Feet>{};
+AU_DEVICE_VAR constexpr auto feet = QuantityMaker<Feet>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto ft = SymbolFor<Feet>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct BitsLabel {
+    static constexpr const char label[] = "b";
+};
+template <typename T>
+constexpr const char BitsLabel<T>::label[];
+struct Bits : UnitImpl<Information>, BitsLabel<void> {
+    using BitsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto bit = SingularNameFor<Bits>{};
+AU_DEVICE_VAR constexpr auto bits = QuantityMaker<Bits>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto b = SymbolFor<Bits>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct DaysLabel {
+    static constexpr const char label[] = "d";
+};
+template <typename T>
+constexpr const char DaysLabel<T>::label[];
+struct Days
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Time, Magnitude<Pow<Prime<2>, 7>, Pow<Prime<3>, 3>, Pow<Prime<5>, 2>>>,
+      DaysLabel<void> {
+    using DaysLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto day = SingularNameFor<Days>{};
+AU_DEVICE_VAR constexpr auto days = QuantityMaker<Days>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto d = SymbolFor<Days>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct GraysLabel {
+    static constexpr const char label[] = "Gy";
+};
+template <typename T>
+constexpr const char GraysLabel<T>::label[];
+struct Grays
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<Pow<base_dim::Length, 2>, Pow<base_dim::Time, -2>>>,
+      GraysLabel<void> {
+    using GraysLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto gray = SingularNameFor<Grays>{};
+AU_DEVICE_VAR constexpr auto grays = QuantityMaker<Grays>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto Gy = SymbolFor<Grays>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct BecquerelLabel {
+    static constexpr const char label[] = "Bq";
+};
+template <typename T>
+constexpr const char BecquerelLabel<T>::label[];
+struct Becquerel
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<Pow<base_dim::Time, -1>>>,
+      BecquerelLabel<void> {
+    using BecquerelLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto becquerel = QuantityMaker<Becquerel>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto Bq = SymbolFor<Becquerel>{};
 }
 }  // namespace au
 
@@ -11619,331 +11874,25 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct KatalsLabel {
-    static constexpr const char label[] = "kat";
+struct InchesLabel {
+    static constexpr const char label[] = "in";
 };
 template <typename T>
-constexpr const char KatalsLabel<T>::label[];
-struct Katals
+constexpr const char InchesLabel<T>::label[];
+struct Inches
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Time, -1>, base_dim::AmountOfSubstance>>,
-      KatalsLabel<void> {
-    using KatalsLabel<void>::label;
+    : UnitImpl<Length, Magnitude<Pow<Prime<2>, -3>, Pow<Prime<5>, -4>, Prime<127>>>,
+      InchesLabel<void> {
+    using InchesLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto katal = SingularNameFor<Katals>{};
-AU_DEVICE_VAR constexpr auto katals = QuantityMaker<Katals>{};
+AU_DEVICE_VAR constexpr auto inch = SingularNameFor<Inches>{};
+AU_DEVICE_VAR constexpr auto inches = QuantityMaker<Inches>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto kat = SymbolFor<Katals>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct SlugsLabel {
-    static constexpr const char label[] = "slug";
-};
-template <typename T>
-constexpr const char SlugsLabel<T>::label[];
-struct Slugs
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Mass,
-               Magnitude<Pow<Prime<2>, -9>,
-                         Pow<Prime<3>, -1>,
-                         Pow<Prime<5>, -5>,
-                         Pow<Prime<7>, 2>,
-                         Prime<11>,
-                         Prime<97>,
-                         Pow<Prime<127>, -1>,
-                         Prime<6073>,
-                         Prime<28019>>>,
-      SlugsLabel<void> {
-    using SlugsLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto slug = SingularNameFor<Slugs>{};
-AU_DEVICE_VAR constexpr auto slugs = QuantityMaker<Slugs>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto slug = SymbolFor<Slugs>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct FootballFieldsLabel {
-    static constexpr const char label[] = "ftbl_fld";
-};
-template <typename T>
-constexpr const char FootballFieldsLabel<T>::label[];
-struct FootballFields
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Length, Magnitude<Prime<2>, Pow<Prime<3>, 2>, Pow<Prime<5>, -2>, Prime<127>>>,
-      FootballFieldsLabel<void> {
-    using FootballFieldsLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto football_field = SingularNameFor<FootballFields>{};
-AU_DEVICE_VAR constexpr auto football_fields = QuantityMaker<FootballFields>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto ftbl_fld = SymbolFor<FootballFields>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct RevolutionsLabel {
-    static constexpr const char label[] = "rev";
-};
-template <typename T>
-constexpr const char RevolutionsLabel<T>::label[];
-struct Revolutions
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Angle, Magnitude<Prime<2>, Pi>>,
-      RevolutionsLabel<void> {
-    using RevolutionsLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto revolution = SingularNameFor<Revolutions>{};
-AU_DEVICE_VAR constexpr auto revolutions = QuantityMaker<Revolutions>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto rev = SymbolFor<Revolutions>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct WebersLabel {
-    static constexpr const char label[] = "Wb";
-};
-template <typename T>
-constexpr const char WebersLabel<T>::label[];
-struct Webers
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, 2>,
-                         base_dim::Mass,
-                         Pow<base_dim::Time, -2>,
-                         Pow<base_dim::Current, -1>>,
-               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
-      WebersLabel<void> {
-    using WebersLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto weber = SingularNameFor<Webers>{};
-AU_DEVICE_VAR constexpr auto webers = QuantityMaker<Webers>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto Wb = SymbolFor<Webers>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct GramsLabel {
-    static constexpr const char label[] = "g";
-};
-template <typename T>
-constexpr const char GramsLabel<T>::label[];
-struct Grams : UnitImpl<Mass>, GramsLabel<void> {
-    using GramsLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto gram = SingularNameFor<Grams>{};
-AU_DEVICE_VAR constexpr auto grams = QuantityMaker<Grams>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto g = SymbolFor<Grams>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct AmperesLabel {
-    static constexpr const char label[] = "A";
-};
-template <typename T>
-constexpr const char AmperesLabel<T>::label[];
-struct Amperes : UnitImpl<Current>, AmperesLabel<void> {
-    using AmperesLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto ampere = SingularNameFor<Amperes>{};
-AU_DEVICE_VAR constexpr auto amperes = QuantityMaker<Amperes>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto A = SymbolFor<Amperes>{};
-}
-
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct USQuartsLabel {
-    static constexpr const char label[] = "US_qt";
-};
-template <typename T>
-constexpr const char USQuartsLabel<T>::label[];
-struct USQuarts
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, 3>>,
-               Magnitude<Pow<Prime<2>, -11>,
-                         Prime<3>,
-                         Pow<Prime<5>, -12>,
-                         Prime<7>,
-                         Prime<11>,
-                         Pow<Prime<127>, 3>>>,
-      USQuartsLabel<void> {
-    using USQuartsLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto us_quart = SingularNameFor<USQuarts>{};
-AU_DEVICE_VAR constexpr auto us_quarts = QuantityMaker<USQuarts>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto US_qt = SymbolFor<USQuarts>{};
-}
-
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct PercentLabel {
-    static constexpr const char label[] = "%";
-};
-template <typename T>
-constexpr const char PercentLabel<T>::label[];
-struct Percent
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<>, Magnitude<Pow<Prime<2>, -2>, Pow<Prime<5>, -2>>>,
-      PercentLabel<void> {
-    using PercentLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto percent = QuantityMaker<Percent>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto pct = SymbolFor<Percent>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct VoltsLabel {
-    static constexpr const char label[] = "V";
-};
-template <typename T>
-constexpr const char VoltsLabel<T>::label[];
-struct Volts
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, 2>,
-                         base_dim::Mass,
-                         Pow<base_dim::Time, -3>,
-                         Pow<base_dim::Current, -1>>,
-               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
-      VoltsLabel<void> {
-    using VoltsLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto volt = SingularNameFor<Volts>{};
-AU_DEVICE_VAR constexpr auto volts = QuantityMaker<Volts>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto V = SymbolFor<Volts>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct FaradsLabel {
-    static constexpr const char label[] = "F";
-};
-template <typename T>
-constexpr const char FaradsLabel<T>::label[];
-struct Farads
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, -2>,
-                         Pow<base_dim::Mass, -1>,
-                         Pow<base_dim::Time, 4>,
-                         Pow<base_dim::Current, 2>>,
-               Magnitude<Pow<Prime<2>, -3>, Pow<Prime<5>, -3>>>,
-      FaradsLabel<void> {
-    using FaradsLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto farad = SingularNameFor<Farads>{};
-AU_DEVICE_VAR constexpr auto farads = QuantityMaker<Farads>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto F = SymbolFor<Farads>{};
+AU_DEVICE_VAR constexpr auto in = SymbolFor<Inches>{};
 }
 }  // namespace au
 
@@ -11987,25 +11936,29 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct TeslaLabel {
-    static constexpr const char label[] = "T";
+struct SiemensLabel {
+    static constexpr const char label[] = "S";
 };
 template <typename T>
-constexpr const char TeslaLabel<T>::label[];
-struct Tesla
+constexpr const char SiemensLabel<T>::label[];
+struct Siemens
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
-    : UnitImpl<Dimension<base_dim::Mass, Pow<base_dim::Time, -2>, Pow<base_dim::Current, -1>>,
-               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
-      TeslaLabel<void> {
-    using TeslaLabel<void>::label;
+    : UnitImpl<Dimension<Pow<base_dim::Length, -2>,
+                         Pow<base_dim::Mass, -1>,
+                         Pow<base_dim::Time, 3>,
+                         Pow<base_dim::Current, 2>>,
+               Magnitude<Pow<Prime<2>, -3>, Pow<Prime<5>, -3>>>,
+      SiemensLabel<void> {
+    using SiemensLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto tesla = QuantityMaker<Tesla>{};
+AU_DEVICE_VAR constexpr auto siemen = SingularNameFor<Siemens>{};
+AU_DEVICE_VAR constexpr auto siemens = QuantityMaker<Siemens>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto T = SymbolFor<Tesla>{};
+AU_DEVICE_VAR constexpr auto S = SymbolFor<Siemens>{};
 }
 }  // namespace au
 
@@ -12016,25 +11969,25 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct MinutesLabel {
-    static constexpr const char label[] = "min";
+struct SteradiansLabel {
+    static constexpr const char label[] = "sr";
 };
 template <typename T>
-constexpr const char MinutesLabel<T>::label[];
-struct Minutes
+constexpr const char SteradiansLabel<T>::label[];
+struct Steradians
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
-    : UnitImpl<Time, Magnitude<Pow<Prime<2>, 2>, Prime<3>, Prime<5>>>,
-      MinutesLabel<void> {
-    using MinutesLabel<void>::label;
+    : UnitImpl<Dimension<Pow<base_dim::Angle, 2>>>,
+      SteradiansLabel<void> {
+    using SteradiansLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto minute = SingularNameFor<Minutes>{};
-AU_DEVICE_VAR constexpr auto minutes = QuantityMaker<Minutes>{};
+AU_DEVICE_VAR constexpr auto steradian = SingularNameFor<Steradians>{};
+AU_DEVICE_VAR constexpr auto steradians = QuantityMaker<Steradians>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto min = SymbolFor<Minutes>{};
+AU_DEVICE_VAR constexpr auto sr = SymbolFor<Steradians>{};
 }
 }  // namespace au
 
@@ -12074,25 +12027,29 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct GraysLabel {
-    static constexpr const char label[] = "Gy";
+struct HenriesLabel {
+    static constexpr const char label[] = "H";
 };
 template <typename T>
-constexpr const char GraysLabel<T>::label[];
-struct Grays
+constexpr const char HenriesLabel<T>::label[];
+struct Henries
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, 2>, Pow<base_dim::Time, -2>>>,
-      GraysLabel<void> {
-    using GraysLabel<void>::label;
+    : UnitImpl<Dimension<Pow<base_dim::Length, 2>,
+                         base_dim::Mass,
+                         Pow<base_dim::Time, -2>,
+                         Pow<base_dim::Current, -2>>,
+               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
+      HenriesLabel<void> {
+    using HenriesLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto gray = SingularNameFor<Grays>{};
-AU_DEVICE_VAR constexpr auto grays = QuantityMaker<Grays>{};
+AU_DEVICE_VAR constexpr auto henry = SingularNameFor<Henries>{};
+AU_DEVICE_VAR constexpr auto henries = QuantityMaker<Henries>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto Gy = SymbolFor<Grays>{};
+AU_DEVICE_VAR constexpr auto H = SymbolFor<Henries>{};
 }
 }  // namespace au
 
@@ -12103,32 +12060,155 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct AstronomicalUnitsLabel {
-    static constexpr const char label[] = "AU";
+struct FaradsLabel {
+    static constexpr const char label[] = "F";
 };
 template <typename T>
-constexpr const char AstronomicalUnitsLabel<T>::label[];
-struct AstronomicalUnits
+constexpr const char FaradsLabel<T>::label[];
+struct Farads
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<Pow<base_dim::Length, -2>,
+                         Pow<base_dim::Mass, -1>,
+                         Pow<base_dim::Time, 4>,
+                         Pow<base_dim::Current, 2>>,
+               Magnitude<Pow<Prime<2>, -3>, Pow<Prime<5>, -3>>>,
+      FaradsLabel<void> {
+    using FaradsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto farad = SingularNameFor<Farads>{};
+AU_DEVICE_VAR constexpr auto farads = QuantityMaker<Farads>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto F = SymbolFor<Farads>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct PoundsMassLabel {
+    static constexpr const char label[] = "lb";
+};
+template <typename T>
+constexpr const char PoundsMassLabel<T>::label[];
+struct PoundsMass
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Mass,
+               Magnitude<Pow<Prime<2>, -5>,
+                         Pow<Prime<5>, -5>,
+                         Prime<7>,
+                         Prime<11>,
+                         Prime<97>,
+                         Prime<6073>>>,
+      PoundsMassLabel<void> {
+    using PoundsMassLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto pound_mass = SingularNameFor<PoundsMass>{};
+AU_DEVICE_VAR constexpr auto pounds_mass = QuantityMaker<PoundsMass>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto lb = SymbolFor<PoundsMass>{};
+}
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct BarsLabel {
+    static constexpr const char label[] = "bar";
+};
+template <typename T>
+constexpr const char BarsLabel<T>::label[];
+struct Bars
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<Pow<base_dim::Length, -1>, base_dim::Mass, Pow<base_dim::Time, -2>>,
+               Magnitude<Pow<Prime<2>, 8>, Pow<Prime<5>, 8>>>,
+      BarsLabel<void> {
+    using BarsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto bar = SingularNameFor<Bars>{};
+AU_DEVICE_VAR constexpr auto bars = QuantityMaker<Bars>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto bar = SymbolFor<Bars>{};
+}  // namespace symbols
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct FurlongsLabel {
+    static constexpr const char label[] = "fur";
+};
+template <typename T>
+constexpr const char FurlongsLabel<T>::label[];
+struct Furlongs
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
     : UnitImpl<Length,
-               Magnitude<Pow<Prime<2>, 2>,
-                         Prime<3>,
-                         Pow<Prime<5>, 2>,
-                         Prime<73>,
-                         Prime<877>,
-                         Prime<7789>>>,
-      AstronomicalUnitsLabel<void> {
-    using AstronomicalUnitsLabel<void>::label;
+               Magnitude<Prime<2>, Pow<Prime<3>, 2>, Pow<Prime<5>, -3>, Prime<11>, Prime<127>>>,
+      FurlongsLabel<void> {
+    using FurlongsLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto astronomical_unit = SingularNameFor<AstronomicalUnits>{};
-AU_DEVICE_VAR constexpr auto astronomical_units = QuantityMaker<AstronomicalUnits>{};
+AU_DEVICE_VAR constexpr auto furlong = SingularNameFor<Furlongs>{};
+AU_DEVICE_VAR constexpr auto furlongs = QuantityMaker<Furlongs>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto AU = SymbolFor<AstronomicalUnits>{};
+AU_DEVICE_VAR constexpr auto fur = SymbolFor<Furlongs>{};
 }
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct ArcsecondsLabel {
+    static constexpr const char label[] = "\"";
+};
+template <typename T>
+constexpr const char ArcsecondsLabel<T>::label[];
+struct Arcseconds
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Angle, Magnitude<Pow<Prime<2>, -6>, Pow<Prime<3>, -4>, Pi, Pow<Prime<5>, -3>>>,
+      ArcsecondsLabel<void> {
+    using ArcsecondsLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto arcsecond = SingularNameFor<Arcseconds>{};
+AU_DEVICE_VAR constexpr auto arcseconds = QuantityMaker<Arcseconds>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto as = SymbolFor<Arcseconds>{};
+}
+
 }  // namespace au
 
 // Keep corresponding `_fwd.hh` file on top.
@@ -12205,55 +12285,29 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct ArcsecondsLabel {
-    static constexpr const char label[] = "\"";
+struct VoltsLabel {
+    static constexpr const char label[] = "V";
 };
 template <typename T>
-constexpr const char ArcsecondsLabel<T>::label[];
-struct Arcseconds
+constexpr const char VoltsLabel<T>::label[];
+struct Volts
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
-    : UnitImpl<Angle, Magnitude<Pow<Prime<2>, -6>, Pow<Prime<3>, -4>, Pi, Pow<Prime<5>, -3>>>,
-      ArcsecondsLabel<void> {
-    using ArcsecondsLabel<void>::label;
+    : UnitImpl<Dimension<Pow<base_dim::Length, 2>,
+                         base_dim::Mass,
+                         Pow<base_dim::Time, -3>,
+                         Pow<base_dim::Current, -1>>,
+               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
+      VoltsLabel<void> {
+    using VoltsLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto arcsecond = SingularNameFor<Arcseconds>{};
-AU_DEVICE_VAR constexpr auto arcseconds = QuantityMaker<Arcseconds>{};
+AU_DEVICE_VAR constexpr auto volt = SingularNameFor<Volts>{};
+AU_DEVICE_VAR constexpr auto volts = QuantityMaker<Volts>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto as = SymbolFor<Arcseconds>{};
-}
-
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct HoursLabel {
-    static constexpr const char label[] = "h";
-};
-template <typename T>
-constexpr const char HoursLabel<T>::label[];
-struct Hours
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Time, Magnitude<Pow<Prime<2>, 4>, Pow<Prime<3>, 2>, Pow<Prime<5>, 2>>>,
-      HoursLabel<void> {
-    using HoursLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto hour = SingularNameFor<Hours>{};
-AU_DEVICE_VAR constexpr auto hours = QuantityMaker<Hours>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto h = SymbolFor<Hours>{};
+AU_DEVICE_VAR constexpr auto V = SymbolFor<Volts>{};
 }
 }  // namespace au
 
@@ -12264,26 +12318,25 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct FurlongsLabel {
-    static constexpr const char label[] = "fur";
+struct FathomsLabel {
+    static constexpr const char label[] = "ftm";
 };
 template <typename T>
-constexpr const char FurlongsLabel<T>::label[];
-struct Furlongs
+constexpr const char FathomsLabel<T>::label[];
+struct Fathoms
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
-    : UnitImpl<Length,
-               Magnitude<Prime<2>, Pow<Prime<3>, 2>, Pow<Prime<5>, -3>, Prime<11>, Prime<127>>>,
-      FurlongsLabel<void> {
-    using FurlongsLabel<void>::label;
+    : UnitImpl<Length, Magnitude<Pow<Prime<3>, 2>, Pow<Prime<5>, -4>, Prime<127>>>,
+      FathomsLabel<void> {
+    using FathomsLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto furlong = SingularNameFor<Furlongs>{};
-AU_DEVICE_VAR constexpr auto furlongs = QuantityMaker<Furlongs>{};
+AU_DEVICE_VAR constexpr auto fathom = SingularNameFor<Fathoms>{};
+AU_DEVICE_VAR constexpr auto fathoms = QuantityMaker<Fathoms>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto fur = SymbolFor<Furlongs>{};
+AU_DEVICE_VAR constexpr auto ftm = SymbolFor<Fathoms>{};
 }
 }  // namespace au
 
@@ -12294,108 +12347,29 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct RadiansLabel {
-    static constexpr const char label[] = "rad";
+struct WebersLabel {
+    static constexpr const char label[] = "Wb";
 };
 template <typename T>
-constexpr const char RadiansLabel<T>::label[];
-struct Radians : UnitImpl<Angle>, RadiansLabel<void> {
-    using RadiansLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto radian = SingularNameFor<Radians>{};
-AU_DEVICE_VAR constexpr auto radians = QuantityMaker<Radians>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto rad = SymbolFor<Radians>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct KnotsLabel {
-    static constexpr const char label[] = "kn";
-};
-template <typename T>
-constexpr const char KnotsLabel<T>::label[];
-struct Knots
+constexpr const char WebersLabel<T>::label[];
+struct Webers
     // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
     // ordering of the arguments is very particular, and could change out from under you in future
     // versions, making the program ill-formed.  Only units defined within the Au library itself can
     // safely use this pattern.
-    : UnitImpl<Dimension<base_dim::Length, Pow<base_dim::Time, -1>>,
-               Magnitude<Pow<Prime<2>, -2>, Pow<Prime<3>, -2>, Pow<Prime<5>, -2>, Prime<463>>>,
-      KnotsLabel<void> {
-    using KnotsLabel<void>::label;
+    : UnitImpl<Dimension<Pow<base_dim::Length, 2>,
+                         base_dim::Mass,
+                         Pow<base_dim::Time, -2>,
+                         Pow<base_dim::Current, -1>>,
+               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
+      WebersLabel<void> {
+    using WebersLabel<void>::label;
 };
-AU_DEVICE_VAR constexpr auto knot = SingularNameFor<Knots>{};
-AU_DEVICE_VAR constexpr auto knots = QuantityMaker<Knots>{};
+AU_DEVICE_VAR constexpr auto weber = SingularNameFor<Webers>{};
+AU_DEVICE_VAR constexpr auto webers = QuantityMaker<Webers>{};
 
 namespace symbols {
-AU_DEVICE_VAR constexpr auto kn = SymbolFor<Knots>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct LitersLabel {
-    static constexpr const char label[] = "L";
-};
-template <typename T>
-constexpr const char LitersLabel<T>::label[];
-struct Liters
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, 3>>,
-               Magnitude<Pow<Prime<2>, -3>, Pow<Prime<5>, -3>>>,
-      LitersLabel<void> {
-    using LitersLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto liter = SingularNameFor<Liters>{};
-AU_DEVICE_VAR constexpr auto liters = QuantityMaker<Liters>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto L = SymbolFor<Liters>{};
-}
-}  // namespace au
-
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct SteradiansLabel {
-    static constexpr const char label[] = "sr";
-};
-template <typename T>
-constexpr const char SteradiansLabel<T>::label[];
-struct Steradians
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Angle, 2>>>,
-      SteradiansLabel<void> {
-    using SteradiansLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto steradian = SingularNameFor<Steradians>{};
-AU_DEVICE_VAR constexpr auto steradians = QuantityMaker<Steradians>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto sr = SymbolFor<Steradians>{};
+AU_DEVICE_VAR constexpr auto Wb = SymbolFor<Webers>{};
 }
 }  // namespace au
 
@@ -12833,6 +12807,28 @@ namespace auimpl {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
+struct AvogadroConstantLabel {
+    static constexpr const char label[] = "N_A";
+};
+template <typename T>
+constexpr const char AvogadroConstantLabel<T>::label[];
+struct AvogadroConstantUnit : decltype(inverse(Moles{}) * mag<602'214'076>() * pow<15>(mag<10>())),
+                              AvogadroConstantLabel<void> {
+    using AvogadroConstantLabel<void>::label;
+};
+}  // namespace auimpl
+
+AU_DEVICE_VAR constexpr auto AVOGADRO_CONSTANT = make_constant(auimpl::AvogadroConstantUnit{});
+
+}  // namespace au
+
+
+namespace au {
+
+namespace auimpl {
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
 struct CesiumHyperfineTransitionFrequencyLabel {
     static constexpr const char label[] = "Delta_nu_Cs";
 };
@@ -12846,28 +12842,6 @@ struct CesiumHyperfineTransitionFrequencyUnit : decltype(Hertz{} * mag<9'192'631
 
 AU_DEVICE_VAR constexpr auto CESIUM_HYPERFINE_TRANSITION_FREQUENCY =
     make_constant(auimpl::CesiumHyperfineTransitionFrequencyUnit{});
-
-}  // namespace au
-
-
-namespace au {
-
-namespace auimpl {
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct AvogadroConstantLabel {
-    static constexpr const char label[] = "N_A";
-};
-template <typename T>
-constexpr const char AvogadroConstantLabel<T>::label[];
-struct AvogadroConstantUnit : decltype(inverse(Moles{}) * mag<602'214'076>() * pow<15>(mag<10>())),
-                              AvogadroConstantLabel<void> {
-    using AvogadroConstantLabel<void>::label;
-};
-}  // namespace auimpl
-
-AU_DEVICE_VAR constexpr auto AVOGADRO_CONSTANT = make_constant(auimpl::AvogadroConstantUnit{});
 
 }  // namespace au
 
@@ -12900,29 +12874,6 @@ namespace auimpl {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
-struct PlanckConstantLabel {
-    static constexpr const char label[] = "h";
-};
-template <typename T>
-constexpr const char PlanckConstantLabel<T>::label[];
-struct PlanckConstantUnit
-    : decltype(Joules{} * Seconds{} * mag<662'607'015>() * pow<-42>(mag<10>())),
-      PlanckConstantLabel<void> {
-    using PlanckConstantLabel<void>::label;
-};
-}  // namespace auimpl
-
-AU_DEVICE_VAR constexpr auto PLANCK_CONSTANT = make_constant(auimpl::PlanckConstantUnit{});
-
-}  // namespace au
-
-
-namespace au {
-
-namespace auimpl {
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
 struct ReducedPlanckConstantLabel {
     static constexpr const char label[] = "h_bar";
 };
@@ -12937,13 +12888,6 @@ struct ReducedPlanckConstantUnit : decltype(Joules{} * Seconds{} * mag<662'607'0
 
 AU_DEVICE_VAR constexpr auto REDUCED_PLANCK_CONSTANT =
     make_constant(auimpl::ReducedPlanckConstantUnit{});
-
-}  // namespace au
-
-
-namespace au {
-
-AU_DEVICE_VAR constexpr auto STANDARD_GRAVITY = make_constant(StandardGravity{});
 
 }  // namespace au
 
@@ -12972,6 +12916,100 @@ AU_DEVICE_VAR constexpr auto LUMINOUS_EFFICACY_540_TERAHERTZ =
 
 
 namespace au {
+
+AU_DEVICE_VAR constexpr auto STANDARD_GRAVITY = make_constant(StandardGravity{});
+
+}  // namespace au
+
+
+namespace au {
+
+namespace auimpl {
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct PlanckConstantLabel {
+    static constexpr const char label[] = "h";
+};
+template <typename T>
+constexpr const char PlanckConstantLabel<T>::label[];
+struct PlanckConstantUnit
+    : decltype(Joules{} * Seconds{} * mag<662'607'015>() * pow<-42>(mag<10>())),
+      PlanckConstantLabel<void> {
+    using PlanckConstantLabel<void>::label;
+};
+}  // namespace auimpl
+
+AU_DEVICE_VAR constexpr auto PLANCK_CONSTANT = make_constant(auimpl::PlanckConstantUnit{});
+
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_N` is a `Constant` equivalent to `make_constant(newtons) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_N() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(newtons) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_Hz` is a `Constant` equivalent to `make_constant(hertz) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_Hz() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(hertz) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_L` is a `Constant` equivalent to `make_constant(liters) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_L() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(liters) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_kn` is a `Constant` equivalent to `make_constant(knots) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_kn() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(knots) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
 namespace au_literals {
 
 // `1.28e-4_yd` is a `Constant` equivalent to `make_constant(yards) * 1.28e-4_mag`.
@@ -12980,6 +13018,38 @@ constexpr auto operator""_yd() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
     return make_constant(yards) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_ftbl_fld` is a `Constant` equivalent to `make_constant(football_fields) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_ftbl_fld() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(football_fields) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_slug` is a `Constant` equivalent to `make_constant(slugs) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_slug() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(slugs) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13006,188 +13076,12 @@ constexpr auto operator""_nmi() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_Bq` is a `Constant` equivalent to `make_constant(becquerel) * 1.28e-4_mag`.
+// `1.28e-4_J` is a `Constant` equivalent to `make_constant(joules) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_Bq() {
+constexpr auto operator""_J() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(becquerel) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_b` is a `Constant` equivalent to `make_constant(bits) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_b() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(bits) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_ft` is a `Constant` equivalent to `make_constant(feet) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_ft() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(feet) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_lb` is a `Constant` equivalent to `make_constant(pounds_mass) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_lb() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(pounds_mass) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_ftm` is a `Constant` equivalent to `make_constant(fathoms) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_ftm() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(fathoms) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_in` is a `Constant` equivalent to `make_constant(inches) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_in() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(inches) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_cd` is a `Constant` equivalent to `make_constant(candelas) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_cd() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(candelas) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_bar` is a `Constant` equivalent to `make_constant(bars) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_bar() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(bars) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_S` is a `Constant` equivalent to `make_constant(siemens) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_S() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(siemens) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_W` is a `Constant` equivalent to `make_constant(watts) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_W() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(watts) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_H` is a `Constant` equivalent to `make_constant(henries) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_H() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(henries) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_d` is a `Constant` equivalent to `make_constant(days) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_d() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(days) * operator""_mag<Cs...>();
+    return make_constant(joules) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13214,12 +13108,124 @@ constexpr auto operator""_am() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_N` is a `Constant` equivalent to `make_constant(newtons) * 1.28e-4_mag`.
+// `1.28e-4_AU` is a `Constant` equivalent to `make_constant(astronomical_units) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_N() {
+constexpr auto operator""_AU() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(newtons) * operator""_mag<Cs...>();
+    return make_constant(astronomical_units) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_g` is a `Constant` equivalent to `make_constant(grams) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_g() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(grams) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_pct` is a `Constant` equivalent to `make_constant(percent) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_pct() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(percent) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_W` is a `Constant` equivalent to `make_constant(watts) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_W() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(watts) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_US_qt` is a `Constant` equivalent to `make_constant(us_quarts) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_US_qt() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(us_quarts) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_A` is a `Constant` equivalent to `make_constant(amperes) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_A() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(amperes) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_h` is a `Constant` equivalent to `make_constant(hours) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_h() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(hours) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_T` is a `Constant` equivalent to `make_constant(tesla) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_T() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(tesla) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13262,6 +13268,22 @@ constexpr auto operator""_B() {
 namespace au {
 namespace au_literals {
 
+// `1.28e-4_min` is a `Constant` equivalent to `make_constant(minutes) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_min() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(minutes) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
 // `1.28e-4_lx` is a `Constant` equivalent to `make_constant(lux) * 1.28e-4_mag`.
 template <char... Cs>
 constexpr auto operator""_lx() {
@@ -13278,12 +13300,12 @@ constexpr auto operator""_lx() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_US_pt` is a `Constant` equivalent to `make_constant(us_pints) * 1.28e-4_mag`.
+// `1.28e-4_rad` is a `Constant` equivalent to `make_constant(radians) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_US_pt() {
+constexpr auto operator""_rad() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(us_pints) * operator""_mag<Cs...>();
+    return make_constant(radians) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13294,60 +13316,12 @@ constexpr auto operator""_US_pt() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_kat` is a `Constant` equivalent to `make_constant(katals) * 1.28e-4_mag`.
+// `1.28e-4_cd` is a `Constant` equivalent to `make_constant(candelas) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_kat() {
+constexpr auto operator""_cd() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(katals) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_C` is a `Constant` equivalent to `make_constant(coulombs) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_C() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(coulombs) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_slug` is a `Constant` equivalent to `make_constant(slugs) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_slug() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(slugs) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_ftbl_fld` is a `Constant` equivalent to `make_constant(football_fields) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_ftbl_fld() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(football_fields) * operator""_mag<Cs...>();
+    return make_constant(candelas) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13374,76 +13348,12 @@ constexpr auto operator""_rev() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_Wb` is a `Constant` equivalent to `make_constant(webers) * 1.28e-4_mag`.
+// `1.28e-4_kat` is a `Constant` equivalent to `make_constant(katals) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_Wb() {
+constexpr auto operator""_kat() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(webers) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_lm` is a `Constant` equivalent to `make_constant(lumens) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_lm() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(lumens) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_g` is a `Constant` equivalent to `make_constant(grams) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_g() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(grams) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_A` is a `Constant` equivalent to `make_constant(amperes) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_A() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(amperes) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_US_qt` is a `Constant` equivalent to `make_constant(us_quarts) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_US_qt() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(us_quarts) * operator""_mag<Cs...>();
+    return make_constant(katals) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13470,12 +13380,12 @@ constexpr auto operator""_s() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_pct` is a `Constant` equivalent to `make_constant(percent) * 1.28e-4_mag`.
+// `1.28e-4_C` is a `Constant` equivalent to `make_constant(coulombs) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_pct() {
+constexpr auto operator""_C() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(percent) * operator""_mag<Cs...>();
+    return make_constant(coulombs) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13486,12 +13396,12 @@ constexpr auto operator""_pct() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_V` is a `Constant` equivalent to `make_constant(volts) * 1.28e-4_mag`.
+// `1.28e-4_ft` is a `Constant` equivalent to `make_constant(feet) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_V() {
+constexpr auto operator""_ft() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(volts) * operator""_mag<Cs...>();
+    return make_constant(feet) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13502,12 +13412,12 @@ constexpr auto operator""_V() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_Hz` is a `Constant` equivalent to `make_constant(hertz) * 1.28e-4_mag`.
+// `1.28e-4_b` is a `Constant` equivalent to `make_constant(bits) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_Hz() {
+constexpr auto operator""_b() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(hertz) * operator""_mag<Cs...>();
+    return make_constant(bits) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13518,76 +13428,12 @@ constexpr auto operator""_Hz() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_F` is a `Constant` equivalent to `make_constant(farads) * 1.28e-4_mag`.
+// `1.28e-4_d` is a `Constant` equivalent to `make_constant(days) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_F() {
+constexpr auto operator""_d() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(farads) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_ohm` is a `Constant` equivalent to `make_constant(ohms) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_ohm() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(ohms) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_T` is a `Constant` equivalent to `make_constant(tesla) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_T() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(tesla) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_min` is a `Constant` equivalent to `make_constant(minutes) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_min() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(minutes) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_deg` is a `Constant` equivalent to `make_constant(degrees) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_deg() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(degrees) * operator""_mag<Cs...>();
+    return make_constant(days) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13614,12 +13460,236 @@ constexpr auto operator""_Gy() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_AU` is a `Constant` equivalent to `make_constant(astronomical_units) * 1.28e-4_mag`.
+// `1.28e-4_Bq` is a `Constant` equivalent to `make_constant(becquerel) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_AU() {
+constexpr auto operator""_Bq() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(astronomical_units) * operator""_mag<Cs...>();
+    return make_constant(becquerel) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_US_pt` is a `Constant` equivalent to `make_constant(us_pints) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_US_pt() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(us_pints) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_in` is a `Constant` equivalent to `make_constant(inches) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_in() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(inches) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_ohm` is a `Constant` equivalent to `make_constant(ohms) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_ohm() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(ohms) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_S` is a `Constant` equivalent to `make_constant(siemens) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_S() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(siemens) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_sr` is a `Constant` equivalent to `make_constant(steradians) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_sr() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(steradians) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_deg` is a `Constant` equivalent to `make_constant(degrees) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_deg() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(degrees) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_H` is a `Constant` equivalent to `make_constant(henries) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_H() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(henries) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_F` is a `Constant` equivalent to `make_constant(farads) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_F() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(farads) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_mol` is a `Constant` equivalent to `make_constant(moles) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_mol() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(moles) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_g_0` is a `Constant` equivalent to `make_constant(standard_gravity) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_g_0() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(standard_gravity) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_lb` is a `Constant` equivalent to `make_constant(pounds_mass) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_lb() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(pounds_mass) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_bar` is a `Constant` equivalent to `make_constant(bars) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_bar() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(bars) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_fur` is a `Constant` equivalent to `make_constant(furlongs) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_fur() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(furlongs) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_as` is a `Constant` equivalent to `make_constant(arcseconds) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_as() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(arcseconds) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13662,12 +13732,12 @@ constexpr auto operator""_lbf() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_g_0` is a `Constant` equivalent to `make_constant(standard_gravity) * 1.28e-4_mag`.
+// `1.28e-4_V` is a `Constant` equivalent to `make_constant(volts) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_g_0() {
+constexpr auto operator""_V() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(standard_gravity) * operator""_mag<Cs...>();
+    return make_constant(volts) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13678,12 +13748,12 @@ constexpr auto operator""_g_0() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_as` is a `Constant` equivalent to `make_constant(arcseconds) * 1.28e-4_mag`.
+// `1.28e-4_ftm` is a `Constant` equivalent to `make_constant(fathoms) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_as() {
+constexpr auto operator""_ftm() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(arcseconds) * operator""_mag<Cs...>();
+    return make_constant(fathoms) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13694,12 +13764,12 @@ constexpr auto operator""_as() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_h` is a `Constant` equivalent to `make_constant(hours) * 1.28e-4_mag`.
+// `1.28e-4_lm` is a `Constant` equivalent to `make_constant(lumens) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_h() {
+constexpr auto operator""_lm() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(hours) * operator""_mag<Cs...>();
+    return make_constant(lumens) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -13710,108 +13780,12 @@ constexpr auto operator""_h() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_fur` is a `Constant` equivalent to `make_constant(furlongs) * 1.28e-4_mag`.
+// `1.28e-4_Wb` is a `Constant` equivalent to `make_constant(webers) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_fur() {
+constexpr auto operator""_Wb() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(furlongs) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_rad` is a `Constant` equivalent to `make_constant(radians) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_rad() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(radians) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_kn` is a `Constant` equivalent to `make_constant(knots) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_kn() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(knots) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_mol` is a `Constant` equivalent to `make_constant(moles) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_mol() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(moles) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_L` is a `Constant` equivalent to `make_constant(liters) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_L() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(liters) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_J` is a `Constant` equivalent to `make_constant(joules) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_J() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(joules) * operator""_mag<Cs...>();
-    // clang-format on
-}
-
-}  // namespace au_literals
-}  // namespace au
-
-
-namespace au {
-namespace au_literals {
-
-// `1.28e-4_sr` is a `Constant` equivalent to `make_constant(steradians) * 1.28e-4_mag`.
-template <char... Cs>
-constexpr auto operator""_sr() {
-    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
-    // clang-format off
-    return make_constant(steradians) * operator""_mag<Cs...>();
+    return make_constant(webers) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -14379,6 +14353,37 @@ AU_DEVICE_VAR constexpr auto m = SymbolFor<Meters>{};
 }
 }  // namespace au
 
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct PascalsLabel {
+    static constexpr const char label[] = "Pa";
+};
+template <typename T>
+constexpr const char PascalsLabel<T>::label[];
+struct Pascals
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Dimension<Pow<base_dim::Length, -1>, base_dim::Mass, Pow<base_dim::Time, -2>>,
+               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
+      PascalsLabel<void> {
+    using PascalsLabel<void>::label;
+};
+
+AU_DEVICE_VAR constexpr auto pascals = QuantityMaker<Pascals>{};
+AU_DEVICE_VAR constexpr auto pascals_pt = QuantityPointMaker<Pascals>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto Pa = SymbolFor<Pascals>{};
+}
+}  // namespace au
+
 
 namespace au {
 
@@ -14806,37 +14811,6 @@ AU_DEVICE_VAR constexpr auto kibi = PrefixApplier<Kibi>{};
 
 }  // namespace au
 
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct PascalsLabel {
-    static constexpr const char label[] = "Pa";
-};
-template <typename T>
-constexpr const char PascalsLabel<T>::label[];
-struct Pascals
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Dimension<Pow<base_dim::Length, -1>, base_dim::Mass, Pow<base_dim::Time, -2>>,
-               Magnitude<Pow<Prime<2>, 3>, Pow<Prime<5>, 3>>>,
-      PascalsLabel<void> {
-    using PascalsLabel<void>::label;
-};
-
-AU_DEVICE_VAR constexpr auto pascals = QuantityMaker<Pascals>{};
-AU_DEVICE_VAR constexpr auto pascals_pt = QuantityPointMaker<Pascals>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto Pa = SymbolFor<Pascals>{};
-}
-}  // namespace au
-
 
 namespace au {
 namespace au_literals {
@@ -14853,44 +14827,6 @@ constexpr auto operator""_m() {
 }  // namespace au_literals
 }  // namespace au
 
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct FahrenheitLabel {
-    static constexpr const char label[] = "degF";
-};
-template <typename T>
-constexpr const char FahrenheitLabel<T>::label[];
-struct Fahrenheit
-    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
-    // ordering of the arguments is very particular, and could change out from under you in future
-    // versions, making the program ill-formed.  Only units defined within the Au library itself can
-    // safely use this pattern.
-    : UnitImpl<Temperature, Magnitude<Pow<Prime<3>, -2>, Prime<5>>>,
-      FahrenheitLabel<void> {
-    using FahrenheitLabel<void>::label;
-    static constexpr auto origin() {
-        // 459.67 Rankines = 45967 centi-rankines
-        return make_quantity<Centi<UnitImpl<Temperature, Magnitude<Pow<Prime<3>, -2>, Prime<5>>>>>(
-            45967);
-    }
-};
-AU_DEVICE_VAR constexpr auto fahrenheit_qty = QuantityMaker<Fahrenheit>{};
-AU_DEVICE_VAR constexpr auto fahrenheit_pt = QuantityPointMaker<Fahrenheit>{};
-
-[[deprecated(
-    "`fahrenheit()` is ambiguous.  Use `fahrenheit_pt()` for _points_, or `fahrenheit_qty()` for "
-    "_quantities_")]] AU_DEVICE_VAR constexpr auto fahrenheit = QuantityMaker<Fahrenheit>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto degF_qty = SymbolFor<Fahrenheit>{};
-}
-}  // namespace au
-
 
 namespace au {
 namespace au_literals {
@@ -14905,6 +14841,37 @@ constexpr auto operator""_K() {
 }
 
 }  // namespace au_literals
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct CelsiusLabel {
+    static constexpr const char label[] = "degC";
+};
+template <typename T>
+constexpr const char CelsiusLabel<T>::label[];
+struct Celsius : UnitImpl<Temperature>, CelsiusLabel<void> {
+    using CelsiusLabel<void>::label;
+    static constexpr auto origin() {
+        // 273.15 K = 27315 centi-kelvins
+        return make_quantity<Centi<UnitImpl<Temperature>>>(27315);
+    }
+};
+AU_DEVICE_VAR constexpr auto celsius_qty = QuantityMaker<Celsius>{};
+AU_DEVICE_VAR constexpr auto celsius_pt = QuantityPointMaker<Celsius>{};
+
+[[deprecated(
+    "`celsius()` is ambiguous.  Use `celsius_pt()` for _points_, or `celsius_qty()` for "
+    "_quantities_")]] AU_DEVICE_VAR constexpr auto celsius = QuantityMaker<Celsius>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto degC_qty = SymbolFor<Celsius>{};
+}
 }  // namespace au
 
 // Keep corresponding `_fwd.hh` file on top.
@@ -16279,37 +16246,6 @@ AU_DEVICE_VAR constexpr auto SPEED_OF_LIGHT = make_constant(auimpl::SpeedOfLight
 
 }  // namespace au
 
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct CelsiusLabel {
-    static constexpr const char label[] = "degC";
-};
-template <typename T>
-constexpr const char CelsiusLabel<T>::label[];
-struct Celsius : UnitImpl<Temperature>, CelsiusLabel<void> {
-    using CelsiusLabel<void>::label;
-    static constexpr auto origin() {
-        // 273.15 K = 27315 centi-kelvins
-        return make_quantity<Centi<UnitImpl<Temperature>>>(27315);
-    }
-};
-AU_DEVICE_VAR constexpr auto celsius_qty = QuantityMaker<Celsius>{};
-AU_DEVICE_VAR constexpr auto celsius_pt = QuantityPointMaker<Celsius>{};
-
-[[deprecated(
-    "`celsius()` is ambiguous.  Use `celsius_pt()` for _points_, or `celsius_qty()` for "
-    "_quantities_")]] AU_DEVICE_VAR constexpr auto celsius = QuantityMaker<Celsius>{};
-
-namespace symbols {
-AU_DEVICE_VAR constexpr auto degC_qty = SymbolFor<Celsius>{};
-}
-}  // namespace au
-
 
 namespace au {
 namespace au_literals {
@@ -16326,16 +16262,54 @@ constexpr auto operator""_Pa() {
 }  // namespace au_literals
 }  // namespace au
 
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct FahrenheitLabel {
+    static constexpr const char label[] = "degF";
+};
+template <typename T>
+constexpr const char FahrenheitLabel<T>::label[];
+struct Fahrenheit
+    // In particular, do NOT manually specify `Dimension<...>` and `Magnitude<...>` types.  The
+    // ordering of the arguments is very particular, and could change out from under you in future
+    // versions, making the program ill-formed.  Only units defined within the Au library itself can
+    // safely use this pattern.
+    : UnitImpl<Temperature, Magnitude<Pow<Prime<3>, -2>, Prime<5>>>,
+      FahrenheitLabel<void> {
+    using FahrenheitLabel<void>::label;
+    static constexpr auto origin() {
+        // 459.67 Rankines = 45967 centi-rankines
+        return make_quantity<Centi<UnitImpl<Temperature, Magnitude<Pow<Prime<3>, -2>, Prime<5>>>>>(
+            45967);
+    }
+};
+AU_DEVICE_VAR constexpr auto fahrenheit_qty = QuantityMaker<Fahrenheit>{};
+AU_DEVICE_VAR constexpr auto fahrenheit_pt = QuantityPointMaker<Fahrenheit>{};
+
+[[deprecated(
+    "`fahrenheit()` is ambiguous.  Use `fahrenheit_pt()` for _points_, or `fahrenheit_qty()` for "
+    "_quantities_")]] AU_DEVICE_VAR constexpr auto fahrenheit = QuantityMaker<Fahrenheit>{};
+
+namespace symbols {
+AU_DEVICE_VAR constexpr auto degF_qty = SymbolFor<Fahrenheit>{};
+}
+}  // namespace au
+
 
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_degF_qty` is a `Constant` equivalent to `make_constant(fahrenheit_qty) * 1.28e-4_mag`.
+// `1.28e-4_degC_qty` is a `Constant` equivalent to `make_constant(celsius_qty) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_degF_qty() {
+constexpr auto operator""_degC_qty() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(fahrenheit_qty) * operator""_mag<Cs...>();
+    return make_constant(celsius_qty) * operator""_mag<Cs...>();
     // clang-format on
 }
 
@@ -16363,12 +16337,12 @@ constexpr auto operator""_degR() {
 namespace au {
 namespace au_literals {
 
-// `1.28e-4_degC_qty` is a `Constant` equivalent to `make_constant(celsius_qty) * 1.28e-4_mag`.
+// `1.28e-4_degF_qty` is a `Constant` equivalent to `make_constant(fahrenheit_qty) * 1.28e-4_mag`.
 template <char... Cs>
-constexpr auto operator""_degC_qty() {
+constexpr auto operator""_degF_qty() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
-    return make_constant(celsius_qty) * operator""_mag<Cs...>();
+    return make_constant(fahrenheit_qty) * operator""_mag<Cs...>();
     // clang-format on
 }
 

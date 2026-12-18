@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-69-ge4b1f4d1
+// Version identifier: 0.6.0-base-70-gb78a7bd8
 // <iostream> support: INCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -6827,7 +6827,7 @@ using MaxPossible = typename MaxPossibleImpl<Op>::type;
 // `MinGood<Op>::value()` is a constexpr constant of the "scalar type" for `OpInput<Op>` that is the
 // minimum value that does not overflow.
 //
-// IMPORTANT: the result must always be non-positive.  The code is structured on this assumption.
+// If no input is safe, then `MinGood` is greater than `MaxGood`.
 //
 template <typename Op, typename Limits>
 struct MinGoodImpl;
@@ -6838,7 +6838,7 @@ using MinGood = typename MinGoodImpl<Op, Limits>::type;
 // `MaxGood<Op>::value()` is a constexpr constant of the "scalar type" for `OpInput<Op>` that is the
 // maximum value that does not overflow.
 //
-// IMPORTANT: the result must always be non-negative.  The code is structured on this assumption.
+// If no input is safe, then `MaxGood` is less than `MinGood`.
 //
 template <typename Op, typename Limits = void>
 struct MaxGoodImpl;
@@ -6957,17 +6957,6 @@ struct LowerLimit<T, void> {
     static constexpr T value() { return std::numeric_limits<T>::lowest(); }
 };
 
-template <typename T>
-constexpr T clamped_negate(T x) {
-    if (Less{}(x, T{0}) && Less{}(x, -std::numeric_limits<T>::max())) {
-        return std::numeric_limits<T>::max();
-    }
-    if (Greater{}(x, T{0}) && Greater{}(x, clamped_negate(std::numeric_limits<T>::lowest()))) {
-        return std::numeric_limits<T>::lowest();
-    }
-    return -x;
-}
-
 // `LimitsFor<Op, Limits>` produces a type which can be the `Limits` argument for some other op.
 template <typename Op, typename Limits>
 struct LimitsFor {
@@ -7076,125 +7065,6 @@ struct ValueOfMaxFloatNotExceedingMaxInt {
         constexpr Float EXPLICIT_LIMIT = static_cast<Float>(UpperLimit<Int, IntLimit>::value());
         constexpr Float RESULT = (FLOAT_LIMIT <= EXPLICIT_LIMIT) ? FLOAT_LIMIT : EXPLICIT_LIMIT;
         return RESULT;
-    }
-};
-
-template <typename T, typename MagT, MagRepresentationOutcome Outcome>
-struct MagHelper {
-    static constexpr bool equal(const T &, const T &) { return false; }
-    static constexpr T div(const T &, const T &) {
-        static_assert(Outcome == MagRepresentationOutcome::kErrCannotFit, "Internal library error");
-
-        // Dividing by a number that is too big to fit in the type implies a result of 0.
-        return T{0};
-    }
-};
-
-template <typename T, typename MagT>
-struct MagHelper<T, MagT, MagRepresentationOutcome::kOk> {
-    static constexpr bool equal(const T &x, const T &value) { return x == value; }
-    static constexpr T div(const T &a, const T &b) { return a / b; }
-};
-
-template <typename T, typename... BPs>
-constexpr T divide_by_mag(const T &x, Magnitude<BPs...> m) {
-    constexpr auto result = get_value_result<T>(m);
-    return MagHelper<T, Magnitude<BPs...>, result.outcome>::div(x, result.value);
-}
-
-// Name reads as "lowest of (limits divided by value)".  Remember that the value can be negative, so
-// we just take whichever limit is smaller _after_ dividing.
-//
-// This utility should only be called when `Abs<M>` is greater than 1.  (We can't easily check this
-// condition, so we simply assume it; all callers are library-internal anyway, and we have unit
-// tests.)  Since `Abs<M>` can be assumed to be greater than one, we know that dividing by `M` will
-// shrink values, so we don't risk overflow.
-template <typename T, typename M, typename Limits>
-struct LowestOfLimitsDividedByValue {
-    static constexpr T value() {
-        constexpr auto RELEVANT_LIMIT =
-            IsPositive<M>::value ? LowerLimit<T, Limits>::value() : UpperLimit<T, Limits>::value();
-
-        return divide_by_mag(RELEVANT_LIMIT, M{});
-    }
-};
-
-// Name reads as "clamp lowest of (limits times inverse value)".  First, remember that the value can
-// be negative, so multiplying can sometimes switch the sign: we want whichever is smaller _after_
-// that operation.  Next, if clamping is relevant, that means both that the type is bounded (so
-// overflow is _possible_), and that `Abs<M>` is _smaller_ than 1 (implying that its _inverse_ can
-// _grow_ values, so we risk overflow).  Therefore, we have to start from the bounds of the type,
-// and back out the most extreme value for the limit that will _not_ overflow.
-template <typename T, typename M, typename Limits>
-struct ClampLowestOfLimitsTimesInverseValue {
-    static constexpr T value() {
-        constexpr auto ABS_DIVISOR = MagInverse<Abs<M>>{};
-
-        constexpr T RELEVANT_LIMIT = IsPositive<M>::value
-                                         ? LowerLimit<T, Limits>::value()
-                                         : clamped_negate(UpperLimit<T, Limits>::value());
-
-        constexpr T RELEVANT_BOUND =
-            IsPositive<M>::value
-                ? divide_by_mag(std::numeric_limits<T>::lowest(), ABS_DIVISOR)
-                : clamped_negate(divide_by_mag(std::numeric_limits<T>::max(), ABS_DIVISOR));
-        constexpr bool SHOULD_CLAMP = RELEVANT_BOUND >= RELEVANT_LIMIT;
-
-        // This value will be meaningless if `get_value_result<T>(ABS_DIVISOR).outcome` is not
-        // `kOk`, but we won't end up actually using the value in those cases.
-        constexpr auto ABS_DIVISOR_AS_T = get_value_result<T>(ABS_DIVISOR).value;
-
-        return SHOULD_CLAMP ? std::numeric_limits<T>::lowest() : RELEVANT_LIMIT * ABS_DIVISOR_AS_T;
-    }
-};
-
-template <typename T, typename... BPs>
-constexpr bool mag_representation_equals(const T &x, Magnitude<BPs...> m) {
-    constexpr auto result = get_value_result<T>(m);
-    return MagHelper<T, Magnitude<BPs...>, result.outcome>::equal(x, result.value);
-}
-
-// Name reads as "highest of (limits divided by value)".  Of course, normally this is just the
-// higher limit divided by the value.  But if the value is negative, then the _lower limit_ will
-// give the higher result _after_ we divide.
-//
-// Also, `Abs<M>` can be assumed to be greater than one, or else we would have been shunted into the
-// clamping variant.  This means that dividing by `M` will shrink values, so we don't risk overflow.
-template <typename T, typename M, typename Limits>
-struct HighestOfLimitsDividedByValue {
-    static constexpr T value() {
-        if (mag_representation_equals(LowerLimit<T, Limits>::value(), M{})) {
-            return T{1};
-        }
-
-        return (IsPositive<M>::value)
-                   ? divide_by_mag(UpperLimit<T, Limits>::value(), M{})
-                   : clamped_negate(divide_by_mag(LowerLimit<T, Limits>::value(), Abs<M>{}));
-    }
-};
-
-// Name reads as "clamp highest of (limits times inverse value)".  See comments for
-// `ClampLowestOfLimitsTimesInverseValue` for more details on the motivation and logic.
-template <typename T, typename M, typename Limits>
-struct ClampHighestOfLimitsTimesInverseValue {
-    static constexpr T value() {
-        constexpr auto ABS_DIVISOR = MagInverse<Abs<M>>{};
-
-        constexpr T RELEVANT_LIMIT = IsPositive<M>::value
-                                         ? UpperLimit<T, Limits>::value()
-                                         : clamped_negate(LowerLimit<T, Limits>::value());
-
-        constexpr T RELEVANT_BOUND =
-            IsPositive<M>::value
-                ? divide_by_mag(std::numeric_limits<T>::max(), ABS_DIVISOR)
-                : clamped_negate(divide_by_mag(std::numeric_limits<T>::lowest(), ABS_DIVISOR));
-        constexpr bool SHOULD_CLAMP = RELEVANT_BOUND <= RELEVANT_LIMIT;
-
-        // This value will be meaningless if `get_value_result<T>(ABS_DIVISOR).outcome` is not
-        // `kOk`, but we won't end up actually using the value in those cases.
-        constexpr auto ABS_DIVISOR_AS_T = get_value_result<T>(ABS_DIVISOR).value;
-
-        return SHOULD_CLAMP ? std::numeric_limits<T>::max() : RELEVANT_LIMIT * ABS_DIVISOR_AS_T;
     }
 };
 
@@ -7308,6 +7178,65 @@ constexpr Bound<T> negate(T x) {
     return negate(x, SignednessTag<T>{});
 }
 
+//
+// `a / d`, rounded toward negative infinity (`divide_rounding_down`) or positive infinity
+// (`divide_rounding_up`), as an ideal bound.  The divisor `d` must not be 0.
+//
+
+// For integral types, the only quotient out of range is the lowest value of a signed type, divided
+// by -1.  For any other type, division is taken to be exact.
+template <typename T>
+constexpr bool is_minus_one(T x) {
+    return Less{}(x, T{0}) && (x + T{1} == T{0});
+}
+template <typename T>
+constexpr bool is_quotient_above_range(T a, T d) {
+    return is_minus_one(d) && (a == std::numeric_limits<T>::lowest());
+}
+
+// Integer division truncates toward zero.  So when `a / d` is not an integer, truncating rounds it
+// up if it is negative (that is, if `a` and `d` have opposite signs), and down if it is positive.
+//
+// These require that `a / d` is in range (see `is_quotient_above_range`).
+template <typename T>
+constexpr bool does_truncation_round_up(T a, T d) {
+    return (a % d != T{0}) && (Less{}(a, T{0}) != Less{}(d, T{0}));
+}
+template <typename T>
+constexpr bool does_truncation_round_down(T a, T d) {
+    return (a % d != T{0}) && (Less{}(a, T{0}) == Less{}(d, T{0}));
+}
+
+template <typename T>
+constexpr Bound<T> divide_rounding_down(T a, T d, IfIntegral) {
+    return is_quotient_above_range(a, d)
+               ? bound_above_range<T>()
+               : bound_in_range(static_cast<T>(a / d - T{does_truncation_round_up(a, d)}));
+}
+template <typename T>
+constexpr Bound<T> divide_rounding_down(T a, T d, IfNotIntegral) {
+    return bound_in_range(static_cast<T>(a / d));
+}
+template <typename T>
+constexpr Bound<T> divide_rounding_down(T a, T d) {
+    return divide_rounding_down(a, d, IntegralityTag<T>{});
+}
+
+template <typename T>
+constexpr Bound<T> divide_rounding_up(T a, T d, IfIntegral) {
+    return is_quotient_above_range(a, d)
+               ? bound_above_range<T>()
+               : bound_in_range(static_cast<T>(a / d + T{does_truncation_round_down(a, d)}));
+}
+template <typename T>
+constexpr Bound<T> divide_rounding_up(T a, T d, IfNotIntegral) {
+    return bound_in_range(static_cast<T>(a / d));
+}
+template <typename T>
+constexpr Bound<T> divide_rounding_up(T a, T d) {
+    return divide_rounding_up(a, d, IntegralityTag<T>{});
+}
+
 // `MultiplyValueBy<Outcome>::bound(x, k)` is `x * k`, as an ideal bound.  Here, `k` is the value
 // of a positive magnitude that is at least 1, as represented in `T`, and `Outcome` says how that
 // representation went.  Only two outcomes are supported: the magnitude fits in `T` (`kOk`), or it
@@ -7346,6 +7275,13 @@ struct MultiplyValueBy<MagRepresentationOutcome::kErrCannotFit> {
 template <MagRepresentationOutcome Outcome, typename T>
 constexpr Bound<T> multiply_bound_by(const Bound<T> &b, T k) {
     return is_in_range(b) ? MultiplyValueBy<Outcome>::bound(b.value, k) : b;
+}
+
+// `b * K`, as an ideal bound, for a positive magnitude `K` that is at least 1.
+template <typename T, typename K>
+constexpr Bound<T> multiply_bound_by_mag(const Bound<T> &b, K) {
+    constexpr auto K_RESULT = get_value_result<T>(K{});
+    return multiply_bound_by<K_RESULT.outcome>(b, K_RESULT.value);
 }
 
 // `QuotientBounds<Outcome>` finds the inputs `x` whose quotient `x / K` is within a bound `q`,
@@ -7472,25 +7408,31 @@ constexpr bool limits_contain(T x) {
            !Greater{}(x, UpperLimit<T, Limits>::value());
 }
 
+// The bounds for an op whose only possible safe input is 0: it is safe if 0 is within the limits,
+// and otherwise no input is safe.
+template <typename T, typename Limits>
+struct BoundsAllowingOnlyZero {
+    static constexpr Bound<T> lower() {
+        return limits_contain<Limits>(T{0}) ? bound_in_range(T{0}) : bound_above_range<T>();
+    }
+    static constexpr Bound<T> upper() {
+        return limits_contain<Limits>(T{0}) ? bound_in_range(T{0}) : bound_below_range<T>();
+    }
+};
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MinPossible<Op>` implementation.
 
-// Why this lazy implementation, instead of using `std::numeric_limits` directly?  Simply because we
-// need a _type_ whose _`value()` method_ returns the given value.  We already built that for more
-// complicated use cases (it's called `LowestOfLimitsDividedByValue`), so we can just reuse it here.
+// A "limit" of `void` means "no limit", so its `value()` is the lowest value of the type.
 template <typename Op>
-struct MinPossibleImpl
-    : stdx::type_identity<LowestOfLimitsDividedByValue<RealPart<OpInput<Op>>, Magnitude<>, void>> {
-};
+struct MinPossibleImpl : stdx::type_identity<LowerLimit<RealPart<OpInput<Op>>, void>> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MaxPossible<Op>` implementation.
 
-// See `MinPossibleImpl` comments above for explanation of this lazy approach.
+// A "limit" of `void` means "no limit", so its `value()` is the highest value of the type.
 template <typename Op>
-struct MaxPossibleImpl
-    : stdx::type_identity<HighestOfLimitsDividedByValue<RealPart<OpInput<Op>>, Magnitude<>, void>> {
-};
+struct MaxPossibleImpl : stdx::type_identity<UpperLimit<RealPart<OpInput<Op>>, void>> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `StaticCast<T, U>` implementation.
@@ -7671,62 +7613,94 @@ struct MaxGoodImpl<ImplicitConversion<T, U>, ULimit> : MaxGoodImpl<StaticCast<T,
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `MultiplyTypeBy<T, M>` implementation.
 
+// `true` if `T` is bounded, and `Abs<M>` is smaller than 1.  Then the bounds on `x` are the limits
+// divided by `M`, which can be outside the range of `T`.  (In practice, this means `T` is floating
+// point: no integral type can represent such an `M`.)
 template <typename T, typename M>
-using IsClampingRequired =
+using IsShrinkingFactorInBoundedType =
     stdx::conjunction<stdx::negation<IsAbsProbablyBiggerThanOne<T, M>>, IsDefinitelyBounded<T>>;
 
+// Bounds for `x * M`, when `Abs<M>` is at least 1 (or `T` is unbounded), so that dividing the
+// limits by `M` can't leave the range of `T`.  We divide the limits by `M` (whose value in `T` is
+// `m`), rounding inward.  A negative `m` swaps the limits.
 //
-// `MinGood<MultiplyTypeBy<T, M>>` implementation cluster.
-//
+// This primary template handles the case where `M` is too big to fit in `T`: then only `x = 0` can
+// produce a result in range.
+template <typename T, typename M, typename Limits, MagRepresentationOutcome Outcome>
+struct BoundsForMultiplyByDividingLimits : BoundsAllowingOnlyZero<T, Limits> {
+    static_assert(Outcome == MagRepresentationOutcome::kErrCannotFit,
+                  "Internal library error: factor must be representable in T, unless too big");
+};
 
 template <typename T, typename M, typename Limits>
-struct MinGoodImplForMultiplyCompatibleTypeBy
-    : std::conditional<IsClampingRequired<T, M>::value,
-                       ClampLowestOfLimitsTimesInverseValue<T, M, Limits>,
-                       LowestOfLimitsDividedByValue<T, M, Limits>> {};
+struct BoundsForMultiplyByDividingLimits<T, M, Limits, MagRepresentationOutcome::kOk> {
+    static constexpr T m() { return get_value<T>(M{}); }
+
+    static constexpr Bound<T> lower() {
+        return divide_rounding_up(
+            IsPositive<M>::value ? LowerLimit<T, Limits>::value() : UpperLimit<T, Limits>::value(),
+            m());
+    }
+    static constexpr Bound<T> upper() {
+        return divide_rounding_down(
+            IsPositive<M>::value ? UpperLimit<T, Limits>::value() : LowerLimit<T, Limits>::value(),
+            m());
+    }
+};
+
+// Bounds for `x * M`, when `Abs<M>` is less than 1 and `T` is bounded.  `x * M` is within the
+// limits exactly when `x * Abs<M>` is within the limits (or, for negative `M`, the negated limits).
+// We multiply those by the inverse of `Abs<M>`, noting when this leaves the range.
+//
+// (Negating the limits is exact here, unlike for `BoundsForMultiplyByDividingLimits`, because `T`
+// is in practice floating point.)
+template <typename T, typename M, typename Limits>
+struct BoundsForMultiplyByMultiplyingLimitsByInverse {
+    using LimitsOnProductWithAbs = std::conditional_t<IsPositive<M>::value,
+                                                      LimitsAsBounds<T, Limits>,
+                                                      NegatedLimitsAsBounds<T, Limits>>;
+
+    static constexpr Bound<T> lower() {
+        return multiply_bound_by_mag(LimitsOnProductWithAbs::lower(), MagInverse<Abs<M>>{});
+    }
+    static constexpr Bound<T> upper() {
+        return multiply_bound_by_mag(LimitsOnProductWithAbs::upper(), MagInverse<Abs<M>>{});
+    }
+};
 
 template <typename T, typename M, typename Limits>
-struct MinGoodImplForMultiplyTypeByAssumingSigned
+struct BoundsForMultiplyCompatibleTypeBy
+    : std::conditional_t<
+          IsShrinkingFactorInBoundedType<T, M>::value,
+          BoundsForMultiplyByMultiplyingLimitsByInverse<T, M, Limits>,
+          BoundsForMultiplyByDividingLimits<T, M, Limits, get_value_result<T>(M{}).outcome>> {};
+
+// If `M` cannot be represented in `T` (apart from being too big), we can't yet compute the bounds.
+// As an extremely conservative placeholder, we treat 0 as the only safe input.
+template <typename T, typename M, typename Limits>
+struct BoundsForMultiplyTypeByAssumingSignedTypeOrPositiveFactor
     : std::conditional_t<IsCompatibleApartFromMaybeOverflow<T, M>::value,
-                         MinGoodImplForMultiplyCompatibleTypeBy<T, M, Limits>,
-                         stdx::type_identity<ValueOfZero<T>>> {};
+                         BoundsForMultiplyCompatibleTypeBy<T, M, Limits>,
+                         BoundsAllowingOnlyZero<T, Limits>> {};
 
+// Multiplying an unsigned value by a negative factor makes every nonzero value negative, so only 0
+// can be safe.
 template <typename T, typename M, typename Limits>
-struct MinGoodImplForMultiplyTypeByUsingRealPart
-    : std::conditional_t<IsDefinitelyUnsigned<T>::value,
-                         stdx::type_identity<ValueOfZero<T>>,
-                         MinGoodImplForMultiplyTypeByAssumingSigned<T, M, Limits>> {};
+struct BoundsForMultiplyTypeBy
+    : std::conditional_t<
+          stdx::conjunction<IsDefinitelyUnsigned<T>, stdx::negation<IsPositive<M>>>::value,
+          BoundsAllowingOnlyZero<T, Limits>,
+          BoundsForMultiplyTypeByAssumingSignedTypeOrPositiveFactor<T, M, Limits>> {};
 
 template <typename T, typename M, typename Limits>
 struct MinGoodImpl<MultiplyTypeBy<T, M>, Limits>
-    : MinGoodImplForMultiplyTypeByUsingRealPart<RealPart<T>, M, Limits> {};
-
-//
-// `MaxGood<MultiplyTypeBy<T, M>>` implementation cluster.
-//
-
-template <typename T, typename M, typename Limits>
-struct MaxGoodImplForMultiplyCompatibleTypeBy
-    : std::conditional<IsClampingRequired<T, M>::value,
-                       ClampHighestOfLimitsTimesInverseValue<T, M, Limits>,
-                       HighestOfLimitsDividedByValue<T, M, Limits>> {};
-
-template <typename T, typename M, typename Limits>
-struct MaxGoodImplForMultiplyTypeByAssumingSignedTypeOrPositiveFactor
-    : std::conditional_t<IsCompatibleApartFromMaybeOverflow<T, M>::value,
-                         MaxGoodImplForMultiplyCompatibleTypeBy<T, M, Limits>,
-                         stdx::type_identity<ValueOfZero<T>>> {};
-
-template <typename T, typename M, typename Limits>
-struct MaxGoodImplForMultiplyTypeByUsingRealPart
-    : std::conditional_t<
-          stdx::conjunction<IsDefinitelyUnsigned<T>, stdx::negation<IsPositive<M>>>::value,
-          stdx::type_identity<ValueOfZero<T>>,
-          MaxGoodImplForMultiplyTypeByAssumingSignedTypeOrPositiveFactor<T, M, Limits>> {};
+    : stdx::type_identity<
+          MinGoodFromBounds<RealPart<T>, BoundsForMultiplyTypeBy<RealPart<T>, M, Limits>>> {};
 
 template <typename T, typename M, typename Limits>
 struct MaxGoodImpl<MultiplyTypeBy<T, M>, Limits>
-    : MaxGoodImplForMultiplyTypeByUsingRealPart<RealPart<T>, M, Limits> {};
+    : stdx::type_identity<
+          MaxGoodFromBounds<RealPart<T>, BoundsForMultiplyTypeBy<RealPart<T>, M, Limits>>> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `DivideTypeByInteger<T, M>` implementation.
