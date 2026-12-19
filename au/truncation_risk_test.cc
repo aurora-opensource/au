@@ -15,10 +15,13 @@
 #include "au/truncation_risk.hh"
 
 #include <complex>
+#include <cstdint>
+#include <limits>
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+using ::testing::Eq;
 using ::testing::IsFalse;
 using ::testing::IsTrue;
 using ::testing::StaticAssertTypeEq;
@@ -40,6 +43,47 @@ using ValueTimesIntIsNotInteger = ValueTimesRatioIsNotInteger<T, M>;
 
 template <typename T, typename M>
 using ValueDivIntIsNotInteger = ValueTimesRatioIsNotInteger<T, MagInverse<M>>;
+
+// The (signed) numerator and denominator of a rational magnitude, as `int64_t`.
+template <typename M>
+constexpr int64_t numerator_of(M) {
+    return (IsPositive<M>::value ? 1 : -1) * get_value<int64_t>(Abs<Numerator<M>>{});
+}
+template <typename M>
+constexpr int64_t denominator_of(M) {
+    return get_value<int64_t>(Denominator<M>{});
+}
+
+// Check `Risk::would_value_truncate(x)` against `is_truncated(x)` for every `x` in `[lo, hi]`.
+template <typename Risk, typename T, typename F>
+void expect_risk_matches_for_inputs(F is_truncated, T lo, T hi) {
+    for (int64_t i = static_cast<int64_t>(lo); i <= static_cast<int64_t>(hi); ++i) {
+        const auto x = static_cast<T>(i);
+        EXPECT_THAT(Risk::would_value_truncate(x), Eq(is_truncated(i))) << "x = " << i;
+    }
+}
+
+// Check `ValueTimesRatioPlusOffsetIsNotInteger<T, M, B>` against exact integer arithmetic, for
+// every `x` in `[lo, hi]`.  (`lo` and `hi` must be small enough that the arithmetic can't
+// overflow.)
+template <typename T, typename M, typename B>
+void expect_affine_risk_matches_exact_arithmetic(M m, B b, T lo, T hi) {
+    const int64_t mn = numerator_of(m);
+    const int64_t md = denominator_of(m);
+    const int64_t bn = numerator_of(b);
+    const int64_t bd = denominator_of(b);
+
+    // `x * (mn / md) + (bn / bd)` is `(x * mn * bd + bn * md) / (md * bd)`.
+    expect_risk_matches_for_inputs<ValueTimesRatioPlusOffsetIsNotInteger<T, M, B>>(
+        [&](int64_t x) { return (x * mn * bd + bn * md) % (md * bd) != 0; }, lo, hi);
+}
+
+// Check every value of `T` (which must be at most 16 bits).
+template <typename T, typename M, typename B>
+void expect_affine_risk_matches_exact_arithmetic_for_all_inputs(M m, B b) {
+    expect_affine_risk_matches_exact_arithmetic<T>(
+        m, b, std::numeric_limits<T>::lowest(), std::numeric_limits<T>::max());
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `TruncationRiskFor` section:
@@ -376,6 +420,110 @@ TEST(WouldValueTruncate, ValueIsNotIsAlwaysTrueIfValueCannotBeRepresented) {
     }
 }
 
+TEST(ValuesWhereValueTimesRatioPlusOffsetIsInteger, GivesResidueModuloDenominatorOfRatio) {
+    // `x * (3/2) + 1/2` is an integer exactly when `x` is odd.
+    constexpr auto odd = values_where_value_times_ratio_plus_offset_is_integer(mag<3>() / mag<2>(),
+                                                                               mag<1>() / mag<2>());
+    EXPECT_THAT(odd.modulus, Eq(2u));
+    EXPECT_THAT(odd.residue, Eq(1u));
+
+    // `x * (-3/4) + 1/4` is an integer exactly when `3x - 1` is a multiple of 4: `x = 3, 7, ...`.
+    constexpr auto three_mod_four = values_where_value_times_ratio_plus_offset_is_integer(
+        -mag<3>() / mag<4>(), mag<1>() / mag<4>());
+    EXPECT_THAT(three_mod_four.modulus, Eq(4u));
+    EXPECT_THAT(three_mod_four.residue, Eq(3u));
+
+    // `x * (5/6) - 1/3` is an integer exactly when `5x - 2` is a multiple of 6: `x = 4, 10, ...`.
+    constexpr auto four_mod_six = values_where_value_times_ratio_plus_offset_is_integer(
+        mag<5>() / mag<6>(), -mag<1>() / mag<3>());
+    EXPECT_THAT(four_mod_six.modulus, Eq(6u));
+    EXPECT_THAT(four_mod_six.residue, Eq(4u));
+}
+
+TEST(WouldValueTruncate, ValueTimesRatioPlusOffsetMatchesExactArithmeticForSmallTypes) {
+    // Milli-Kelvins to Celsius: `x / 1000 - 273.15`.
+    expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int16_t>(mag<1>() / mag<1'000>(),
+                                                                        -mag<5'463>() / mag<20>());
+
+    expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int8_t>(mag<1>() / mag<2>(),
+                                                                       mag<3>() / mag<2>());
+
+    // `(2 - x) / 6`: negative ratio, positive offset.
+    expect_affine_risk_matches_exact_arithmetic_for_all_inputs<uint8_t>(-mag<1>() / mag<6>(),
+                                                                        mag<1>() / mag<3>());
+
+    // `(5x - 21) / 12`: the numerator of the ratio is neither 1 nor a divisor of the denominator.
+    expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int16_t>(mag<5>() / mag<12>(),
+                                                                        -mag<7>() / mag<4>());
+    expect_affine_risk_matches_exact_arithmetic_for_all_inputs<uint16_t>(mag<5>() / mag<12>(),
+                                                                         -mag<7>() / mag<4>());
+
+    // `(3x + 1) / 7`: we need the inverse of `3`, modulo `7` (which is `5`, not `3`).
+    expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int16_t>(mag<3>() / mag<7>(),
+                                                                        mag<1>() / mag<7>());
+
+    // Both negative.
+    expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int16_t>(-mag<7>() / mag<9>(),
+                                                                        -mag<2>() / mag<3>());
+
+    // The denominator (1000) is too big for the type, but one input (100) still gives an integer.
+    expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int8_t>(mag<1>() / mag<1'000>(),
+                                                                       -mag<1>() / mag<10>());
+}
+
+TEST(WouldValueTruncate, ValueTimesRatioPlusOffsetMatchesExactArithmeticForLargerTypes) {
+    expect_affine_risk_matches_exact_arithmetic<int32_t>(
+        mag<5>() / mag<12>(), -mag<7>() / mag<4>(), -100'000, 100'000);
+
+    expect_affine_risk_matches_exact_arithmetic<uint64_t>(
+        mag<1>() / mag<1'000>(), -mag<5'463>() / mag<20>(), 0u, 1'000'000u);
+}
+
+TEST(WouldValueTruncate, ValueTimesRatioPlusOffsetHandlesExtremeValues) {
+    // `x / 3 + 1 / 3` is an integer when `x` is `2`, modulo `3`.
+    //
+    // For `int64_t`, `lowest()` is `-2^63`, which is `1`, modulo `3` (and `max()` is too).  For
+    // `uint64_t`, `max()` is `2^64 - 1`, which is `0`, modulo `3`.
+    using I64Risk = ValueTimesRatioPlusOffsetIsNotInteger<int64_t,
+                                                          decltype(mag<1>() / mag<3>()),
+                                                          decltype(mag<1>() / mag<3>())>;
+    constexpr auto I64_LOWEST = std::numeric_limits<int64_t>::lowest();
+    constexpr auto I64_MAX = std::numeric_limits<int64_t>::max();
+    EXPECT_THAT(I64Risk::would_value_truncate(I64_LOWEST), IsTrue());
+    EXPECT_THAT(I64Risk::would_value_truncate(I64_LOWEST + 1), IsFalse());
+    EXPECT_THAT(I64Risk::would_value_truncate(I64_LOWEST + 2), IsTrue());
+    EXPECT_THAT(I64Risk::would_value_truncate(I64_MAX - 2), IsFalse());
+    EXPECT_THAT(I64Risk::would_value_truncate(I64_MAX), IsTrue());
+
+    using U64Risk = ValueTimesRatioPlusOffsetIsNotInteger<uint64_t,
+                                                          decltype(mag<1>() / mag<3>()),
+                                                          decltype(mag<1>() / mag<3>())>;
+    constexpr auto U64_MAX = std::numeric_limits<uint64_t>::max();
+    EXPECT_THAT(U64Risk::would_value_truncate(U64_MAX), IsTrue());
+    EXPECT_THAT(U64Risk::would_value_truncate(U64_MAX - 1u), IsFalse());
+}
+
+TEST(WouldValueTruncate, ValueTimesRatioPlusOffsetComputesResultForFloat) {
+    // Inverse-integer ratio (computed by dividing).
+    using HalfPlusQuarter = ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                                                  decltype(mag<1>() / mag<2>()),
+                                                                  decltype(mag<1>() / mag<4>())>;
+    EXPECT_THAT(HalfPlusQuarter::would_value_truncate(1.5), IsFalse());
+    EXPECT_THAT(HalfPlusQuarter::would_value_truncate(-0.5), IsFalse());
+    EXPECT_THAT(HalfPlusQuarter::would_value_truncate(1.0), IsTrue());
+    EXPECT_THAT(HalfPlusQuarter::would_value_truncate(1.75), IsTrue());
+
+    // General ratio (computed by multiplying).
+    using ThreeQuartersPlusQuarter =
+        ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                              decltype(mag<3>() / mag<4>()),
+                                              decltype(mag<1>() / mag<4>())>;
+    EXPECT_THAT(ThreeQuartersPlusQuarter::would_value_truncate(1.0), IsFalse());
+    EXPECT_THAT(ThreeQuartersPlusQuarter::would_value_truncate(5.0), IsFalse());
+    EXPECT_THAT(ThreeQuartersPlusQuarter::would_value_truncate(2.0), IsTrue());
+    EXPECT_THAT(ThreeQuartersPlusQuarter::would_value_truncate(0.0), IsTrue());
+}
+
 TEST(WouldValueTruncate, AssumedAlwaysTrueIfCannotAssessTruncationRisk) {
     using CannotAssessRisk = CannotAssessTruncationRiskFor<int>;
 
@@ -624,6 +772,44 @@ TEST(UpdateRisk, MultiplyFloatByIntBeforeValueDivIntIsNotIntegerUpdatesRatio) {
                        ValueTimesIntIsNotInteger<float, decltype(mag<5>())>>();
 }
 
+TEST(UpdateRisk, StaticCastBeforeValueTimesRatioPlusOffsetChangesInputType) {
+    using OneThird = decltype(mag<1>() / mag<3>());
+
+    StaticAssertTypeEq<
+        UpdateRisk<StaticCast<int16_t, int32_t>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<int32_t, OneThird, OneThird>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<int16_t, OneThird, OneThird>>();
+
+    StaticAssertTypeEq<UpdateRisk<StaticCast<double, int>,
+                                  ValueTimesRatioPlusOffsetIsNotInteger<int, OneThird, OneThird>>,
+                       ValueTimesRatioPlusOffsetIsNotInteger<double, OneThird, OneThird>>();
+
+    StaticAssertTypeEq<
+        UpdateRisk<ImplicitConversion<int16_t, int32_t>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<int32_t, OneThird, OneThird>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<int16_t, OneThird, OneThird>>();
+}
+
+TEST(UpdateRisk, StaticCastIntToFloatBeforeValueTimesRatioPlusOffsetChecksForIntegerSolution) {
+    // `x / 2 + 1 / 4` can never be an integer for integral `x`.
+    StaticAssertTypeEq<
+        UpdateRisk<StaticCast<int, double>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                                         decltype(mag<1>() / mag<2>()),
+                                                         decltype(mag<1>() / mag<4>())>>,
+        EveryValueTruncates<int>>();
+
+    // `x / 4 + 1 / 2` is an integer when `x` is `2`, modulo `4`.
+    StaticAssertTypeEq<
+        UpdateRisk<StaticCast<int, double>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                                         decltype(mag<1>() / mag<4>()),
+                                                         decltype(mag<1>() / mag<2>())>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                              decltype(mag<1>() / mag<4>()),
+                                              decltype(mag<1>() / mag<2>())>>();
+}
+
 TEST(UpdateRisk, StaticCastBeforeValueIsNotChecksWhetherValueCanBeMatched) {
     StaticAssertTypeEq<UpdateRisk<StaticCast<int, double>, ValueIsNot<double, decltype(mag<3>())>>,
                        ValueIsNot<int, decltype(mag<3>())>>();
@@ -635,6 +821,51 @@ TEST(UpdateRisk, StaticCastBeforeValueIsNotChecksWhetherValueCanBeMatched) {
     StaticAssertTypeEq<
         UpdateRisk<ImplicitConversion<float, double>, ValueIsNot<double, decltype(mag<3>())>>,
         ValueIsNot<float, decltype(mag<3>())>>();
+}
+
+TEST(UpdateRisk, MultiplyByRationalBeforeValueTimesRatioPlusOffsetMultipliesRatio) {
+    StaticAssertTypeEq<
+        UpdateRisk<MultiplyTypeBy<int, decltype(mag<3>())>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                                         decltype(mag<1>() / mag<6>()),
+                                                         decltype(mag<1>() / mag<2>())>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                              decltype(mag<1>() / mag<2>()),
+                                              decltype(mag<1>() / mag<2>())>>();
+
+    // `2x * (1 / 2) + 1 / 2` is `x + 1 / 2`, which is never an integer for integral `x`.
+    StaticAssertTypeEq<
+        UpdateRisk<MultiplyTypeBy<int, decltype(mag<2>())>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                                         decltype(mag<1>() / mag<2>()),
+                                                         decltype(mag<1>() / mag<2>())>>,
+        EveryValueTruncates<int>>();
+}
+
+TEST(UpdateRisk, MultiplyByIrrationalBeforeValueTimesRatioPlusOffsetMeansEveryValueTruncates) {
+    StaticAssertTypeEq<
+        UpdateRisk<MultiplyTypeBy<double, Magnitude<Pi>>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                                         decltype(mag<1>()),
+                                                         decltype(mag<1>() / mag<2>())>>,
+        EveryValueTruncates<double>>();
+
+    StaticAssertTypeEq<UpdateRisk<MultiplyTypeBy<double, Magnitude<Pi>>,
+                                  ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                                                        decltype(mag<1>()),
+                                                                        decltype(sqrt(mag<2>()))>>,
+                       EveryValueTruncates<double>>();
+}
+
+TEST(UpdateRisk, DivideBeforeValueTimesRatioPlusOffsetDividesRatio) {
+    StaticAssertTypeEq<
+        UpdateRisk<DivideTypeByInteger<int, decltype(mag<3>())>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                                         decltype(mag<1>() / mag<2>()),
+                                                         decltype(mag<1>() / mag<2>())>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                              decltype(mag<1>() / mag<6>()),
+                                              decltype(mag<1>() / mag<2>())>>();
 }
 
 TEST(UpdateRisk, MultiplyBeforeValueIsNotDividesValue) {
