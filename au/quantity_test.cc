@@ -15,6 +15,8 @@
 #include "au/quantity.hh"
 
 #include <complex>
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 
 #include "au/prefix.hh"
@@ -269,6 +271,7 @@ TEST(Quantity, HasCorrectRepNamedAliases) {
     StaticAssertTypeEq<QuantityF<Feet>, Quantity<Feet, float>>();
     StaticAssertTypeEq<QuantityI<Feet>, Quantity<Feet, int>>();
     StaticAssertTypeEq<QuantityU<Feet>, Quantity<Feet, unsigned int>>();
+    StaticAssertTypeEq<QuantityZ<Feet>, Quantity<Feet, std::size_t>>();
     StaticAssertTypeEq<QuantityI8<Feet>, Quantity<Feet, int8_t>>();
     StaticAssertTypeEq<QuantityU8<Feet>, Quantity<Feet, uint8_t>>();
     StaticAssertTypeEq<QuantityI16<Feet>, Quantity<Feet, int16_t>>();

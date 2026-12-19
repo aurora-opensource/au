@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace au {
@@ -91,6 +92,8 @@ template <typename UnitT>
 using QuantityI = Quantity<UnitT, int>;
 template <typename UnitT>
 using QuantityU = Quantity<UnitT, unsigned int>;
+template <typename Unit>
+using QuantityZ = Quantity<Unit, std::size_t>;
 template <typename UnitT>
 using QuantityI8 = Quantity<UnitT, int8_t>;
 template <typename UnitT>

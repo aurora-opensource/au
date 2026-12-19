@@ -605,6 +605,7 @@ using au::QuantityU16;
 using au::QuantityU32;
 using au::QuantityU64;
 using au::QuantityU8;
+using au::QuantityZ;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // Constants (`au/constants/*.hh`)
