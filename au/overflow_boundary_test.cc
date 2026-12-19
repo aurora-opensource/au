@@ -102,6 +102,11 @@ constexpr DivideTypeByInteger<T, M> divide_type_by_integer(M) {
     return DivideTypeByInteger<T, M>{};
 }
 
+template <typename T, typename M>
+constexpr AddToType<T, M> add_to_type(M) {
+    return AddToType<T, M>{};
+}
+
 // Arithmetic ops never promote (see `RequirePromotedInput`), so to apply one to a type smaller than
 // `int`, we cast to the promoted type first.
 template <typename T, typename Op>
@@ -2355,6 +2360,101 @@ TEST(DivideTypeByInteger, MaxGoodForSignedRespectsUpperLimitBelowZero) {
 TEST(DivideTypeByInteger, MaxGoodForComplexOfTProvidesAnswerAsT) {
     EXPECT_THAT(max_good_value(divide_type_by_integer<std::complex<int32_t>>(mag<12>())),
                 SameTypeAndValue(max_good_value(divide_type_by_integer<int32_t>(mag<12>()))));
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+// `AddToType` section:
+//
+// `x + M` is within the limits exactly when `x` is within the limits minus `M`.
+
+TEST(AddToType, AddingPositiveToUnlimitedTypeLowersMaxGood) {
+    expect_safe_range(add_to_type<int32_t>(mag<10>()),
+                      std::numeric_limits<int32_t>::lowest(),
+                      std::numeric_limits<int32_t>::max() - 10);
+    expect_safe_range(
+        add_to_type<uint32_t>(mag<10>()), uint32_t{0}, std::numeric_limits<uint32_t>::max() - 10u);
+}
+
+TEST(AddToType, AddingNegativeToUnlimitedTypeRaisesMinGood) {
+    expect_safe_range(add_to_type<int32_t>(-mag<10>()),
+                      std::numeric_limits<int32_t>::lowest() + 10,
+                      std::numeric_limits<int32_t>::max());
+
+    // `x - 10` would wrap around for any unsigned `x` below 10.
+    expect_safe_range(
+        add_to_type<uint32_t>(-mag<10>()), uint32_t{10}, std::numeric_limits<uint32_t>::max());
+}
+
+TEST(AddToType, LimitsExcludingZeroAreShiftedByMinusM) {
+    expect_safe_range(add_to_type<int32_t>(mag<10>()), IntegerLimits<int32_t, 5, 200>{}, -5, 190);
+    expect_safe_range(
+        add_to_type<int32_t>(mag<10>()), IntegerLimits<int32_t, -200, -5>{}, -210, -15);
+    expect_safe_range(add_to_type<int32_t>(-mag<10>()), IntegerLimits<int32_t, 5, 200>{}, 15, 210);
+    expect_safe_range(add_to_type<uint32_t>(-mag<10>()),
+                      IntegerLimits<uint32_t, 5, 200>{},
+                      uint32_t{15},
+                      uint32_t{210});
+}
+
+TEST(AddToType, ShiftedLimitsBeyondRangeOfTypeAreClamped) {
+    // The lower limit minus 100 is below the range, so every input is big enough.
+    expect_safe_range(add_to_type<int32_t>(mag<100>()),
+                      IntegerLimits<int32_t, -2'147'483'600, 0>{},
+                      std::numeric_limits<int32_t>::lowest(),
+                      int32_t{-100});
+
+    // The upper limit plus 100 is above the range, so every input is small enough.
+    expect_safe_range(add_to_type<int32_t>(-mag<100>()),
+                      IntegerLimits<int32_t, 0, 2'147'483'600>{},
+                      int32_t{100},
+                      std::numeric_limits<int32_t>::max());
+}
+
+TEST(AddToType, NoSafeInputIfShiftedLimitsAreEntirelyOutsideRangeOfType) {
+    expect_no_safe_input(add_to_type<int32_t>(mag<100>()),
+                         IntegerLimits<int32_t, -2'147'483'648, -2'147'483'600>{});
+    expect_no_safe_input(add_to_type<int32_t>(-mag<100>()),
+                         IntegerLimits<int32_t, 2'147'483'600, 2'147'483'647>{});
+
+    // `x + 10` can't be below 10 for any unsigned `x`.
+    expect_no_safe_input(add_to_type<uint32_t>(mag<10>()), IntegerLimits<uint32_t, 0, 9>{});
+}
+
+TEST(AddToType, NoSafeInputIfAbsOfMagnitudeIsTooBigToFit) {
+    expect_no_safe_input(add_to_type<int32_t>(mag<3'000'000'000>()), ImplicitLimits<int32_t>{});
+    expect_no_safe_input(add_to_type<uint32_t>(-mag<5'000'000'000>()), ImplicitLimits<uint32_t>{});
+}
+
+TEST(AddToType, NoSafeInputIfAbsOfMagnitudeCannotBeRepresented) {
+    // This is conservative: really, `x + (-2^31)` is fine for any non-negative `x`.  But
+    // `AddToType` adds or subtracts `Abs<M>`, and `2^31` doesn't fit in `int32_t`, so it can't
+    // compute the result for any input.  (The value `-2^31` itself does fit.)
+    expect_no_safe_input(add_to_type<int32_t>(-pow<31>(2_mag)), ImplicitLimits<int32_t>{});
+}
+
+TEST(AddToType, LimitsAreShiftedForFloatingPointTypes) {
+    expect_safe_range(
+        add_to_type<double>(mag<3>() / mag<2>()), IntegerLimits<double, 0, 10>{}, -1.5, 8.5);
+    expect_safe_range(
+        add_to_type<double>(-mag<3>() / mag<2>()), IntegerLimits<double, 0, 10>{}, 1.5, 11.5);
+}
+
+TEST(AddToType, AddingMagnitudeNearHighestFloatLeavesNoRoomAbove) {
+    // `x + (max / 2)` overflows for `x` above `max / 2`.
+    constexpr auto HALF_MAX = highest_floating_point_as_mag<float>() / mag<2>();
+    expect_safe_range(add_to_type<float>(HALF_MAX),
+                      std::numeric_limits<float>::lowest(),
+                      std::numeric_limits<float>::max() / 2.0f);
+    expect_safe_range(add_to_type<float>(-HALF_MAX),
+                      std::numeric_limits<float>::lowest() / 2.0f,
+                      std::numeric_limits<float>::max());
+}
+
+TEST(AddToType, MinGoodAndMaxGoodForComplexOfTProvidesAnswerAsT) {
+    EXPECT_THAT(min_good_value(add_to_type<std::complex<int32_t>>(-mag<12>())),
+                SameTypeAndValue(min_good_value(add_to_type<int32_t>(-mag<12>()))));
+    EXPECT_THAT(max_good_value(add_to_type<std::complex<int32_t>>(mag<12>())),
+                SameTypeAndValue(max_good_value(add_to_type<int32_t>(mag<12>()))));
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
