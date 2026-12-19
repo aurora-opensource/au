@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-72-g94bc4119
+// Version identifier: 0.6.0-base-73-g571ba764
 // <iostream> support: EXCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -7381,101 +7381,6 @@ struct OverflowBoundaryNotYetImplemented {
                   "Overflow boundary not yet implemented for this type.");
 };
 
-// A type whose `::value()` function returns the higher of `std::numeric_limits<T>::lowest()`, or
-// `LowerLimit<U, ULimit>` expressed in `T`.  Assumes that `U` is more expansive than `T`, so that
-// we can cast everything to `U` to do the comparisons.
-template <typename T, typename U, typename ULimit>
-struct ValueOfSourceLowestUnlessDestLimitIsHigher {
-    static constexpr T value() {
-        constexpr auto LOWEST_T_IN_U = static_cast<U>(std::numeric_limits<T>::lowest());
-        constexpr auto U_LIMIT = LowerLimit<U, ULimit>::value();
-        return (LOWEST_T_IN_U <= U_LIMIT) ? static_cast<T>(U_LIMIT)
-                                          : std::numeric_limits<T>::lowest();
-    }
-};
-
-// A type whose `::value()` function returns the lower of `std::numeric_limits<T>::max()`, or
-// `UpperLimit<U, ULimit>` expressed in `T`.  Assumes that `U` is more expansive than `T`, so that
-// we can cast everything to `U` to do the comparisons.
-template <typename T, typename U, typename ULimit>
-struct ValueOfSourceHighestUnlessDestLimitIsLower {
-    static constexpr T value() {
-        constexpr auto HIGHEST_T_IN_U = static_cast<U>(std::numeric_limits<T>::max());
-        constexpr auto U_LIMIT = UpperLimit<U, ULimit>::value();
-        return (HIGHEST_T_IN_U >= U_LIMIT) ? static_cast<T>(U_LIMIT)
-                                           : std::numeric_limits<T>::max();
-    }
-};
-
-// A type whose `::value()` function returns the lowest value of `U`, expressed in `T`.
-template <typename T, typename U = T, typename ULimit = void>
-struct ValueOfLowestInDestination {
-    static constexpr T value() { return static_cast<T>(LowerLimit<U, ULimit>::value()); }
-
-    static_assert(static_cast<U>(value()) == LowerLimit<U, ULimit>::value(),
-                  "This utility assumes lossless round trips");
-};
-
-// A type whose `::value()` function returns the highest value of `U`, expressed in `T`.
-template <typename T, typename U = T, typename ULimit = void>
-struct ValueOfHighestInDestination {
-    static constexpr T value() { return static_cast<T>(UpperLimit<U, ULimit>::value()); }
-
-    static_assert(static_cast<U>(value()) == UpperLimit<U, ULimit>::value(),
-                  "This utility assumes lossless round trips");
-};
-
-// A type whose `::value()` function is capped at the highest value in `Float` (assumed to be a
-// floating point type) that can be cast to `Int` (assumed to be an integral type).  We need to be
-// really careful in how we express this, because max int values tend not to be nice powers of 2.
-// Therefore, even though we can cast the `Int` max to `Float` successfully, casting back to `Int`
-// will produce a compile time error because the closest representable integer in `Float` is
-// slightly _higher_ than that max.
-//
-// On the implementation side, keep in mind that our library supports C++14, and most common
-// floating point utilities (such as `std::nextafter`) are not `constexpr` compatible in C++14.
-// Therefore, we need to use alternative strategies to explore the floating point type.  These are
-// always evaluated at compile time, so we are not especially concerned about the efficiency: it
-// should have no runtime effect at all, and we expect even the compile time impact --- which we
-// measure regularly as we land commits --- to be too small to measure.
-template <typename Float, typename Int, typename IntLimit>
-struct ValueOfMaxFloatNotExceedingMaxInt {
-    // The `Float` value where all mantissa bits are set to `1`, and the exponent is `0`.
-    static constexpr Float max_mantissa() {
-        constexpr Float ONE = Float{1};
-        Float x = ONE;
-        Float last = x;
-        while (x + ONE > x) {
-            last = x;
-            x += x + ONE;
-        }
-        return last;
-    }
-
-    // Function to do the actual computation of the value.
-    static constexpr Float compute_value() {
-        constexpr Float LIMIT = static_cast<Float>(std::numeric_limits<Int>::max());
-        constexpr Float MAX_MANTISSA = max_mantissa();
-
-        return (LIMIT <= MAX_MANTISSA) ? LIMIT : double_first_until_second(MAX_MANTISSA, LIMIT);
-    }
-
-    static constexpr Float double_first_until_second(Float x, Float limit) {
-        while (x + x < limit) {
-            x += x;
-        }
-        return x;
-    }
-
-    // `value()` implementation simply computes the result _once_ (caching it), and then returns it.
-    static constexpr Float value() {
-        constexpr Float FLOAT_LIMIT = compute_value();
-        constexpr Float EXPLICIT_LIMIT = static_cast<Float>(UpperLimit<Int, IntLimit>::value());
-        constexpr Float RESULT = (FLOAT_LIMIT <= EXPLICIT_LIMIT) ? FLOAT_LIMIT : EXPLICIT_LIMIT;
-        return RESULT;
-    }
-};
-
 constexpr bool is_ok_or_err_cannot_fit(MagRepresentationOutcome outcome) {
     return outcome == MagRepresentationOutcome::kOk ||
            outcome == MagRepresentationOutcome::kErrCannotFit;
@@ -8007,163 +7912,46 @@ struct MaxPossibleImpl : stdx::type_identity<UpperLimit<RealPart<OpInput<Op>>, v
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `StaticCast<T, U>` implementation.
 
-//
-// `MinGood<StaticCast<T, U>>` implementation cluster.
-//
-// See comment above for meanings of (N), (X), (A), etc.
-//
-
-// (N) -> (X) (placeholder)
+// Bounds for casting `T` to `U`, when both are arithmetic.  The limits are values of `U` (by
+// default, its whole range), and the safe inputs are the values of `T` between them.
 template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastFromNonArithmetic
-    : OverflowBoundaryNotYetImplemented<StaticCast<T, U>> {};
-
-// (A) -> (N) (placeholder)
-template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastFromArithmeticToNonArithmetic
-    : OverflowBoundaryNotYetImplemented<StaticCast<T, U>> {};
-
-// (S) -> (S)
-template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastFromSignedToSigned
-    : std::conditional<sizeof(T) <= sizeof(U),
-                       ValueOfSourceLowestUnlessDestLimitIsHigher<T, U, ULimit>,
-                       ValueOfLowestInDestination<T, U, ULimit>> {};
-
-// (S) -> (I)
-template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastFromSignedToIntegral
-    : std::conditional_t<std::is_unsigned<U>::value,
-                         stdx::type_identity<ValueOfZero<T>>,
-                         MinGoodImplForStaticCastFromSignedToSigned<T, U, ULimit>> {};
-
-// (S) -> (A)
-template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastFromSignedToArithmetic
-    : std::conditional_t<
-          std::is_floating_point<U>::value,
-          stdx::type_identity<ValueOfSourceLowestUnlessDestLimitIsHigher<T, U, ULimit>>,
-          MinGoodImplForStaticCastFromSignedToIntegral<T, U, ULimit>> {};
-
-// (I) -> (A)
-template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastFromIntegralToArithmetic
-    : std::conditional_t<
-          std::is_unsigned<T>::value,
-          stdx::type_identity<ValueOfSourceLowestUnlessDestLimitIsHigher<T, U, ULimit>>,
-          MinGoodImplForStaticCastFromSignedToArithmetic<T, U, ULimit>> {};
-
-// (F) -> (F)
-template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastFromFloatingPointToFloatingPoint
-    : std::conditional<sizeof(T) <= sizeof(U),
-                       ValueOfSourceLowestUnlessDestLimitIsHigher<T, U, ULimit>,
-                       ValueOfLowestInDestination<T, U, ULimit>> {};
-
-// (F) -> (A)
-template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastFromFloatingPointToArithmetic
-    : std::conditional_t<std::is_floating_point<U>::value,
-                         MinGoodImplForStaticCastFromFloatingPointToFloatingPoint<T, U, ULimit>,
-                         stdx::type_identity<ValueOfLowestInDestination<T, U, ULimit>>> {};
-
-// (A) -> (A)
-template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastFromArithmeticToArithmetic
-    : std::conditional_t<std::is_integral<T>::value,
-                         MinGoodImplForStaticCastFromIntegralToArithmetic<T, U, ULimit>,
-                         MinGoodImplForStaticCastFromFloatingPointToArithmetic<T, U, ULimit>> {};
-
-// (A) -> (X)
-template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastFromArithmetic
-    : std::conditional_t<std::is_arithmetic<U>::value,
-                         MinGoodImplForStaticCastFromArithmeticToArithmetic<T, U, ULimit>,
-                         MinGoodImplForStaticCastFromArithmeticToNonArithmetic<T, U, ULimit>> {};
-
-// (X) -> (X)
-template <typename T, typename U, typename ULimit>
-struct MinGoodImplForStaticCastUsingRealPart
-    : std::conditional_t<
-          std::is_arithmetic<RealPart<T>>::value,
-          MinGoodImplForStaticCastFromArithmetic<RealPart<T>, RealPart<U>, ULimit>,
-          MinGoodImplForStaticCastFromNonArithmetic<RealPart<T>, RealPart<U>, ULimit>> {};
-
-template <typename T, typename U, typename ULimit>
-struct MinGoodImpl<StaticCast<T, U>, ULimit> : MinGoodImplForStaticCastUsingRealPart<T, U, ULimit> {
+struct BoundsForStaticCastBetweenArithmeticTypes {
+    static constexpr Bound<T> lower() {
+        return FitIntoType<T, U>::lowest_at_least(LowerLimit<U, ULimit>::value());
+    }
+    static constexpr Bound<T> upper() {
+        return FitIntoType<T, U>::highest_at_most(UpperLimit<U, ULimit>::value());
+    }
 };
 
-//
-// `MaxGood<StaticCast<T, U>>` implementation cluster.
-//
-// See comment above for meanings of (N), (X), (A), etc.
-//
+template <typename T, typename U>
+using IsStaticCastBetweenArithmeticTypes =
+    stdx::conjunction<std::is_arithmetic<T>, std::is_arithmetic<U>>;
 
-// (N) -> (X) (placeholder)
+// `T` and `U` here are the "scalar types" (see top of file).
 template <typename T, typename U, typename ULimit>
-struct MaxGoodImplForStaticCastFromNonArithmetic
-    : OverflowBoundaryNotYetImplemented<StaticCast<T, U>> {};
-
-// (A) -> (N) (placeholder)
-template <typename T, typename U, typename ULimit>
-struct MaxGoodImplForStaticCastFromArithmeticToNonArithmetic
-    : OverflowBoundaryNotYetImplemented<StaticCast<T, U>> {};
-
-// (I) -> (I)
-template <typename T, typename U, typename ULimit>
-struct MaxGoodImplForStaticCastFromIntegralToIntegral
-    : std::conditional<(static_cast<std::common_type_t<T, U>>(std::numeric_limits<T>::max()) <=
-                        static_cast<std::common_type_t<T, U>>(std::numeric_limits<U>::max())),
-                       ValueOfSourceHighestUnlessDestLimitIsLower<T, U, ULimit>,
-                       ValueOfHighestInDestination<T, U, ULimit>> {};
-
-// (I) -> (A)
-template <typename T, typename U, typename ULimit>
-struct MaxGoodImplForStaticCastFromIntegralToArithmetic
+struct MinGoodImplForStaticCastOfRealParts
     : std::conditional_t<
-          std::is_integral<U>::value,
-          MaxGoodImplForStaticCastFromIntegralToIntegral<T, U, ULimit>,
-          stdx::type_identity<ValueOfSourceHighestUnlessDestLimitIsLower<T, U, ULimit>>> {};
+          IsStaticCastBetweenArithmeticTypes<T, U>::value,
+          stdx::type_identity<
+              MinGoodFromBounds<T, BoundsForStaticCastBetweenArithmeticTypes<T, U, ULimit>>>,
+          OverflowBoundaryNotYetImplemented<StaticCast<T, U>>> {};
 
-// (F) -> (F)
 template <typename T, typename U, typename ULimit>
-struct MaxGoodImplForStaticCastFromFloatingPointToFloatingPoint
-    : std::conditional<sizeof(T) <= sizeof(U),
-                       ValueOfSourceHighestUnlessDestLimitIsLower<T, U, ULimit>,
-                       ValueOfHighestInDestination<T, U, ULimit>> {};
-
-// (F) -> (A)
-template <typename T, typename U, typename ULimit>
-struct MaxGoodImplForStaticCastFromFloatingPointToArithmetic
-    : std::conditional_t<std::is_floating_point<U>::value,
-                         MaxGoodImplForStaticCastFromFloatingPointToFloatingPoint<T, U, ULimit>,
-                         stdx::type_identity<ValueOfMaxFloatNotExceedingMaxInt<T, U, ULimit>>> {};
-
-// (A) -> (A)
-template <typename T, typename U, typename ULimit>
-struct MaxGoodImplForStaticCastFromArithmeticToArithmetic
-    : std::conditional_t<std::is_integral<T>::value,
-                         MaxGoodImplForStaticCastFromIntegralToArithmetic<T, U, ULimit>,
-                         MaxGoodImplForStaticCastFromFloatingPointToArithmetic<T, U, ULimit>> {};
-
-// (A) -> (X)
-template <typename T, typename U, typename ULimit>
-struct MaxGoodImplForStaticCastFromArithmetic
-    : std::conditional_t<std::is_arithmetic<U>::value,
-                         MaxGoodImplForStaticCastFromArithmeticToArithmetic<T, U, ULimit>,
-                         MaxGoodImplForStaticCastFromArithmeticToNonArithmetic<T, U, ULimit>> {};
-
-// (X) -> (X)
-template <typename T, typename U, typename ULimit>
-struct MaxGoodImplForStaticCastUsingRealPart
+struct MaxGoodImplForStaticCastOfRealParts
     : std::conditional_t<
-          std::is_arithmetic<RealPart<T>>::value,
-          MaxGoodImplForStaticCastFromArithmetic<RealPart<T>, RealPart<U>, ULimit>,
-          MaxGoodImplForStaticCastFromNonArithmetic<RealPart<T>, RealPart<U>, ULimit>> {};
+          IsStaticCastBetweenArithmeticTypes<T, U>::value,
+          stdx::type_identity<
+              MaxGoodFromBounds<T, BoundsForStaticCastBetweenArithmeticTypes<T, U, ULimit>>>,
+          OverflowBoundaryNotYetImplemented<StaticCast<T, U>>> {};
 
 template <typename T, typename U, typename ULimit>
-struct MaxGoodImpl<StaticCast<T, U>, ULimit> : MaxGoodImplForStaticCastUsingRealPart<T, U, ULimit> {
-};
+struct MinGoodImpl<StaticCast<T, U>, ULimit>
+    : MinGoodImplForStaticCastOfRealParts<RealPart<T>, RealPart<U>, ULimit> {};
+
+template <typename T, typename U, typename ULimit>
+struct MaxGoodImpl<StaticCast<T, U>, ULimit>
+    : MaxGoodImplForStaticCastOfRealParts<RealPart<T>, RealPart<U>, ULimit> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `ImplicitConversion<T, U>` implementation.
