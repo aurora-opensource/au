@@ -363,6 +363,30 @@ TEST(TruncationRiskFor, UsesScalarTypeToAssessRisk) {
                        ValueDivIntIsNotInteger<float, decltype(mag<6>())>>();
 }
 
+TEST(TruncationRiskFor, AddThenMultiplyByIrrationalThenCastToIntIsValueIsNot) {
+    // `(x + 1) * pi` is an integer only if `x == -1`.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<AddToType<double, decltype(mag<1>())>,
+                                                    MultiplyTypeBy<double, Magnitude<Pi>>,
+                                                    StaticCast<double, int>>>,
+                       ValueIsNot<double, decltype(-mag<1>())>>();
+}
+
+TEST(TruncationRiskFor, TwoAddsThenMultiplyByIrrationalSumsTheValueToAvoid) {
+    // `int((x + 1 + 2) * pi)` is an integer only if `x == -3`.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<AddToType<double, decltype(mag<1>())>,
+                                                    AddToType<double, decltype(mag<2>())>,
+                                                    MultiplyTypeBy<double, Magnitude<Pi>>,
+                                                    StaticCast<double, int>>>,
+                       ValueIsNot<double, decltype(-mag<3>())>>();
+
+    // `int((x + 1 - 1) * pi)` is an integer only if `x == 0`.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<AddToType<double, decltype(mag<1>())>,
+                                                    AddToType<double, decltype(-mag<1>())>,
+                                                    MultiplyTypeBy<double, Magnitude<Pi>>,
+                                                    StaticCast<double, int>>>,
+                       ValueIsNotZero<double>>();
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `WouldValueTruncate` section:
 
@@ -808,6 +832,51 @@ TEST(UpdateRisk, MultiplyFloatByIntBeforeValueDivIntIsNotIntegerUpdatesRatio) {
     StaticAssertTypeEq<UpdateRisk<MultiplyTypeBy<float, decltype(mag<10>())>,
                                   ValueDivIntIsNotInteger<float, decltype(mag<2>())>>,
                        ValueTimesIntIsNotInteger<float, decltype(mag<5>())>>();
+}
+
+TEST(UpdateRisk, AddBeforeRiskThatDoesNotDependOnValueLeavesItUnchanged) {
+    StaticAssertTypeEq<UpdateRisk<AddToType<int, decltype(mag<1>())>, NoTruncationRisk<int>>,
+                       NoTruncationRisk<int>>();
+
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<double, decltype(mag<1>())>, EveryValueTruncates<double>>,
+        EveryValueTruncates<double>>();
+
+    StaticAssertTypeEq<UpdateRisk<AddToType<uint32_t, decltype(mag<1>())>,
+                                  CannotAssessTruncationRiskFor<uint32_t>>,
+                       CannotAssessTruncationRiskFor<uint32_t>>();
+}
+
+TEST(UpdateRisk, AddBeforeValueIsNotZeroIsValueIsNotNegativeOfOffset) {
+    StaticAssertTypeEq<UpdateRisk<AddToType<int, decltype(mag<5>())>, ValueIsNotZero<int>>,
+                       ValueIsNot<int, decltype(-mag<5>())>>();
+
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<double, decltype(mag<1>() / mag<2>())>, ValueIsNotZero<double>>,
+        ValueIsNot<double, decltype(-mag<1>() / mag<2>())>>();
+}
+
+TEST(UpdateRisk, AddIrrationalBeforeValueIsNotZeroMeansEveryValueTruncates) {
+    StaticAssertTypeEq<UpdateRisk<AddToType<double, Magnitude<Pi>>, ValueIsNotZero<double>>,
+                       EveryValueTruncates<double>>();
+}
+
+TEST(UpdateRisk, AddBeforeValueIsNotSubtractsTheOffset) {
+    // `x + 1 != 3` means `x != 2`.
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<int, decltype(mag<1>())>, ValueIsNot<int, decltype(mag<3>())>>,
+        ValueIsNot<int, decltype(mag<2>())>>();
+
+    // `x + 1/2 != -1/4` means `x != -3/4`.
+    StaticAssertTypeEq<UpdateRisk<AddToType<double, decltype(mag<1>() / mag<2>())>,
+                                  ValueIsNot<double, decltype(-mag<1>() / mag<4>())>>,
+                       ValueIsNot<double, decltype(-mag<3>() / mag<4>())>>();
+}
+
+TEST(UpdateRisk, AddBeforeValueIsNotGivesValueIsNotZeroWhenTheyCancel) {
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<int, decltype(mag<3>())>, ValueIsNot<int, decltype(mag<3>())>>,
+        ValueIsNotZero<int>>();
 }
 
 TEST(UpdateRisk, StaticCastBeforeValueTimesRatioPlusOffsetChangesInputType) {
