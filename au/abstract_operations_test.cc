@@ -161,6 +161,58 @@ TEST(DivideTypeByInteger, FloatingPointTypeDividedByNumberTooBigToRepresentGives
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+// `AddToType` section:
+
+TEST(AddToType, InputTypeIsTypeParameter) {
+    StaticAssertTypeEq<OpInput<AddToType<int64_t, decltype(mag<2>())>>, int64_t>();
+    StaticAssertTypeEq<OpInput<AddToType<uint32_t, decltype(-mag<273>())>>, uint32_t>();
+}
+
+TEST(AddToType, OutputTypeIsResultOfAddition) {
+    StaticAssertTypeEq<OpOutput<AddToType<int64_t, decltype(mag<2>())>>, int64_t>();
+    StaticAssertTypeEq<OpOutput<AddToType<uint32_t, decltype(-mag<273>())>>, uint32_t>();
+    StaticAssertTypeEq<OpOutput<AddToType<float, decltype(mag<2>())>>, float>();
+}
+
+TEST(AddToType, AddsPositiveMagnitude) {
+    EXPECT_THAT((AddToType<int32_t, decltype(mag<2>())>::apply_to(int32_t{3})),
+                SameTypeAndValue(int32_t{5}));
+    EXPECT_THAT((AddToType<double, decltype(mag<273>())>::apply_to(1.5)), SameTypeAndValue(274.5));
+}
+
+TEST(AddToType, AddsNegativeMagnitude) {
+    EXPECT_THAT((AddToType<int, decltype(-mag<273>())>::apply_to(300)), SameTypeAndValue(27));
+    EXPECT_THAT((AddToType<int, decltype(-mag<273>())>::apply_to(200)), SameTypeAndValue(-73));
+    EXPECT_THAT((AddToType<double, decltype(-mag<273>())>::apply_to(1.5)),
+                SameTypeAndValue(-271.5));
+}
+
+TEST(AddToType, FloatingPointTypeCanAddNonIntegerMagnitude) {
+    EXPECT_THAT((AddToType<double, decltype(mag<1>() / mag<4>())>::apply_to(1.5)),
+                SameTypeAndValue(1.75));
+    EXPECT_THAT((AddToType<double, decltype(-mag<1>() / mag<4>())>::apply_to(1.5)),
+                SameTypeAndValue(1.25));
+}
+
+TEST(AddToType, AddsNegativeMagnitudeToUnsignedTypeWhenResultIsNonnegative) {
+    EXPECT_THAT((AddToType<uint32_t, decltype(-mag<273>())>::apply_to(uint32_t{300})),
+                SameTypeAndValue(uint32_t{27}));
+}
+
+TEST(AddToType, WithInputTypeChangesTypeButKeepsMagnitude) {
+    StaticAssertTypeEq<WithInputType<int64_t, AddToType<uint8_t, decltype(-mag<273>())>>,
+                       AddToType<int64_t, decltype(-mag<273>())>>();
+}
+
+TEST(AddToType, CanBeUsedInOpSequence) {
+    // To add to a small type, we promote it explicitly first.
+    EXPECT_THAT((OpSequence<StaticCast<int16_t, PromotedType<int16_t>>,
+                            AddToType<PromotedType<int16_t>, decltype(-mag<273>())>,
+                            StaticCast<PromotedType<int16_t>, int16_t>>::apply_to(int16_t{300})),
+                SameTypeAndValue(int16_t{27}));
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
 // `OpSequence` section:
 
 TEST(OpSequence, InputTypeIsInputTypeOfFirstOperation) {
