@@ -65,11 +65,6 @@ AU_DEVICE_FUNC constexpr auto make_quantity_point(T &&value) {
 template <typename P1, typename P2>
 struct AreQuantityPointTypesEquivalent;
 
-namespace auimpl {
-template <typename FromRep, typename ToRep>
-struct IntermediateRep;
-}  // namespace auimpl
-
 // Some units have an "origin".  This is not meaningful by itself, but its difference w.r.t. the
 // "origin" of another unit of the same Dimension _is_ meaningful.  This type trait provides access
 // to that difference.
@@ -482,28 +477,6 @@ AU_DEVICE_FUNC constexpr auto operator<=>(const QuantityPoint<U1, R1> &lhs,
     return auimpl::convert_and_compare<auimpl::ThreeWayCompare>(lhs, rhs);
 }
 #endif
-
-namespace auimpl {
-
-// We simply want a version of `std::make_signed_t` that won't choke on non-integral types.
-template <typename T>
-struct MakeSigned : std::conditional<std::is_integral<T>::value, std::make_signed_t<T>, T> {};
-
-// If the destination is a signed integer, we want to ensure we do our
-// computations in a signed type.  Otherwise, just use the common type for our
-// intermediate computations.
-template <typename CommonT, bool IsDestinationSigned>
-struct IntermediateRepImpl
-    : std::conditional_t<stdx::conjunction<std::is_integral<CommonT>,
-                                           stdx::bool_constant<IsDestinationSigned>>::value,
-                         MakeSigned<CommonT>,
-                         stdx::type_identity<CommonT>> {};
-
-template <typename FromRep, typename ToRep>
-struct IntermediateRep
-    : IntermediateRepImpl<std::common_type_t<FromRep, ToRep>, std::is_signed<ToRep>::value> {};
-
-}  // namespace auimpl
 
 //
 // Formatter implementation for fmtlib or `std::format`.

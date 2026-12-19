@@ -14,6 +14,8 @@
 
 #pragma once
 
+#include <type_traits>
+
 #include "au/abstract_operations.hh"
 #include "au/magnitude.hh"
 #include "au/stdx/type_traits.hh"
@@ -44,6 +46,13 @@ struct UseStaticCast {};
 // Provide `UseImplicitConversion` as the first parameter to `ConversionForRepsAndFactor` to use
 // implicit conversions to convert between representations.
 struct UseImplicitConversion {};
+
+//
+// `IntermediateRep<FromRep, ToRep>` is the rep in which a `QuantityPoint` conversion from `FromRep`
+// to `ToRep` does its computations.
+//
+template <typename FromRep, typename ToRep>
+struct IntermediateRep;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // Implementation details (`conversion_strategy.hh`):
@@ -231,6 +240,28 @@ struct ConversionForRepsAndFactorImpl<CastType, OldRep, void, Factor>
 template <typename CastType, typename OldRep>
 struct ConversionForRepsAndFactorImpl<CastType, OldRep, void, Magnitude<>>
     : FullConversionImpl<CastType, OldRep, OldRep, OldRep, Magnitude<>> {};
+
+//
+// `IntermediateRep<FromRep, ToRep>` implementation.
+//
+
+// We simply want a version of `std::make_signed_t` that won't choke on non-integral types.
+template <typename T>
+struct MakeSigned : std::conditional<std::is_integral<T>::value, std::make_signed_t<T>, T> {};
+
+// If the destination is a signed integer, we want to ensure we do our
+// computations in a signed type.  Otherwise, just use the common type for our
+// intermediate computations.
+template <typename CommonT, bool IsDestinationSigned>
+struct IntermediateRepImpl
+    : std::conditional_t<stdx::conjunction<std::is_integral<CommonT>,
+                                           stdx::bool_constant<IsDestinationSigned>>::value,
+                         MakeSigned<CommonT>,
+                         stdx::type_identity<CommonT>> {};
+
+template <typename FromRep, typename ToRep>
+struct IntermediateRep
+    : IntermediateRepImpl<std::common_type_t<FromRep, ToRep>, std::is_signed<ToRep>::value> {};
 
 }  // namespace auimpl
 }  // namespace au
