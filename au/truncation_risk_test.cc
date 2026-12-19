@@ -363,12 +363,144 @@ TEST(TruncationRiskFor, UsesScalarTypeToAssessRisk) {
                        ValueDivIntIsNotInteger<float, decltype(mag<6>())>>();
 }
 
+TEST(TruncationRiskFor, IntMultiplyAddDivideIsValueTimesRatioPlusOffset) {
+    // `(5x + 15) / 10` is `x / 2 + 3 / 2`.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<MultiplyTypeBy<int, decltype(mag<5>())>,
+                                                    AddToType<int, decltype(mag<15>())>,
+                                                    DivideTypeByInteger<int, decltype(mag<10>())>>>,
+                       ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                                             decltype(mag<1>() / mag<2>()),
+                                                             decltype(mag<3>() / mag<2>())>>();
+}
+
+TEST(TruncationRiskFor, MilliKelvinsToCelsiusIsValueTimesRatioPlusOffset) {
+    StaticAssertTypeEq<
+        TruncationRiskFor<OpSequence<AddToType<int32_t, decltype(-mag<273'150>())>,
+                                     DivideTypeByInteger<int32_t, decltype(mag<1'000>())>>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<int32_t,
+                                              decltype(mag<1>() / mag<1'000>()),
+                                              decltype(-mag<5'463>() / mag<20>())>>();
+}
+
+TEST(TruncationRiskFor, OffsetThatIsMultipleOfDivisorDropsOut) {
+    // `(5x + 20) / 10` is `x / 2 + 2`.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<MultiplyTypeBy<int, decltype(mag<5>())>,
+                                                    AddToType<int, decltype(mag<20>())>,
+                                                    DivideTypeByInteger<int, decltype(mag<10>())>>>,
+                       ValueDivIntIsNotInteger<int, decltype(mag<2>())>>();
+
+    // `(10x + 20) / 10` is `x + 2`.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<MultiplyTypeBy<int, decltype(mag<10>())>,
+                                                    AddToType<int, decltype(mag<20>())>,
+                                                    DivideTypeByInteger<int, decltype(mag<10>())>>>,
+                       NoTruncationRisk<int>>();
+}
+
+TEST(TruncationRiskFor, IntOffsetThatCanNeverGiveIntegerMeansEveryValueTruncates) {
+    // `(5x + 3) / 10` is never an integer, because `5x + 3` is never a multiple of `5`.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<MultiplyTypeBy<int, decltype(mag<5>())>,
+                                                    AddToType<int, decltype(mag<3>())>,
+                                                    DivideTypeByInteger<int, decltype(mag<10>())>>>,
+                       EveryValueTruncates<int>>();
+}
+
+TEST(TruncationRiskFor, FloatMultiplyAddThenCastToIntIsValueTimesRatioPlusOffset) {
+    StaticAssertTypeEq<
+        TruncationRiskFor<OpSequence<MultiplyTypeBy<float, decltype(mag<1>() / mag<2>())>,
+                                     AddToType<float, decltype(mag<1>() / mag<4>())>,
+                                     StaticCast<float, int>>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<float,
+                                              decltype(mag<1>() / mag<2>()),
+                                              decltype(mag<1>() / mag<4>())>>();
+}
+
+TEST(TruncationRiskFor, FloatAddIntegerThenCastToIntIsValueIsNotInteger) {
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<AddToType<double, decltype(mag<3>())>,
+                                                    StaticCast<double, int>>>,
+                       ValueIsNotInteger<double>>();
+}
+
 TEST(TruncationRiskFor, AddThenMultiplyByIrrationalThenCastToIntIsValueIsNot) {
     // `(x + 1) * pi` is an integer only if `x == -1`.
     StaticAssertTypeEq<TruncationRiskFor<OpSequence<AddToType<double, decltype(mag<1>())>,
                                                     MultiplyTypeBy<double, Magnitude<Pi>>,
                                                     StaticCast<double, int>>>,
                        ValueIsNot<double, decltype(-mag<1>())>>();
+}
+
+TEST(TruncationRiskFor, MultiplyByIrrationalThenAddNonIntegerThenCastToIntEveryValueTruncates) {
+    // `x * pi + 1/2` is never an integer for rational `x`.
+    StaticAssertTypeEq<
+        TruncationRiskFor<OpSequence<MultiplyTypeBy<double, Magnitude<Pi>>,
+                                     AddToType<double, decltype(mag<1>() / mag<2>())>,
+                                     StaticCast<double, int>>>,
+        EveryValueTruncates<double>>();
+}
+
+TEST(TruncationRiskFor, MultiplyByIrrationalThenAddIntegerThenCastToIntIsValueIsNotZero) {
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<MultiplyTypeBy<double, Magnitude<Pi>>,
+                                                    AddToType<double, decltype(mag<3>())>,
+                                                    StaticCast<double, int>>>,
+                       ValueIsNotZero<double>>();
+}
+
+TEST(TruncationRiskFor, CastFloatToIntThenAddThenDivideKeepsOffsetRisk) {
+    // The cast's own risk (`ValueIsNotInteger`) is smaller than the risk from the later steps.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<StaticCast<float, int>,
+                                                    AddToType<int, decltype(mag<1>())>,
+                                                    DivideTypeByInteger<int, decltype(mag<2>())>>>,
+                       ValueTimesRatioPlusOffsetIsNotInteger<float,
+                                                             decltype(mag<1>() / mag<2>()),
+                                                             decltype(mag<1>() / mag<2>())>>();
+}
+
+TEST(TruncationRiskFor, TwoAddsSumTheirOffsets) {
+    // `(x + 1 + 1) / 3`.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<AddToType<int, decltype(mag<1>())>,
+                                                    AddToType<int, decltype(mag<1>())>,
+                                                    DivideTypeByInteger<int, decltype(mag<3>())>>>,
+                       ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                                             decltype(mag<1>() / mag<3>()),
+                                                             decltype(mag<2>() / mag<3>())>>();
+
+    // `int(x + 1/4 + 1/4)`.
+    StaticAssertTypeEq<
+        TruncationRiskFor<OpSequence<AddToType<double, decltype(mag<1>() / mag<4>())>,
+                                     AddToType<double, decltype(mag<1>() / mag<4>())>,
+                                     StaticCast<double, int>>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                              decltype(mag<1>()),
+                                              decltype(mag<1>() / mag<2>())>>();
+}
+
+TEST(TruncationRiskFor, TwoAddsWithIntegerSumDropTheOffset) {
+    // `(x + 1 + 2) / 3`.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<AddToType<int, decltype(mag<1>())>,
+                                                    AddToType<int, decltype(mag<2>())>,
+                                                    DivideTypeByInteger<int, decltype(mag<3>())>>>,
+                       ValueDivIntIsNotInteger<int, decltype(mag<3>())>>();
+
+    // `int(x + 1/4 + 3/4)`.
+    StaticAssertTypeEq<
+        TruncationRiskFor<OpSequence<AddToType<double, decltype(mag<1>() / mag<4>())>,
+                                     AddToType<double, decltype(mag<3>() / mag<4>())>,
+                                     StaticCast<double, int>>>,
+        ValueIsNotInteger<double>>();
+}
+
+TEST(TruncationRiskFor, TwoAddsThatCancelDropTheOffset) {
+    // `(x + 1 - 1) / 3`.
+    StaticAssertTypeEq<TruncationRiskFor<OpSequence<AddToType<int, decltype(mag<1>())>,
+                                                    AddToType<int, decltype(-mag<1>())>,
+                                                    DivideTypeByInteger<int, decltype(mag<3>())>>>,
+                       ValueDivIntIsNotInteger<int, decltype(mag<3>())>>();
+
+    // `int(x + 1/2 - 1/2)`.
+    StaticAssertTypeEq<
+        TruncationRiskFor<OpSequence<AddToType<double, decltype(mag<1>() / mag<2>())>,
+                                     AddToType<double, decltype(-mag<1>() / mag<2>())>,
+                                     StaticCast<double, int>>>,
+        ValueIsNotInteger<double>>();
 }
 
 TEST(TruncationRiskFor, TwoAddsThenMultiplyByIrrationalSumsTheValueToAvoid) {
@@ -584,6 +716,32 @@ TEST(WouldValueTruncate, ValueTimesRatioPlusOffsetComputesResultForFloat) {
     EXPECT_THAT(ThreeQuartersPlusQuarter::would_value_truncate(5.0), IsFalse());
     EXPECT_THAT(ThreeQuartersPlusQuarter::would_value_truncate(2.0), IsTrue());
     EXPECT_THAT(ThreeQuartersPlusQuarter::would_value_truncate(0.0), IsTrue());
+}
+
+TEST(WouldValueTruncate, SequenceWithAddMatchesExactArithmetic) {
+    // `(7x + 3) / 12`.
+    using Seq = OpSequence<StaticCast<uint8_t, int32_t>,
+                           MultiplyTypeBy<int32_t, decltype(mag<7>())>,
+                           AddToType<int32_t, decltype(mag<3>())>,
+                           DivideTypeByInteger<int32_t, decltype(mag<12>())>>;
+    expect_risk_matches_for_inputs<TruncationRiskFor<Seq>>(
+        [](int64_t x) { return (7 * x + 3) % 12 != 0; }, uint8_t{0}, uint8_t{255});
+
+    // `(x - 273150) / 1000`.
+    using MilliKelvinsToCelsius = OpSequence<AddToType<int32_t, decltype(-mag<273'150>())>,
+                                             DivideTypeByInteger<int32_t, decltype(mag<1'000>())>>;
+    expect_risk_matches_for_inputs<TruncationRiskFor<MilliKelvinsToCelsius>>(
+        [](int64_t x) { return (x - 273'150) % 1'000 != 0; }, -300'000, 300'000);
+}
+
+TEST(WouldValueTruncate, SequenceWithTwoAddsMatchesExactArithmetic) {
+    // `((x + 5) * 3 - 6) / 4`, which is `(3x + 9) / 4`.
+    using Seq = OpSequence<AddToType<int32_t, decltype(mag<5>())>,
+                           MultiplyTypeBy<int32_t, decltype(mag<3>())>,
+                           AddToType<int32_t, decltype(-mag<6>())>,
+                           DivideTypeByInteger<int32_t, decltype(mag<4>())>>;
+    expect_risk_matches_for_inputs<TruncationRiskFor<Seq>>(
+        [](int64_t x) { return (3 * x + 9) % 4 != 0; }, -1'000, 1'000);
 }
 
 TEST(WouldValueTruncate, AssumedAlwaysTrueIfCannotAssessTruncationRisk) {
@@ -859,6 +1017,89 @@ TEST(UpdateRisk, AddBeforeValueIsNotZeroIsValueIsNotNegativeOfOffset) {
 TEST(UpdateRisk, AddIrrationalBeforeValueIsNotZeroMeansEveryValueTruncates) {
     StaticAssertTypeEq<UpdateRisk<AddToType<double, Magnitude<Pi>>, ValueIsNotZero<double>>,
                        EveryValueTruncates<double>>();
+}
+
+TEST(UpdateRisk, AddIrrationalBeforeValueTimesRatioIsNotIntegerMeansEveryValueTruncates) {
+    StaticAssertTypeEq<UpdateRisk<AddToType<double, Magnitude<Pi>>, ValueIsNotInteger<double>>,
+                       EveryValueTruncates<double>>();
+
+    StaticAssertTypeEq<UpdateRisk<AddToType<float, decltype(sqrt(mag<2>()))>,
+                                  ValueDivIntIsNotInteger<float, decltype(mag<3>())>>,
+                       EveryValueTruncates<float>>();
+}
+
+TEST(UpdateRisk, AddBeforeValueTimesRatioIsNotIntegerAddsOffset) {
+    StaticAssertTypeEq<UpdateRisk<AddToType<int, decltype(mag<3>())>,
+                                  ValueDivIntIsNotInteger<int, decltype(mag<6>())>>,
+                       ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                                             decltype(mag<1>() / mag<6>()),
+                                                             decltype(mag<1>() / mag<2>())>>();
+
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<double, decltype(mag<1>() / mag<2>())>, ValueIsNotInteger<double>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                              decltype(mag<1>()),
+                                              decltype(mag<1>() / mag<2>())>>();
+}
+
+TEST(UpdateRisk, AddBeforeValueTimesRatioIsNotIntegerDropsIntegerOffset) {
+    StaticAssertTypeEq<UpdateRisk<AddToType<int, decltype(mag<12>())>,
+                                  ValueDivIntIsNotInteger<int, decltype(mag<6>())>>,
+                       ValueDivIntIsNotInteger<int, decltype(mag<6>())>>();
+
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<double, decltype(-mag<3>())>, ValueIsNotInteger<double>>,
+        ValueIsNotInteger<double>>();
+}
+
+TEST(UpdateRisk, AddBeforeValueTimesRatioPlusOffsetSumsTheOffsets) {
+    // `(x + 1) / 6 + 1/2` is `x / 6 + 2/3`.
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<int, decltype(mag<1>())>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                                         decltype(mag<1>() / mag<6>()),
+                                                         decltype(mag<1>() / mag<2>())>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                              decltype(mag<1>() / mag<6>()),
+                                              decltype(mag<2>() / mag<3>())>>();
+
+    // `(x + 1/4) * 2 + 1/4` is `x * 2 + 3/4`.
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<double, decltype(mag<1>() / mag<4>())>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                                         decltype(mag<2>()),
+                                                         decltype(mag<1>() / mag<4>())>>,
+        ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                              decltype(mag<2>()),
+                                              decltype(mag<3>() / mag<4>())>>();
+}
+
+TEST(UpdateRisk, AddBeforeValueTimesRatioPlusOffsetDropsIntegerSum) {
+    // `(x + 3) / 6 + 1/2` is `x / 6 + 1`.
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<int, decltype(mag<3>())>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                                         decltype(mag<1>() / mag<6>()),
+                                                         decltype(mag<1>() / mag<2>())>>,
+        ValueDivIntIsNotInteger<int, decltype(mag<6>())>>();
+}
+
+TEST(UpdateRisk, AddBeforeValueTimesRatioPlusOffsetDropsZeroSum) {
+    // `(x + 3) / 6 - 1/2` is `x / 6`.
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<int, decltype(mag<3>())>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<int,
+                                                         decltype(mag<1>() / mag<6>()),
+                                                         decltype(-mag<1>() / mag<2>())>>,
+        ValueDivIntIsNotInteger<int, decltype(mag<6>())>>();
+
+    // `(x + 1/4) - 1/4` is `x`.
+    StaticAssertTypeEq<
+        UpdateRisk<AddToType<double, decltype(mag<1>() / mag<4>())>,
+                   ValueTimesRatioPlusOffsetIsNotInteger<double,
+                                                         decltype(mag<1>()),
+                                                         decltype(-mag<1>() / mag<4>())>>,
+        ValueIsNotInteger<double>>();
 }
 
 TEST(UpdateRisk, AddBeforeValueIsNotSubtractsTheOffset) {
