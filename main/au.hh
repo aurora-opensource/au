@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-74-g83efff89
+// Version identifier: 0.6.0-base-75-gdb0a2f8b
 // <iostream> support: INCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -7771,6 +7771,86 @@ template <typename T, typename M, typename Limits>
 struct MaxGoodImpl<DivideTypeByInteger<T, M>, Limits>
     : stdx::type_identity<
           MaxGoodFromBounds<RealPart<T>, BoundsForDivideTypeByInteger<RealPart<T>, M, Limits>>> {};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+// `AddToType<T, M>` implementation.
+
+// `x - a` (`value_minus`) or `x + a` (`value_plus`), as an ideal bound, for a non-negative `a`.
+template <typename T>
+constexpr Bound<T> value_minus(T x, T a) {
+    return Less{}(x, static_cast<T>(std::numeric_limits<T>::lowest() + a))
+               ? bound_below_range<T>()
+               : bound_in_range(static_cast<T>(x - a));
+}
+template <typename T>
+constexpr Bound<T> value_plus(T x, T a) {
+    return Greater{}(x, static_cast<T>(std::numeric_limits<T>::max() - a))
+               ? bound_above_range<T>()
+               : bound_in_range(static_cast<T>(x + a));
+}
+
+// `limit - M`, as an ideal bound, where `abs_m` is the value of `Abs<M>`.  The last argument is
+// `Sign<M>`.  We never form the negative value of `M` itself, which an unsigned `T` can't hold.
+template <typename T>
+constexpr Bound<T> limit_minus_added_mag(T limit, T abs_m, Magnitude<>) {
+    return value_minus(limit, abs_m);
+}
+template <typename T>
+constexpr Bound<T> limit_minus_added_mag(T limit, T abs_m, Magnitude<Negative>) {
+    return value_plus(limit, abs_m);
+}
+
+// The bounds for an op for which no input is safe.
+template <typename T>
+struct BoundsAllowingNoInput {
+    static constexpr Bound<T> lower() { return bound_above_range<T>(); }
+    static constexpr Bound<T> upper() { return bound_below_range<T>(); }
+};
+
+// Bounds for `x + M`: `x + M` is within the limits exactly when `x` is within the limits minus `M`.
+//
+// `AbsMOutcome` says how representing `Abs<M>` in `T` went.  Only two outcomes are supported:
+// `Abs<M>` fits in `T` (`kOk`), or it is too big (`kErrCannotFit`).  Any other outcome (e.g., a
+// non-integer magnitude, when `T` is integral) is a compile time error: the bounds would have no
+// meaningful answer to express.
+template <typename T, typename M, typename Limits, MagRepresentationOutcome AbsMOutcome>
+struct BoundsForAddToTypeGivenAbsOutcome {
+    static_assert(is_ok_or_err_cannot_fit(AbsMOutcome),
+                  "Internal library error: added magnitude must be representable in T, unless too "
+                  "big");
+};
+
+// If `Abs<M>` is too big to fit in `T`, then `AddToType` can't compute a correct result for any
+// input: every input overflows.
+template <typename T, typename M, typename Limits>
+struct BoundsForAddToTypeGivenAbsOutcome<T, M, Limits, MagRepresentationOutcome::kErrCannotFit>
+    : BoundsAllowingNoInput<T> {};
+
+template <typename T, typename M, typename Limits>
+struct BoundsForAddToTypeGivenAbsOutcome<T, M, Limits, MagRepresentationOutcome::kOk> {
+    static constexpr T abs_m() { return get_value<T>(Abs<M>{}); }
+
+    static constexpr Bound<T> lower() {
+        return limit_minus_added_mag(LowerLimit<T, Limits>::value(), abs_m(), Sign<M>{});
+    }
+    static constexpr Bound<T> upper() {
+        return limit_minus_added_mag(UpperLimit<T, Limits>::value(), abs_m(), Sign<M>{});
+    }
+};
+
+template <typename T, typename M, typename Limits>
+struct BoundsForAddToType
+    : BoundsForAddToTypeGivenAbsOutcome<T, M, Limits, get_value_result<T>(Abs<M>{}).outcome> {};
+
+template <typename T, typename M, typename Limits>
+struct MinGoodImpl<AddToType<T, M>, Limits>
+    : stdx::type_identity<
+          MinGoodFromBounds<RealPart<T>, BoundsForAddToType<RealPart<T>, M, Limits>>> {};
+
+template <typename T, typename M, typename Limits>
+struct MaxGoodImpl<AddToType<T, M>, Limits>
+    : stdx::type_identity<
+          MaxGoodFromBounds<RealPart<T>, BoundsForAddToType<RealPart<T>, M, Limits>>> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // `OpSequence<Ops...>` implementation.
