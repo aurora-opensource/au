@@ -213,6 +213,35 @@ struct TruncationRiskForImpl<DivideTypeByInteger<T, M>>
     : TruncationRiskForDivideByIntAssumingScalar<RealPart<T>, M> {};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+// `AddToType<T, M>` section:
+
+// The op can't add a non-integer to an integral type, so it would never be built.
+template <typename T, typename M>
+struct TruncationRiskForAddToIntegral : stdx::type_identity<NoTruncationRisk<T>> {
+    static_assert(IsInteger<M>::value,
+                  "Internal library error: cannot add a non-integer to an integral type");
+};
+
+// As with `MultiplyTypeBy`, we assume that adding an integer can never truncate, for any rep.
+template <typename T, typename M>
+struct TruncationRiskForAddToNonArithmetic
+    : std::conditional<IsInteger<M>::value, NoTruncationRisk<T>, CannotAssessTruncationRiskFor<T>> {
+};
+
+template <typename T, typename M>
+struct TruncationRiskForAddToTypeAssumingScalar
+    : std::conditional_t<std::is_integral<T>::value,
+                         TruncationRiskForAddToIntegral<T, M>,
+                         std::conditional_t<std::is_floating_point<T>::value,
+                                            stdx::type_identity<NoTruncationRisk<T>>,
+                                            TruncationRiskForAddToNonArithmetic<T, M>>> {};
+
+template <typename T, typename M>
+struct TruncationRiskForImpl<AddToType<T, M>>
+    : TruncationRiskForAddToTypeAssumingScalar<RealPart<T>, M>,
+      RequirePromotedInput<AddToType<T, M>> {};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
 // `OpSequence<...>` section:
 
 // A little helper to simplify instances of `ValueTimesRatioIsNotInteger` that turn out to be
