@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-71-ga535e863
+// Version identifier: 0.6.0-base-72-g94bc4119
 // <iostream> support: INCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -119,6 +119,8 @@ template <typename UnitT>
 using QuantityI = Quantity<UnitT, int>;
 template <typename UnitT>
 using QuantityU = Quantity<UnitT, unsigned int>;
+template <typename Unit>
+using QuantityZ = Quantity<Unit, std::size_t>;
 template <typename UnitT>
 using QuantityI8 = Quantity<UnitT, int8_t>;
 template <typename UnitT>
