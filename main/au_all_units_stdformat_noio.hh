@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-73-g571ba764
+// Version identifier: 0.6.0-base-74-g83efff89
 // <iostream> support: EXCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -6466,9 +6466,17 @@ template <typename T, typename M>
 struct DivideTypeByInteger;
 
 //
+// `AddToType<T, M>` represents an operation that adds the magnitude `M` to a value of type `T`.
+//
+// `M` may be negative.
+//
+template <typename T, typename M>
+struct AddToType;
+
+//
 // `RequirePromotedInput<Op>` checks, via `static_assert`, that the input type `T` of an arithmetic
-// op (`MultiplyTypeBy`, `DivideTypeByInteger`) is already promoted: that is, that `T` is the same
-// as `PromotedType<T>`.
+// op (`MultiplyTypeBy`, `DivideTypeByInteger`, `AddToType`) is already promoted: that is, that `T`
+// is the same as `PromotedType<T>`.
 //
 // Arithmetic ops never promote.  Their risk assessments (overflow bounds and truncation risk)
 // assume that the arithmetic happens in the input type, which isn't true for, say, `int8_t` (where
@@ -6648,6 +6656,40 @@ struct DivideTypeByInteger
     static_assert(IsInteger<M>::value,
                   "Internal library error: inappropriate operation"
                   " (use `MultiplyTypeBy` with inverse instead)");
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+// `AddToType<T, M>` implementation.
+
+// `OpInput` and `OpOutput`:
+template <typename T, typename M>
+struct OpInputImpl<AddToType<T, M>> : stdx::type_identity<T> {};
+template <typename T, typename M>
+struct OpOutputImpl<AddToType<T, M>>
+    : stdx::type_identity<decltype(std::declval<T>() + std::declval<RealPart<T>>())>,
+      RequirePromotedInput<AddToType<T, M>> {};
+
+// `WithInputType`:
+template <typename T, typename M, typename NewT>
+struct WithInputTypeImpl<NewT, AddToType<T, M>> : stdx::type_identity<AddToType<NewT, M>> {};
+
+// Add a positive magnitude, or subtract the absolute value of a negative one.  The last argument is
+// `Sign<M>`.  We never form the negative value itself, so that this also works when the output type
+// is unsigned.
+template <typename Out, typename T, typename AbsM>
+AU_DEVICE_FUNC constexpr Out add_mag_with_sign(const T &value, AbsM, Magnitude<>) {
+    return value + get_value<RealPart<Out>>(AbsM{});
+}
+template <typename Out, typename T, typename AbsM>
+AU_DEVICE_FUNC constexpr Out add_mag_with_sign(const T &value, AbsM, Magnitude<Negative>) {
+    return value - get_value<RealPart<Out>>(AbsM{});
+}
+
+template <typename T, typename M>
+struct AddToType {
+    static AU_DEVICE_FUNC constexpr OpOutput<AddToType<T, M>> apply_to(const T &value) {
+        return add_mag_with_sign<OpOutput<AddToType<T, M>>>(value, Abs<M>{}, Sign<M>{});
+    }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
