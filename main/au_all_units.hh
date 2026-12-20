@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-75-gdb0a2f8b
+// Version identifier: 0.6.0-base-76-g4602e57b
 // <iostream> support: INCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -881,6 +881,36 @@ constexpr uint64_t pow_mod(uint64_t base, uint64_t exp, uint64_t n) {
     }
 
     return result;
+}
+
+// The inverse of `a`, modulo `n`: the `x` in `[0, n)` for which `(a * x) % n == 1 % n`.
+//
+// Precondition: (n > 0).
+// Precondition: (a and n are coprime).
+//
+// This is the extended Euclidean algorithm.  Each `r` is a remainder in the usual algorithm for
+// `gcd(n, a)`, and each `s` is a value for which `(s * a) % n == r % n`.  We keep each `s` reduced
+// modulo `n`, so that it fits in a `uint64_t`.  At the end, `r_prev` is the gcd (which is 1 by
+// precondition), so `s_prev` is the inverse.
+constexpr uint64_t inverse_mod(uint64_t a, uint64_t n) {
+    uint64_t r_prev = n;
+    uint64_t r = a % n;
+    uint64_t s_prev = 0u;
+    uint64_t s = 1u % n;
+
+    while (r != 0u) {
+        const uint64_t quotient = r_prev / r;
+
+        const uint64_t r_next = r_prev - quotient * r;
+        r_prev = r;
+        r = r_next;
+
+        const uint64_t s_next = sub_mod(s_prev, mul_mod(quotient % n, s, n), n);
+        s_prev = s;
+        s = s_next;
+    }
+
+    return s_prev;
 }
 
 }  // namespace auimpl
