@@ -242,6 +242,7 @@ header_only_library(
     units/literals/standard_gravity.hh
     units/literals/steradians.hh
     units/literals/tesla.hh
+    units/literals/unos.hh
     units/literals/us_gallons.hh
     units/literals/us_pints.hh
     units/literals/us_quarts.hh

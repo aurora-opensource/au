@@ -18,6 +18,7 @@
 // Keep corresponding `_fwd.hh` file on top.
 #include "au/config.hh"
 #include "au/quantity.hh"
+#include "au/unit_symbol.hh"
 
 namespace au {
 
@@ -33,5 +34,11 @@ struct Unos : UnitProduct<>, UnosLabel<void> {
     using UnosLabel<void>::label;
 };
 AU_DEVICE_VAR constexpr auto unos = QuantityMaker<Unos>{};
+
+namespace symbols {
+
+AU_DEVICE_VAR constexpr auto U = SymbolFor<Unos>{};
+
+}
 
 }  // namespace au
