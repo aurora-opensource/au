@@ -347,6 +347,35 @@ TEST(WouldValueTruncate, FalseForVeryBigFloatInputThatProducesIntegerAfterDividi
     EXPECT_THAT(FloatInchesToMiles::would_value_truncate(-2.47875092e+10f), IsFalse());
 }
 
+TEST(WouldValueTruncate, AlwaysTrueForEveryValueTruncates) {
+    EXPECT_THAT(EveryValueTruncates<int>::would_value_truncate(0), IsTrue());
+    EXPECT_THAT(EveryValueTruncates<double>::would_value_truncate(1.0), IsTrue());
+}
+
+TEST(WouldValueTruncate, ValueIsNotIsFalseOnlyForThatValue) {
+    using ValueIsNot3 = ValueIsNot<int, decltype(mag<3>())>;
+    EXPECT_THAT(ValueIsNot3::would_value_truncate(2), IsTrue());
+    EXPECT_THAT(ValueIsNot3::would_value_truncate(3), IsFalse());
+    EXPECT_THAT(ValueIsNot3::would_value_truncate(4), IsTrue());
+    EXPECT_THAT(ValueIsNot3::would_value_truncate(-3), IsTrue());
+
+    using ValueIsNotMinusOneHalf = ValueIsNot<double, decltype(-mag<1>() / mag<2>())>;
+    EXPECT_THAT(ValueIsNotMinusOneHalf::would_value_truncate(-0.5), IsFalse());
+    EXPECT_THAT(ValueIsNotMinusOneHalf::would_value_truncate(0.5), IsTrue());
+    EXPECT_THAT(ValueIsNotMinusOneHalf::would_value_truncate(0.0), IsTrue());
+}
+
+TEST(WouldValueTruncate, ValueIsNotIsAlwaysTrueIfValueCannotBeRepresented) {
+    using ValueIsNotMinus3 = ValueIsNot<uint8_t, decltype(-mag<3>())>;
+    using ValueIsNot300 = ValueIsNot<int8_t, decltype(mag<300>())>;
+    for (int i = 0; i <= 255; ++i) {
+        EXPECT_THAT(ValueIsNotMinus3::would_value_truncate(static_cast<uint8_t>(i)), IsTrue());
+    }
+    for (int i = -128; i <= 127; ++i) {
+        EXPECT_THAT(ValueIsNot300::would_value_truncate(static_cast<int8_t>(i)), IsTrue());
+    }
+}
+
 TEST(WouldValueTruncate, AssumedAlwaysTrueIfCannotAssessTruncationRisk) {
     using CannotAssessRisk = CannotAssessTruncationRiskFor<int>;
 
@@ -593,6 +622,43 @@ TEST(UpdateRisk, MultiplyFloatByIntBeforeValueDivIntIsNotIntegerUpdatesRatio) {
     StaticAssertTypeEq<UpdateRisk<MultiplyTypeBy<float, decltype(mag<10>())>,
                                   ValueDivIntIsNotInteger<float, decltype(mag<2>())>>,
                        ValueTimesIntIsNotInteger<float, decltype(mag<5>())>>();
+}
+
+TEST(UpdateRisk, StaticCastBeforeValueIsNotChecksWhetherValueCanBeMatched) {
+    StaticAssertTypeEq<UpdateRisk<StaticCast<int, double>, ValueIsNot<double, decltype(mag<3>())>>,
+                       ValueIsNot<int, decltype(mag<3>())>>();
+
+    StaticAssertTypeEq<
+        UpdateRisk<StaticCast<int, double>, ValueIsNot<double, decltype(mag<1>() / mag<2>())>>,
+        EveryValueTruncates<int>>();
+
+    StaticAssertTypeEq<
+        UpdateRisk<ImplicitConversion<float, double>, ValueIsNot<double, decltype(mag<3>())>>,
+        ValueIsNot<float, decltype(mag<3>())>>();
+}
+
+TEST(UpdateRisk, MultiplyBeforeValueIsNotDividesValue) {
+    StaticAssertTypeEq<
+        UpdateRisk<MultiplyTypeBy<int, decltype(mag<2>())>, ValueIsNot<int, decltype(mag<6>())>>,
+        ValueIsNot<int, decltype(mag<3>())>>();
+
+    StaticAssertTypeEq<
+        UpdateRisk<MultiplyTypeBy<int, decltype(mag<4>())>, ValueIsNot<int, decltype(mag<6>())>>,
+        EveryValueTruncates<int>>();
+
+    StaticAssertTypeEq<
+        UpdateRisk<MultiplyTypeBy<double, Magnitude<Pi>>, ValueIsNot<double, decltype(mag<1>())>>,
+        EveryValueTruncates<double>>();
+
+    StaticAssertTypeEq<
+        UpdateRisk<MultiplyTypeBy<double, Magnitude<Pi>>, ValueIsNot<double, Magnitude<Pi>>>,
+        ValueIsNot<double, decltype(mag<1>())>>();
+}
+
+TEST(UpdateRisk, DivideBeforeValueIsNotMultipliesValue) {
+    StaticAssertTypeEq<UpdateRisk<DivideTypeByInteger<int, decltype(mag<2>())>,
+                                  ValueIsNot<int, decltype(mag<3>())>>,
+                       ValueIsNot<int, decltype(mag<6>())>>();
 }
 
 }  // namespace

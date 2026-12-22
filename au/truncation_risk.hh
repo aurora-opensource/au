@@ -16,6 +16,7 @@
 
 #include "au/abstract_operations.hh"
 #include "au/config.hh"
+#include "au/zero.hh"
 
 namespace au {
 namespace auimpl {
@@ -25,6 +26,10 @@ struct TruncationRiskForImpl;
 template <typename Op>
 using TruncationRiskFor = typename TruncationRiskForImpl<Op>::type;
 
+// The class of a risk orders it among the others, so we can find the biggest risk in a sequence.
+//
+// NOTE: we give each risk type its own class, even where the "size" of the risk doesn't really
+// suggest an ordering, so that two different risk types can never compare equal.
 template <int N>
 struct TruncationRiskClass {
     static constexpr int truncation_risk_class() { return N; }
@@ -47,6 +52,29 @@ using ValueIsNotInteger = ValueTimesRatioIsNotInteger<T, Magnitude<>>;
 template <typename T>
 struct ValueIsNotZero : TruncationRiskClass<20> {
     static AU_DEVICE_FUNC constexpr bool would_value_truncate(const T &x) { return x != T{0}; }
+};
+
+// The risk that `x` is not equal to the `Magnitude` `V`.
+//
+// This is what `ValueIsNotZero` becomes when we pass it back through an `AddToType`.
+//
+// Its class (21) is right next to that of `ValueIsNotZero` (20), because it generalizes that risk
+// to any value.  (They can't share a class: see `TruncationRiskClass`.)
+template <typename T, typename V, MagRepresentationOutcome VOutcome>
+struct ValueIsNotImpl;
+template <typename T, typename V>
+struct ValueIsNot : ValueIsNotImpl<T, V, get_value_result<T>(V{}).outcome>,
+                    TruncationRiskClass<21> {};
+
+// The "risk" that every value truncates.  This is not an assessment failure: we know that no input
+// can produce an exact result (say, because the last step adds `0.5` before converting to `int`).
+//
+// Its class (999) puts it above every real risk, because no input can survive it.  But it stays
+// just below `CannotAssessTruncationRiskFor` (1000), so that an assessment failure elsewhere in a
+// sequence is never hidden.
+template <typename T>
+struct EveryValueTruncates : TruncationRiskClass<999> {
+    static AU_DEVICE_FUNC constexpr bool would_value_truncate(const T &) { return true; }
 };
 
 template <typename T>
@@ -186,6 +214,27 @@ template <typename T, typename M>
 using ReduceValueTimesRatioIsNotInteger =
     typename ReduceValueTimesRatioIsNotIntegerImpl<T, M>::type;
 
+// A helper to simplify instances of `ValueIsNot`.  Every value of an arithmetic type is rational,
+// and every value of an integral type is an integer, so some `V` can never be matched.
+template <typename T, typename V>
+struct ReduceValueIsNotImpl
+    : std::conditional<
+          std::is_arithmetic<T>::value,
+          std::conditional_t<
+              stdx::disjunction<
+                  stdx::negation<IsRational<V>>,
+                  stdx::conjunction<std::is_integral<T>, stdx::negation<IsInteger<V>>>>::value,
+              EveryValueTruncates<T>,
+              ValueIsNot<T, V>>,
+          CannotAssessTruncationRiskFor<T>> {};
+// "Value is not zero" has its own risk type.
+template <typename T>
+struct ReduceValueIsNotImpl<T, Zero> : std::conditional<std::is_arithmetic<T>::value,
+                                                        ValueIsNotZero<T>,
+                                                        CannotAssessTruncationRiskFor<T>> {};
+template <typename T, typename V>
+using ReduceValueIsNot = typename ReduceValueIsNotImpl<T, V>::type;
+
 //
 // `UpdateRisk<Op, Risk>` adapts a "downstream" risk to the "upstream" interface.
 //
@@ -234,6 +283,28 @@ struct UpdateRiskImpl<DivideTypeByInteger<T, M1>, ValueTimesRatioIsNotInteger<Re
     : stdx::type_identity<ReduceValueTimesRatioIsNotInteger<RealPart<T>, MagQuotient<M2, M1>>> {};
 
 //
+// `UpdateRisk` for `ValueIsNot`, through the ops other than `AddToType`.  As with the other risks,
+// we treat a cast as preserving the value, and integer division as exact: the risk of the division
+// itself covers the inputs where it isn't.
+//
+
+template <typename T, typename U, typename V>
+struct UpdateRiskImpl<StaticCast<T, U>, ValueIsNot<RealPart<U>, V>>
+    : ReduceValueIsNotImpl<RealPart<T>, V> {};
+
+template <typename T, typename U, typename V>
+struct UpdateRiskImpl<ImplicitConversion<T, U>, ValueIsNot<RealPart<U>, V>>
+    : UpdateRiskImpl<StaticCast<T, U>, ValueIsNot<RealPart<U>, V>> {};
+
+template <typename T, typename K, typename V>
+struct UpdateRiskImpl<MultiplyTypeBy<T, K>, ValueIsNot<RealPart<T>, V>>
+    : ReduceValueIsNotImpl<RealPart<T>, MagQuotient<V, K>> {};
+
+template <typename T, typename K, typename V>
+struct UpdateRiskImpl<DivideTypeByInteger<T, K>, ValueIsNot<RealPart<T>, V>>
+    : ReduceValueIsNotImpl<RealPart<T>, MagProduct<V, K>> {};
+
+//
 // `BiggestRiskImpl<Risk1, Risk2>` is a helper that computes the "biggest" risk between two risks.
 //
 
@@ -256,6 +327,23 @@ template <typename Risk1, typename Risk2>
 struct OrderByDenominatorOfRatio
     : stdx::bool_constant<(get_value<uint64_t>(DenominatorOfRatio<Risk1>{}) <
                            get_value<uint64_t>(DenominatorOfRatio<Risk2>{}))> {};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+// `ValueIsNot` section:
+
+// If `T` can't represent `V` (say, it's too big, or negative for an unsigned `T`), then no value
+// can equal it.
+template <typename T, typename V, MagRepresentationOutcome VOutcome>
+struct ValueIsNotImpl {
+    static AU_DEVICE_FUNC constexpr bool would_value_truncate(const T &) { return true; }
+};
+
+template <typename T, typename V>
+struct ValueIsNotImpl<T, V, MagRepresentationOutcome::kOk> {
+    static AU_DEVICE_FUNC constexpr bool would_value_truncate(const T &value) {
+        return value != get_value<T>(V{});
+    }
+};
 
 }  // namespace auimpl
 
