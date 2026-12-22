@@ -140,9 +140,17 @@ configure_package_config_file(
    INSTALL_DESTINATION ${AU_CMAKE_DIR}
 )
 
+set(au_arch_option ARCH_INDEPENDENT)
+
+if(AU_BUILD_MODULE)
+   # Compiled C++ modules are architecture dependent
+   set(au_arch_option "")
+endif()
+
 write_basic_package_version_file(
    AuConfigVersion.cmake
    COMPATIBILITY SameMinorVersion
+   ${au_arch_option}
 )
 
 install(
