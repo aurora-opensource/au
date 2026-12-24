@@ -35,7 +35,7 @@ jobs:
         with:
           cmake-version: '3.29.x'
       - name: Generate build files for Au
-        run: cmake -S . -B cmake/build -DAU_EXCLUDE_GTEST_DEPENDENCY=${{ matrix.exclude_gtest_dependency }} -DCMAKE_VERIFY_INTERFACE_HEADER_SETS=TRUE
+        run: cmake -S . -B cmake/build -DAU_EXCLUDE_GTEST_DEPENDENCY=${{ matrix.exclude_gtest_dependency }} -DAU_ENABLE_TESTING=FALSE -DCMAKE_VERIFY_INTERFACE_HEADER_SETS=TRUE
       - name: Build Au
         run: cmake --build cmake/build --target all all_verify_interface_header_sets
       - name: Install Au
