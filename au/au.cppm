@@ -124,6 +124,7 @@ module;
 #include "au/units/literals/standard_gravity.hh"
 #include "au/units/literals/steradians.hh"
 #include "au/units/literals/tesla.hh"
+#include "au/units/literals/unos.hh"
 #include "au/units/literals/us_gallons.hh"
 #include "au/units/literals/us_pints.hh"
 #include "au/units/literals/us_quarts.hh"
@@ -1034,6 +1035,7 @@ using au::symbols::S;
 using au::symbols::slug;
 using au::symbols::sr;
 using au::symbols::T;
+using au::symbols::U;
 using au::symbols::US_gal;
 using au::symbols::US_pt;
 using au::symbols::US_qt;
@@ -1100,6 +1102,7 @@ using au::au_literals::operator""_s;
 using au::au_literals::operator""_slug;
 using au::au_literals::operator""_sr;
 using au::au_literals::operator""_T;
+using au::au_literals::operator""_U;
 using au::au_literals::operator""_US_gal;
 using au::au_literals::operator""_US_pt;
 using au::au_literals::operator""_US_qt;

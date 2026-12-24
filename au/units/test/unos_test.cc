@@ -15,6 +15,7 @@
 #include "au/units/unos.hh"
 
 #include "au/testing.hh"
+#include "au/units/literals/unos.hh"
 #include "au/units/percent.hh"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
@@ -26,6 +27,16 @@ using ::testing::Eq;
 TEST(Unos, HasExpectedLabel) { expect_label<Unos>("U"); }
 
 TEST(Unos, OneHundredPercent) { EXPECT_THAT(unos(2), Eq(percent(200))); }
+
+TEST(Unos, HasExpectedSymbol) {
+    using symbols::U;
+    EXPECT_THAT(5 * U, SameTypeAndValue(unos(5)));
+}
+
+TEST(Unos, LiteralMakesEquivalentConstant) {
+    using namespace ::au::au_literals;
+    EXPECT_THAT(1.28e-4_U, SameTypeAndValue(make_constant(unos) * 1.28e-4_mag));
+}
 
 TEST(Unos, ImplicitlyConvertToRawNumbers) {
     constexpr double x = unos(1.23);
