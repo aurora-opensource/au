@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-79-gabac4387
+// Version identifier: 0.6.0-base-80-ga537eef4
 // <iostream> support: INCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -10167,25 +10167,6 @@ struct common_type<au::Quantity<U1, R1>, au::Quantity<U2, R2>>
     : au::CommonQuantity<au::Quantity<U1, R1>, au::Quantity<U2, R2>> {};
 }  // namespace std
 
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct UnosLabel {
-    static constexpr const char label[] = "U";
-};
-template <typename T>
-constexpr const char UnosLabel<T>::label[];
-struct Unos : UnitProduct<>, UnosLabel<void> {
-    using UnosLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto unos = QuantityMaker<Unos>{};
-
-}  // namespace au
-
 
 // "Mixin" classes to add operations for a "unit wrapper" --- that is, a template with a _single
 // template parameter_ that is a unit.
@@ -11010,6 +10991,31 @@ struct MakeShapeshifterFromOriginMemberImpl<Quantity<OriginUnit, T>, U> {
 };
 
 }  // namespace auimpl
+
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
+struct UnosLabel {
+    static constexpr const char label[] = "U";
+};
+template <typename T>
+constexpr const char UnosLabel<T>::label[];
+struct Unos : UnitProduct<>, UnosLabel<void> {
+    using UnosLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto unos = QuantityMaker<Unos>{};
+
+namespace symbols {
+
+AU_DEVICE_VAR constexpr auto U = SymbolFor<Unos>{};
+
+}
 
 }  // namespace au
 

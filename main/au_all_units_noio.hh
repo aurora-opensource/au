@@ -25,7 +25,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-79-gabac4387
+// Version identifier: 0.6.0-base-80-ga537eef4
 // <iostream> support: EXCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -142,6 +142,7 @@
 //   standard_gravity
 //   steradians
 //   tesla
+//   unos
 //   us_gallons
 //   us_pints
 //   us_quarts
@@ -1524,6 +1525,12 @@ struct Steradians;
 
 namespace au {
 
+struct Unos;
+
+}  // namespace au
+
+namespace au {
+
 struct Degrees;
 
 }  // namespace au
@@ -1597,12 +1604,6 @@ struct Fathoms;
 namespace au {
 
 struct Webers;
-
-}  // namespace au
-
-namespace au {
-
-struct Unos;
 
 }  // namespace au
 
@@ -10572,25 +10573,6 @@ struct common_type<au::Quantity<U1, R1>, au::Quantity<U2, R2>>
     : au::CommonQuantity<au::Quantity<U1, R1>, au::Quantity<U2, R2>> {};
 }  // namespace std
 
-// Keep corresponding `_fwd.hh` file on top.
-
-namespace au {
-
-// DO NOT follow this pattern to define your own units.  This is for library-defined units.
-// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
-template <typename T>
-struct UnosLabel {
-    static constexpr const char label[] = "U";
-};
-template <typename T>
-constexpr const char UnosLabel<T>::label[];
-struct Unos : UnitProduct<>, UnosLabel<void> {
-    using UnosLabel<void>::label;
-};
-AU_DEVICE_VAR constexpr auto unos = QuantityMaker<Unos>{};
-
-}  // namespace au
-
 
 // "Mixin" classes to add operations for a "unit wrapper" --- that is, a template with a _single
 // template parameter_ that is a unit.
@@ -12725,6 +12707,31 @@ namespace au {
 // DO NOT follow this pattern to define your own units.  This is for library-defined units.
 // Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
 template <typename T>
+struct UnosLabel {
+    static constexpr const char label[] = "U";
+};
+template <typename T>
+constexpr const char UnosLabel<T>::label[];
+struct Unos : UnitProduct<>, UnosLabel<void> {
+    using UnosLabel<void>::label;
+};
+AU_DEVICE_VAR constexpr auto unos = QuantityMaker<Unos>{};
+
+namespace symbols {
+
+AU_DEVICE_VAR constexpr auto U = SymbolFor<Unos>{};
+
+}
+
+}  // namespace au
+
+// Keep corresponding `_fwd.hh` file on top.
+
+namespace au {
+
+// DO NOT follow this pattern to define your own units.  This is for library-defined units.
+// Instead, follow instructions at (https://aurora-opensource.github.io/au/main/howto/new-units/).
+template <typename T>
 struct DegreesLabel {
     static constexpr const char label[] = "deg";
 };
@@ -14833,6 +14840,22 @@ constexpr auto operator""_sr() {
     // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
     // clang-format off
     return make_constant(steradians) * operator""_mag<Cs...>();
+    // clang-format on
+}
+
+}  // namespace au_literals
+}  // namespace au
+
+
+namespace au {
+namespace au_literals {
+
+// `1.28e-4_U` is a `Constant` equivalent to `make_constant(unos) * 1.28e-4_mag`.
+template <char... Cs>
+constexpr auto operator""_U() {
+    // clang-format mangles operator"" template-ids: llvm/llvm-project#210135
+    // clang-format off
+    return make_constant(unos) * operator""_mag<Cs...>();
     // clang-format on
 }
 

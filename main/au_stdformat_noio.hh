@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-79-gabac4387
+// Version identifier: 0.6.0-base-80-ga537eef4
 // <iostream> support: EXCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -10602,6 +10602,12 @@ struct Unos : UnitProduct<>, UnosLabel<void> {
     using UnosLabel<void>::label;
 };
 AU_DEVICE_VAR constexpr auto unos = QuantityMaker<Unos>{};
+
+namespace symbols {
+
+AU_DEVICE_VAR constexpr auto U = SymbolFor<Unos>{};
+
+}
 
 }  // namespace au
 
