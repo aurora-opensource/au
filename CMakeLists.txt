@@ -98,6 +98,7 @@ endif()
 
 # Bring in GoogleTest so we can build and run the tests.
 include(FetchContent)
+set(AU_CONFIG_DEPENDS_ON_GTEST FALSE)
 if (NOT AU_EXCLUDE_GTEST_DEPENDENCY)
    FetchContent_Declare(
       googletest
@@ -115,7 +116,7 @@ if (NOT AU_EXCLUDE_GTEST_DEPENDENCY)
    FetchContent_MakeAvailable(googletest)
    include(GoogleTest)
 
-   set(AU_CONFIG_FIND_GTEST_LINE "find_dependency(googletest 1.12.1)")
+   set(AU_CONFIG_DEPENDS_ON_GTEST TRUE)
 endif()
 
 add_subdirectory(au)
