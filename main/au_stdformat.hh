@@ -27,7 +27,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-78-g855742b8
+// Version identifier: 0.6.0-base-79-gabac4387
 // <iostream> support: INCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -8476,27 +8476,34 @@ struct ValueTimesRatioIsNotIntegerImplForInt
                          ValueTimesRatioIsNotIntegerImplForIntWhereDenominatorDoesNotFit<T, M>,
                          ValueTimesRatioIsNotIntegerImplForIntWhereDenominatorFits<T, M>> {};
 
+// `value * M`, for a floating point `value`.  If `M` is the inverse of an integer, we divide by
+// that integer instead.
 template <typename T, typename M>
-struct ValueTimesRatioIsNotIntegerImplForFloatGeneric {
-    static AU_DEVICE_FUNC constexpr bool would_value_truncate(const T &value) {
-        const auto result = value * get_value<RealPart<T>>(M{});
-        return std::trunc(result) != result;
+struct MultiplyFloatByRatioGeneric {
+    static AU_DEVICE_FUNC constexpr auto apply_to(const T &value) {
+        return value * get_value<RealPart<T>>(M{});
     }
 };
 
 template <typename T, typename M>
-struct ValueTimesRatioIsNotIntegerImplForFloatDivideByInteger {
-    static AU_DEVICE_FUNC constexpr bool would_value_truncate(const T &value) {
-        const auto result = value / get_value<RealPart<T>>(MagInverse<M>{});
-        return std::trunc(result) != result;
+struct MultiplyFloatByRatioViaDivideByInteger {
+    static AU_DEVICE_FUNC constexpr auto apply_to(const T &value) {
+        return value / get_value<RealPart<T>>(MagInverse<M>{});
     }
 };
 
 template <typename T, typename M>
-struct ValueTimesRatioIsNotIntegerImplForFloat
-    : std::conditional_t<IsInteger<MagInverse<M>>::value,
-                         ValueTimesRatioIsNotIntegerImplForFloatDivideByInteger<T, M>,
-                         ValueTimesRatioIsNotIntegerImplForFloatGeneric<T, M>> {};
+struct MultiplyFloatByRatio : std::conditional_t<IsInteger<MagInverse<M>>::value,
+                                                 MultiplyFloatByRatioViaDivideByInteger<T, M>,
+                                                 MultiplyFloatByRatioGeneric<T, M>> {};
+
+template <typename T, typename M>
+struct ValueTimesRatioIsNotIntegerImplForFloat {
+    static AU_DEVICE_FUNC constexpr bool would_value_truncate(const T &value) {
+        const auto result = MultiplyFloatByRatio<T, M>::apply_to(value);
+        return std::trunc(result) != result;
+    }
+};
 
 template <typename T, typename M>
 struct ValueTimesRatioIsNotIntegerImpl
