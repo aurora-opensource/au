@@ -1067,6 +1067,78 @@ TEST(UnitOrderTiebreaker, CanBreakTiesForDistinctButOtherwiseUnorderableUnits) {
     StaticAssertTypeEq<UnitProduct<Trinches, Quarterfeet>, UnitProduct<Quarterfeet, Trinches>>();
 }
 
+// Computing a common unit requires putting the input units in order.  If the library can't do that,
+// this will fail to compile.
+template <typename A, typename B>
+void expect_can_be_ordered() {
+    StaticAssertTypeEq<CommonUnit<A, B>, CommonUnit<B, A>>();
+}
+
+TEST(UnitOrdering, PreservedWhenApplyingSamePrefix) {
+    expect_can_be_ordered<Milli<Trinches>, Milli<Quarterfeet>>();
+    expect_can_be_ordered<Kilo<Milli<Trinches>>, Kilo<Milli<Quarterfeet>>>();
+}
+
+TEST(UnitOrdering, PreservedWhenScalingBySameMagnitude) {
+    expect_can_be_ordered<decltype(Trinches{} * mag<5>()), decltype(Quarterfeet{} * mag<5>())>();
+    expect_can_be_ordered<decltype(Milli<Trinches>{} * mag<5>()),
+                          decltype(Milli<Quarterfeet>{} * mag<5>())>();
+}
+
+TEST(UnitOrdering, PreservedWhenRaisingToSamePower) {
+    expect_can_be_ordered<UnitPower<Trinches, 2>, UnitPower<Quarterfeet, 2>>();
+    expect_can_be_ordered<UnitPower<Trinches, 1, 2>, UnitPower<Quarterfeet, 1, 2>>();
+
+    // Only the origin distinguishes these units, and their powers don't have an origin.
+    expect_can_be_ordered<UnitPower<Celsius, 2>, UnitPower<Kelvins, 2>>();
+}
+
+TEST(UnitOrdering, HandlesDifferentPrefixesWhoseProductsAreEqual) {
+    expect_can_be_ordered<Milli<Kilo<Meters>>, Centi<Hecto<Meters>>>();
+    expect_can_be_ordered<Milli<Kilo<Trinches>>, Centi<Hecto<Quarterfeet>>>();
+}
+
+TEST(UnitOrdering, HandlesPrefixVersusEquivalentScaling) {
+    using ScaledMeters = decltype(Meters{} / mag<1000>());
+    expect_can_be_ordered<Milli<Meters>, ScaledMeters>();
+    expect_can_be_ordered<Kilo<Milli<Meters>>, Kilo<ScaledMeters>>();
+}
+
+// These templates have the same form as a prefix, but they aren't prefixes.
+template <typename Sensor>
+struct TicksOf : decltype(Meters{} * mag<7>()) {};
+struct Lidar {};
+struct Radar {};
+template <>
+struct UnitOrderTiebreaker<TicksOf<Radar>> : std::integral_constant<int, 1> {};
+
+template <typename U>
+struct PerWheel : decltype(U{} * mag<11>()) {};
+template <typename U>
+struct PerAxle : decltype(U{} * mag<11>()) {};
+template <>
+struct UnitOrderTiebreaker<PerAxle<Meters>> : std::integral_constant<int, 1> {};
+
+TEST(UnitOrdering, TiebreakerWorksForUnitTemplatesThatAreNotPrefixes) {
+    expect_can_be_ordered<TicksOf<Lidar>, TicksOf<Radar>>();
+    expect_can_be_ordered<PerWheel<Meters>, PerAxle<Meters>>();
+}
+
+TEST(UnitOrdering, HandlesPrefixesThatCancelOut) {
+    expect_can_be_ordered<Milli<Kilo<Meters>>, Meters>();
+    expect_can_be_ordered<Centi<Hecto<Meters>>, Meters>();
+
+    // Check three-way ties, too.
+    StaticAssertTypeEq<CommonUnit<Milli<Kilo<Meters>>, Centi<Hecto<Meters>>, Meters>,
+                       CommonUnit<Meters, Centi<Hecto<Meters>>, Milli<Kilo<Meters>>>>();
+}
+
+TEST(UnitOrdering, PrefersUnprefixedUnitWhenPrefixesCancelOut) {
+    // Use a unit whose magnitude is not 1, because that would come first no matter what.
+    StaticAssertTypeEq<CommonUnit<Kilo<Milli<Feet>>, Feet>, Feet>();
+    StaticAssertTypeEq<CommonUnit<Milli<Kilo<Feet>>, Feet>, Feet>();
+}
+
 namespace auimpl {
 
 TEST(Origin, ZeroForUnitWithNoSpecifiedOrigin) {

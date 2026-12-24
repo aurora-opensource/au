@@ -543,6 +543,9 @@ constexpr auto pow(SingularNameFor<Unit>) {
 // Specialize `UnitOrderTiebreaker<YourCustomUnit>` as below, but with a different constant, in
 // order to reduce the chance of hitting "distinct input types compare equal" errors.
 //
+// Apply this only to the underlying unit, not to a prefixed, scaled, or exponentiated version of
+// it.  If we can order two units, then we can also order those other versions of them.
+//
 template <typename U>
 struct UnitOrderTiebreaker;
 
@@ -1363,6 +1366,39 @@ template <typename A, typename B>
 struct OrderByUnitOrderTiebreaker
     : stdx::bool_constant<(UnitOrderTiebreaker<A>::value < UnitOrderTiebreaker<B>::value)> {};
 
+// `InnerUnit<U>` is the unit that we scaled, prefixed, or raised to a power to make `U`.  If we
+// didn't make `U` in any of these ways, it is simply `U`.
+template <typename U>
+struct InnerUnitImpl : stdx::type_identity<U> {};
+template <typename U>
+using InnerUnit = typename InnerUnitImpl<U>::type;
+
+template <typename U, typename M>
+struct InnerUnitImpl<ScaledUnit<U, M>> : stdx::type_identity<U> {};
+template <typename U, std::intmax_t N>
+struct InnerUnitImpl<Pow<U, N>> : stdx::type_identity<U> {};
+template <typename U, std::intmax_t N, std::intmax_t D>
+struct InnerUnitImpl<RatioPow<U, N, D>> : stdx::type_identity<U> {};
+
+// We recognize a prefix by its form: a template whose only parameter is a unit.
+template <template <typename> class Prefix, typename U>
+struct InnerUnitImpl<Prefix<U>> : std::conditional<IsUnit<U>::value, U, Prefix<U>> {};
+
+template <typename U>
+struct HasInnerUnit : stdx::negation<std::is_same<U, InnerUnit<U>>> {};
+
+// Put units without an inner unit first: say, `Meters` before `Milli<Kilo<Meters>>`.
+template <typename A, typename B>
+struct OrderByHasInnerUnit : stdx::conjunction<stdx::negation<HasInnerUnit<A>>, HasInnerUnit<B>> {};
+
+// This makes sure that if we can order two units, then we can still order them after we apply the
+// same operation to each.
+template <typename A, typename B>
+struct OrderByInnerUnit
+    : std::conditional_t<stdx::conjunction<HasInnerUnit<A>, HasInnerUnit<B>>::value,
+                         InOrderFor<UnitProductPack, InnerUnit<A>, InnerUnit<B>>,
+                         std::false_type> {};
+
 }  // namespace auimpl
 
 template <typename U>
@@ -1379,6 +1415,8 @@ struct InOrderFor<UnitProductPack, A, B>
                                  auimpl::OrderByOrigin,
                                  auimpl::OrderAsUnitProductPack,
                                  auimpl::OrderAsOriginDisplacementUnit,
+                                 auimpl::OrderByHasInnerUnit,
+                                 auimpl::OrderByInnerUnit,
                                  auimpl::OrderByUnitOrderTiebreaker> {};
 
 namespace auimpl {
