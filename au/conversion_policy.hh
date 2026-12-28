@@ -116,8 +116,10 @@ struct IsConversionRiskPolicy<auimpl::CheckTheseRisks<auimpl::RiskSet<RiskFlags>
 //
 
 namespace auimpl {
-// Chosen so as to allow populating a `QuantityI32<Hertz>` with an input in MHz.
-constexpr auto OVERFLOW_THRESHOLD = mag<2'147>();
+// Chosen so as to allow populating a `QuantityI32<Hertz>` with an input in MHz, and a
+// `QuantityI16<U>` (where `U` is `Celsius / 16_mag`, a sensor unit we have seen) with an input in
+// degrees Celsius.
+constexpr auto OVERFLOW_THRESHOLD = mag<2'047>();
 
 // `SettingPureRealFromMixedReal<A, B>` tests whether `A` is a pure real type, _and_ `B` is a type
 // that has a real _part_, but is not purely real (call it a "mixed-real" type).

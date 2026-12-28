@@ -543,6 +543,9 @@ constexpr auto pow(SingularNameFor<Unit>) {
 // Specialize `UnitOrderTiebreaker<YourCustomUnit>` as below, but with a different constant, in
 // order to reduce the chance of hitting "distinct input types compare equal" errors.
 //
+// Apply this only to the underlying unit, not to a prefixed, scaled, or exponentiated version of
+// it.  If we can order two units, then we can also order those other versions of them.
+//
 template <typename U>
 struct UnitOrderTiebreaker;
 
@@ -905,26 +908,29 @@ using CommonOrigin = typename CommonOriginImpl<Us...>::type;
 template <typename U>
 struct CommonOriginImpl<U> : stdx::type_identity<OriginOf<U>> {};
 
+// `LowerOriginImpl<O1, O2>` is the lower of two origins.
+template <typename O1, typename O2, int Cmp = (O1{} < O2{}) ? -1 : ((O1{} > O2{}) ? 1 : 0)>
+struct LowerOriginImpl;
+
+// If the first origin is strictly less, it wins.
+template <typename O1, typename O2>
+struct LowerOriginImpl<O1, O2, -1> : stdx::type_identity<O1> {};
+
+// If the first origin is strictly greater, the second wins.
+template <typename O1, typename O2>
+struct LowerOriginImpl<O1, O2, 1> : stdx::type_identity<O2> {};
+
+// If we're here, the origins are _quantity equivalent_.  We want to pick a standardized choice, but
+// it doesn't matter much _which_ one we pick, since they are shapeshifter types, and will thus
+// behave identically.  So we pick an arbitrary tiebreaker.
+template <typename O1, typename O2>
+struct LowerOriginImpl<O1, O2, 0>
+    : std::conditional<(InOrderFor<UnitProductPack, AssociatedUnit<O1>, AssociatedUnit<O2>>::value),
+                       O1,
+                       O2> {};
+
 template <typename Head, typename... Tail>
-struct CommonOriginImpl<Head, Tail...> :
-    // If the new value is strictly less than the common-so-far, then it wins, so choose it.
-    std::conditional<
-        (OriginOf<Head>{} < CommonOrigin<Tail...>{}),
-        OriginOf<Head>,
-
-        // If the new value is strictly greater than the common-so-far, it's worse, so skip it.
-        std::conditional_t<
-            (OriginOf<Head>{} > CommonOrigin<Tail...>{}),
-            CommonOrigin<Tail...>,
-
-            // If we're here, the origins are _quantity equivalent_.  We want to pick a standardized
-            // choice, but it doesn't matter much _which_ one we pick, since they are shapeshifter
-            // types, and will thus behave identically.  So we pick an arbitrary tiebreaker.
-            std::conditional_t<(InOrderFor<UnitProductPack,
-                                           AssociatedUnit<OriginOf<Head>>,
-                                           AssociatedUnit<CommonOrigin<Tail...>>>::value),
-                               OriginOf<Head>,
-                               CommonOrigin<Tail...>>>> {};
+struct CommonOriginImpl<Head, Tail...> : LowerOriginImpl<OriginOf<Head>, CommonOrigin<Tail...>> {};
 
 // `UnitOfLowestOrigin<Us...>` is any unit among `Us` whose origin equals `CommonOrigin<Us...>`.
 template <typename... Us>
@@ -1363,6 +1369,39 @@ template <typename A, typename B>
 struct OrderByUnitOrderTiebreaker
     : stdx::bool_constant<(UnitOrderTiebreaker<A>::value < UnitOrderTiebreaker<B>::value)> {};
 
+// `InnerUnit<U>` is the unit that we scaled, prefixed, or raised to a power to make `U`.  If we
+// didn't make `U` in any of these ways, it is simply `U`.
+template <typename U>
+struct InnerUnitImpl : stdx::type_identity<U> {};
+template <typename U>
+using InnerUnit = typename InnerUnitImpl<U>::type;
+
+template <typename U, typename M>
+struct InnerUnitImpl<ScaledUnit<U, M>> : stdx::type_identity<U> {};
+template <typename U, std::intmax_t N>
+struct InnerUnitImpl<Pow<U, N>> : stdx::type_identity<U> {};
+template <typename U, std::intmax_t N, std::intmax_t D>
+struct InnerUnitImpl<RatioPow<U, N, D>> : stdx::type_identity<U> {};
+
+// We recognize a prefix by its form: a template whose only parameter is a unit.
+template <template <typename> class Prefix, typename U>
+struct InnerUnitImpl<Prefix<U>> : std::conditional<IsUnit<U>::value, U, Prefix<U>> {};
+
+template <typename U>
+struct HasInnerUnit : stdx::negation<std::is_same<U, InnerUnit<U>>> {};
+
+// Put units without an inner unit first: say, `Meters` before `Milli<Kilo<Meters>>`.
+template <typename A, typename B>
+struct OrderByHasInnerUnit : stdx::conjunction<stdx::negation<HasInnerUnit<A>>, HasInnerUnit<B>> {};
+
+// This makes sure that if we can order two units, then we can still order them after we apply the
+// same operation to each.
+template <typename A, typename B>
+struct OrderByInnerUnit
+    : std::conditional_t<stdx::conjunction<HasInnerUnit<A>, HasInnerUnit<B>>::value,
+                         InOrderFor<UnitProductPack, InnerUnit<A>, InnerUnit<B>>,
+                         std::false_type> {};
+
 }  // namespace auimpl
 
 template <typename U>
@@ -1379,6 +1418,8 @@ struct InOrderFor<UnitProductPack, A, B>
                                  auimpl::OrderByOrigin,
                                  auimpl::OrderAsUnitProductPack,
                                  auimpl::OrderAsOriginDisplacementUnit,
+                                 auimpl::OrderByHasInnerUnit,
+                                 auimpl::OrderByInnerUnit,
                                  auimpl::OrderByUnitOrderTiebreaker> {};
 
 namespace auimpl {

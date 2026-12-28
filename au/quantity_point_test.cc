@@ -585,9 +585,9 @@ TEST(QuantityPoint, InheritsOverflowSafetySurfaceFromUnderlyingQuantityTypes) {
     // - The maximum `int16_t` value is 32,767.
     // - The common point-unit of `Celsius` and `Kelvins` is _at most_ (1/20)K; so, we are
     //   guaranteed to be multiplying by at least 20.
-    // - The safety surface kicks in if we would overflow a value of 2,147.
-    // - To be able to multiply any value of up to 2,147 by a number at least 20 without
-    //   overflowing, we need to be able to store 42,940.  This can't fit inside of a `int16_t`;
+    // - The safety surface kicks in if we would overflow a value of 2,047.
+    // - To be able to multiply any value of up to 2,047 by a number at least 20 without
+    //   overflowing, we need to be able to store 40,940.  This can't fit inside of a `int16_t`;
     //   hence, dangerous conversion.
 
     // UNCOMMENT THE FOLLOWING LINE TO TEST:
