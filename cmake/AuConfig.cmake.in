@@ -15,7 +15,14 @@
 @PACKAGE_INIT@
 
 include(CMakeFindDependencyMacro)
-@AU_CONFIG_FIND_GTEST_LINE@
+
+# `Au::testing` links to `GTest::gmock`.  If the client has already made GTest available (whether by
+# installed package or by `FetchContent`), use that; otherwise, find the installed `GTest` package.
+if(@AU_CONFIG_DEPENDS_ON_GTEST@)
+  if(NOT TARGET GTest::gmock)
+    find_dependency(GTest 1.12.1)
+  endif()
+endif()
 
 include(${CMAKE_CURRENT_LIST_DIR}/AuHeaders.cmake)
 

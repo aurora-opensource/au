@@ -387,7 +387,7 @@ The `au` module exports every public-facing name in the library, including forma
     usual `find_package` mechanism!
 
     ```cmake
-    find_package(Au)
+    find_package(Au REQUIRED)
     ```
 
 <script src="../assets/hrh4.js" async=false defer=false></script>
