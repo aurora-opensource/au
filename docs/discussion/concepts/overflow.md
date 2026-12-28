@@ -113,11 +113,15 @@ How small is "scary"?  Here are some considerations.
   something like `mega(hertz)(500)`.  Thus, we'd like this operation to succeed (although it should
   probably be near the border of what's allowed).
 
-Putting it all together, we settled on [a value threshold of 2'147][threshold].  If we can convert
+Putting it all together, we settled on [a value threshold of `2'047`][threshold].  If we can convert
 this value without overflow, then we permit the operation; otherwise, we don't.  We picked this
 value because it satisfies our above criteria nicely.  It will prevent operations that can't handle
 values of 1,000, but it still lets us use $\text{MHz}$ freely when storing $\text{Hz}$ quantities in
-`int32_t`.
+`int32_t`.[^updates]
+
+[^updates]: We may update this threshold from time to time, as we encounter reasons to do so.  Most
+recently, we saw a sensor that stored temperatures in `QuantityI16<U>`, where `U` was
+`Celsius / 16_mag`, so we loosened the original value of `2'147` to `2'047`.
 
 #### Plot: the Overflow Safety Surface
 
