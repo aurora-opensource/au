@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-81-g81d16f24
+// Version identifier: 0.6.0-base-82-g877d2bc6
 // <iostream> support: EXCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -5519,26 +5519,29 @@ using CommonOrigin = typename CommonOriginImpl<Us...>::type;
 template <typename U>
 struct CommonOriginImpl<U> : stdx::type_identity<OriginOf<U>> {};
 
+// `LowerOriginImpl<O1, O2>` is the lower of two origins.
+template <typename O1, typename O2, int Cmp = (O1{} < O2{}) ? -1 : ((O1{} > O2{}) ? 1 : 0)>
+struct LowerOriginImpl;
+
+// If the first origin is strictly less, it wins.
+template <typename O1, typename O2>
+struct LowerOriginImpl<O1, O2, -1> : stdx::type_identity<O1> {};
+
+// If the first origin is strictly greater, the second wins.
+template <typename O1, typename O2>
+struct LowerOriginImpl<O1, O2, 1> : stdx::type_identity<O2> {};
+
+// If we're here, the origins are _quantity equivalent_.  We want to pick a standardized choice, but
+// it doesn't matter much _which_ one we pick, since they are shapeshifter types, and will thus
+// behave identically.  So we pick an arbitrary tiebreaker.
+template <typename O1, typename O2>
+struct LowerOriginImpl<O1, O2, 0>
+    : std::conditional<(InOrderFor<UnitProductPack, AssociatedUnit<O1>, AssociatedUnit<O2>>::value),
+                       O1,
+                       O2> {};
+
 template <typename Head, typename... Tail>
-struct CommonOriginImpl<Head, Tail...> :
-    // If the new value is strictly less than the common-so-far, then it wins, so choose it.
-    std::conditional<
-        (OriginOf<Head>{} < CommonOrigin<Tail...>{}),
-        OriginOf<Head>,
-
-        // If the new value is strictly greater than the common-so-far, it's worse, so skip it.
-        std::conditional_t<
-            (OriginOf<Head>{} > CommonOrigin<Tail...>{}),
-            CommonOrigin<Tail...>,
-
-            // If we're here, the origins are _quantity equivalent_.  We want to pick a standardized
-            // choice, but it doesn't matter much _which_ one we pick, since they are shapeshifter
-            // types, and will thus behave identically.  So we pick an arbitrary tiebreaker.
-            std::conditional_t<(InOrderFor<UnitProductPack,
-                                           AssociatedUnit<OriginOf<Head>>,
-                                           AssociatedUnit<CommonOrigin<Tail...>>>::value),
-                               OriginOf<Head>,
-                               CommonOrigin<Tail...>>>> {};
+struct CommonOriginImpl<Head, Tail...> : LowerOriginImpl<OriginOf<Head>, CommonOrigin<Tail...>> {};
 
 // `UnitOfLowestOrigin<Us...>` is any unit among `Us` whose origin equals `CommonOrigin<Us...>`.
 template <typename... Us>
