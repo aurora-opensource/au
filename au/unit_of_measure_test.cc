@@ -693,6 +693,11 @@ struct OffsetCelsius : Celsius {
 };
 constexpr const char OffsetCelsius::label[];
 
+// The origin of this unit is 1 K, expressed as a `Constant` in a _named_ unit (not a `ScaledUnit`).
+struct OneKelvinOriginKelvins : Kelvins {
+    static constexpr auto origin() { return make_constant(kelvins); }
+};
+
 TEST(DisplaceOrigin, DisplacesOrigin) {
     EXPECT_THAT(origin_displacement(Celsius{}, OffsetCelsius{}), Eq((kelvins / mag<3>())(5)));
 }
@@ -1158,6 +1163,31 @@ TEST(CommonOrigin, SymmetricUnderReordering) {
     // Rearrange the order; the result shouldn't change.
     StaticAssertTypeEq<decltype(CommonOrigin<Celsius, AlternateCelsius>{}),
                        decltype(CommonOrigin<AlternateCelsius, Celsius>{})>();
+}
+
+TEST(LowerOrigin, PicksFirstIfStrictlyLess) {
+    StaticAssertTypeEq<LowerOriginImpl<OriginOf<Kelvins>, OriginOf<Celsius>>::type,
+                       OriginOf<Kelvins>>();
+}
+
+TEST(LowerOrigin, PicksSecondIfStrictlyGreater) {
+    StaticAssertTypeEq<LowerOriginImpl<OriginOf<Celsius>, OriginOf<Kelvins>>::type,
+                       OriginOf<Kelvins>>();
+}
+
+TEST(LowerOrigin, PicksSameOriginRegardlessOfOrderIfEquivalent) {
+    using CelsiusOrigin = OriginOf<Celsius>;
+    using AlternateCelsiusOrigin = OriginOf<AlternateCelsius>;
+    ASSERT_THAT((std::is_same<CelsiusOrigin, AlternateCelsiusOrigin>::value), IsFalse());
+    StaticAssertTypeEq<LowerOriginImpl<CelsiusOrigin, AlternateCelsiusOrigin>::type,
+                       LowerOriginImpl<AlternateCelsiusOrigin, CelsiusOrigin>::type>();
+}
+
+TEST(CommonOrigin, HandlesZeroAndConstantInNamedUnit) {
+    // A `Constant` in a named unit ties with `Zero` in the coarse unit ordering.  This test makes
+    // sure we only order their units when the origins are equivalent: `Zero` has no dimension.
+    StaticAssertTypeEq<CommonOrigin<Kelvins, OneKelvinOriginKelvins>, Zero>();
+    StaticAssertTypeEq<CommonOrigin<OneKelvinOriginKelvins, Kelvins>, Zero>();
 }
 
 TEST(UnitOfLowestOrigin, SelectsSingleUnit) {
