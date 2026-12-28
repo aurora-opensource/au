@@ -1271,6 +1271,11 @@ you can _force_ a particular ordering.  Choose one of the units `U`, and give it
 creating a specialization of `::au::UnitOrderTiebreaker<U>`.  As the name suggests, this will break
 the tie, and your program will compile.
 
+!!! warning
+    Make sure to apply the tiebreaker to the underlying unit, not to a prefixed or scaled version of
+    it.  For example, if the error comes from `Milli<Trinches>`, then the tiebreaker should be for
+    `Trinches`.  The library can then order every prefixed or scaled version, too.
+
 Again, this is pretty unusual.  For most normal ways of forming units, the library should
 automatically be able to define an ordering for them.  If you do hit this error, it may be worth
 pausing to double-check that you're using the library correctly.  If you've checked, and it still
