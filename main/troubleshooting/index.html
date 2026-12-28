@@ -4097,6 +4097,12 @@ this, we manifest this as a compiler error.</p>
 you can <em>force</em> a particular ordering.  Choose one of the units <code>U</code>, and give it a &ldquo;tiebreaker&rdquo; by
 creating a specialization of <code>::au::UnitOrderTiebreaker&lt;U&gt;</code>.  As the name suggests, this will break
 the tie, and your program will compile.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Make sure to apply the tiebreaker to the underlying unit, not to a prefixed or scaled version of
+it.  For example, if the error comes from <code>Milli&lt;Trinches&gt;</code>, then the tiebreaker should be for
+<code>Trinches</code>.  The library can then order every prefixed or scaled version, too.</p>
+</div>
 <p>Again, this is pretty unusual.  For most normal ways of forming units, the library should
 automatically be able to define an ordering for them.  If you do hit this error, it may be worth
 pausing to double-check that you&rsquo;re using the library correctly.  If you&rsquo;ve checked, and it still
