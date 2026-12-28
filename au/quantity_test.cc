@@ -549,6 +549,15 @@ TEST(Quantity, CanImplicitlyConvertToDifferentUnitOfSameDimension) {
     EXPECT_THAT(x.in(inches), Eq(72));
 }
 
+TEST(Quantity, SafetySurfacePermitsSixteenthsOfAUnitInInt16) {
+    // Motivating use case: temperature sensors that report in (1/16) degC, stored in `int16_t`.
+    using Sixteenths = decltype(Feet{} / mag<16>());
+    using Seventeenths = decltype(Feet{} / mag<17>());
+    EXPECT_THAT((std::is_convertible<QuantityI16<Feet>, QuantityI16<Sixteenths>>::value), IsTrue());
+    EXPECT_THAT((std::is_convertible<QuantityI16<Feet>, QuantityI16<Seventeenths>>::value),
+                IsFalse());
+}
+
 TEST(Quantity, HandlesBaseDimensionsWithFractionalExponents) {
     using KiloRootFeet = decltype(root<2>(Mega<Feet>{}));
     constexpr auto x = make_quantity<KiloRootFeet>(5);
