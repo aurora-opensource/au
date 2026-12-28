@@ -1365,6 +1365,9 @@ struct CoarseUnitOrdering<CommonUnitPack<Us...>> : std::integral_constant<int, 6
 template <typename... Us>
 struct CoarseUnitOrdering<CommonPointUnitPack<Us...>> : std::integral_constant<int, 7> {};
 
+template <typename U1, typename U2>
+struct CoarseUnitOrdering<OriginDisplacementUnit<U1, U2>> : std::integral_constant<int, 8> {};
+
 template <typename A, typename B>
 struct OrderByUnitOrderTiebreaker
     : stdx::bool_constant<(UnitOrderTiebreaker<A>::value < UnitOrderTiebreaker<B>::value)> {};
