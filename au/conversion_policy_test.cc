@@ -173,12 +173,12 @@ TEST(ImplicitRepPermitted, TrueForFloatingPointTypesForVeryWideRanges) {
 
 TEST(ImplicitRepPermitted, TrueForIntegralTypesIfPurelyIntegerAndThresholdWouldNotOverflow) {
     // int16_t max value: roughly 32k.
-    EXPECT_THAT((ImplicitRepPermitted<int16_t, decltype(mag<15>())>::value), IsTrue());
-    EXPECT_THAT((ImplicitRepPermitted<int16_t, decltype(mag<16>())>::value), IsFalse());
+    EXPECT_THAT((ImplicitRepPermitted<int16_t, decltype(mag<16>())>::value), IsTrue());
+    EXPECT_THAT((ImplicitRepPermitted<int16_t, decltype(mag<17>())>::value), IsFalse());
 
     // uint16_t max value: roughly 65k.
-    EXPECT_THAT((ImplicitRepPermitted<uint16_t, decltype(mag<30>())>::value), IsTrue());
-    EXPECT_THAT((ImplicitRepPermitted<uint16_t, decltype(mag<31>())>::value), IsFalse());
+    EXPECT_THAT((ImplicitRepPermitted<uint16_t, decltype(mag<32>())>::value), IsTrue());
+    EXPECT_THAT((ImplicitRepPermitted<uint16_t, decltype(mag<33>())>::value), IsFalse());
 
     // int32_t max value: roughly 2.147e3 million.
     EXPECT_THAT((ImplicitRepPermitted<int32_t, decltype(mag<1'000'000>())>::value), IsTrue());

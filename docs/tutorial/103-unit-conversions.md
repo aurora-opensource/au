@@ -320,7 +320,7 @@ is their policy (paraphrased and simplified):
 And here is our refinement (the _overflow safety surface_):
 
 - If an integral-Rep conversion would overflow the _destination type_ for a _source value_ [as small
-  as `2'147`][threshold], we _forbid_ the conversion.
+  as `2'047`][threshold], we _forbid_ the conversion.
 
 ??? info "Deeper dive: comparing overflow strategies for Au and `chrono`"
     The `std::chrono` library doesn't consider overflow in its conversion policy, because they
