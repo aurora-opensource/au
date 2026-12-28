@@ -3189,7 +3189,7 @@ is their policy (paraphrased and simplified):</p>
 <p>And here is our refinement (the <em>overflow safety surface</em>):</p>
 <ul>
 <li>If an integral-Rep conversion would overflow the <em>destination type</em> for a <em>source value</em> <a href="https://github.com/aurora-opensource/au/blob/dbd79b2/au/conversion_policy.hh#L27-L28">as small
-  as <code>2'147</code></a>, we <em>forbid</em> the conversion.</li>
+  as <code>2'047</code></a>, we <em>forbid</em> the conversion.</li>
 </ul>
 <details class="info">
 <summary>Deeper dive: comparing overflow strategies for Au and <code>chrono</code></summary>
