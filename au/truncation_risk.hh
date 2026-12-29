@@ -14,8 +14,11 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include "au/abstract_operations.hh"
 #include "au/config.hh"
+#include "au/utility/mod.hh"
 #include "au/zero.hh"
 
 namespace au {
@@ -48,6 +51,15 @@ struct ValueTimesRatioIsNotInteger : ValueTimesRatioIsNotIntegerImpl<T, M>,
 
 template <typename T>
 using ValueIsNotInteger = ValueTimesRatioIsNotInteger<T, Magnitude<>>;
+
+// The risk that `x * M + B` is not an integer, where `B` is a non-integer `Magnitude`.
+//
+// This is what `ValueTimesRatioIsNotInteger` becomes when we pass it back through an `AddToType`.
+template <typename T, typename M, typename B>
+struct ValueTimesRatioPlusOffsetIsNotIntegerImpl;
+template <typename T, typename M, typename B>
+struct ValueTimesRatioPlusOffsetIsNotInteger : ValueTimesRatioPlusOffsetIsNotIntegerImpl<T, M, B>,
+                                               TruncationRiskClass<11> {};
 
 template <typename T>
 struct ValueIsNotZero : TruncationRiskClass<20> {
@@ -214,6 +226,62 @@ template <typename T, typename M>
 using ReduceValueTimesRatioIsNotInteger =
     typename ReduceValueTimesRatioIsNotIntegerImpl<T, M>::type;
 
+// Whether every number we need for the integral runtime check of `x * M + B` fits in a `uint64_t`.
+template <typename M, typename B>
+struct CanComputeResidueForValueTimesRatioPlusOffset
+    : stdx::bool_constant<(representable_in<uint64_t>(Abs<Numerator<M>>{}) &&
+                           representable_in<uint64_t>(Denominator<M>{}) &&
+                           representable_in<uint64_t>(Abs<Numerator<B>>{}))> {};
+
+// For an integral `x` (and rational `M`), `x * M` is a multiple of `1 / Denominator<M>`.  So `x * M
+// + B` can only be an integer if `B` is rational, and its denominator divides `Denominator<M>`.
+template <typename T, typename M, typename B>
+struct ReduceValueTimesRatioPlusOffsetIsNotIntegerForIntegral
+    : std::conditional<
+          stdx::negation<
+              stdx::conjunction<IsRational<B>,
+                                IsInteger<MagQuotient<Denominator<M>, Denominator<B>>>>>::value,
+          EveryValueTruncates<T>,
+          std::conditional_t<CanComputeResidueForValueTimesRatioPlusOffset<M, B>::value,
+                             ValueTimesRatioPlusOffsetIsNotInteger<T, M, B>,
+                             CannotAssessTruncationRiskFor<T>>> {
+    static_assert(IsRational<M>::value, "Internal library error: integral types need rational M");
+};
+
+// Every representable floating point value is rational.  So with a rational `M` and an irrational
+// `B`, the ideal value of `x * M + B` is never an integer.  The computed value might happen to
+// round to one, but floating point is inexact (see `docs/discussion/concepts/truncation.md`): we
+// don't count on rounding error to land exactly on an integer.
+template <typename T, typename M, typename B>
+struct ReduceValueTimesRatioPlusOffsetIsNotIntegerForFloat
+    : std::conditional<IsRational<B>::value,
+                       ValueTimesRatioPlusOffsetIsNotInteger<T, M, B>,
+                       EveryValueTruncates<T>> {
+    static_assert(IsRational<M>::value, "Internal library error: expected rational M");
+};
+
+// A helper to simplify instances of `ValueTimesRatioPlusOffsetIsNotInteger`.  An integer offset
+// can't change whether the result is an integer, so we drop it.
+template <typename T, typename M, typename B>
+struct ReduceValueTimesRatioPlusOffsetIsNotIntegerImpl
+    : std::conditional_t<
+          IsInteger<B>::value,
+          ReduceValueTimesRatioIsNotIntegerImpl<T, M>,
+          std::conditional_t<
+              std::is_integral<T>::value,
+              ReduceValueTimesRatioPlusOffsetIsNotIntegerForIntegral<T, M, B>,
+              std::conditional_t<std::is_floating_point<T>::value,
+                                 ReduceValueTimesRatioPlusOffsetIsNotIntegerForFloat<T, M, B>,
+                                 stdx::type_identity<CannotAssessTruncationRiskFor<T>>>>> {};
+
+// A zero offset (say, from two offsets that cancel) is the same as no offset.
+template <typename T, typename M>
+struct ReduceValueTimesRatioPlusOffsetIsNotIntegerImpl<T, M, Zero>
+    : ReduceValueTimesRatioIsNotIntegerImpl<T, M> {};
+template <typename T, typename M, typename B>
+using ReduceValueTimesRatioPlusOffsetIsNotInteger =
+    typename ReduceValueTimesRatioPlusOffsetIsNotIntegerImpl<T, M, B>::type;
+
 // A helper to simplify instances of `ValueIsNot`.  Every value of an arithmetic type is rational,
 // and every value of an integral type is an integer, so some `V` can never be matched.
 template <typename T, typename V>
@@ -283,10 +351,19 @@ struct UpdateRiskImpl<DivideTypeByInteger<T, M1>, ValueTimesRatioIsNotInteger<Re
     : stdx::type_identity<ReduceValueTimesRatioIsNotInteger<RealPart<T>, MagQuotient<M2, M1>>> {};
 
 //
-// `UpdateRisk` for `ValueIsNot`, through the ops other than `AddToType`.  As with the other risks,
-// we treat a cast as preserving the value, and integer division as exact: the risk of the division
-// itself covers the inputs where it isn't.
+// `UpdateRisk` for `ValueTimesRatioPlusOffsetIsNotInteger` and `ValueIsNot`, through the ops
+// other than `AddToType`.  As with the other risks, we treat a cast as preserving the value, and
+// integer division as exact: the risk of the division itself covers the inputs where it isn't.
 //
+
+template <typename T, typename U, typename M, typename B>
+struct UpdateRiskImpl<StaticCast<T, U>, ValueTimesRatioPlusOffsetIsNotInteger<RealPart<U>, M, B>>
+    : ReduceValueTimesRatioPlusOffsetIsNotIntegerImpl<RealPart<T>, M, B> {};
+
+template <typename T, typename U, typename M, typename B>
+struct UpdateRiskImpl<ImplicitConversion<T, U>,
+                      ValueTimesRatioPlusOffsetIsNotInteger<RealPart<U>, M, B>>
+    : UpdateRiskImpl<StaticCast<T, U>, ValueTimesRatioPlusOffsetIsNotInteger<RealPart<U>, M, B>> {};
 
 template <typename T, typename U, typename V>
 struct UpdateRiskImpl<StaticCast<T, U>, ValueIsNot<RealPart<U>, V>>
@@ -295,6 +372,22 @@ struct UpdateRiskImpl<StaticCast<T, U>, ValueIsNot<RealPart<U>, V>>
 template <typename T, typename U, typename V>
 struct UpdateRiskImpl<ImplicitConversion<T, U>, ValueIsNot<RealPart<U>, V>>
     : UpdateRiskImpl<StaticCast<T, U>, ValueIsNot<RealPart<U>, V>> {};
+
+// Multiplying by an irrational `K` means every value truncates.  In exact math, `x * K + B` could
+// still be an integer for some irrational `B`, but in practice `K` and `B` have already been
+// rounded to the nearest value of the type, so we don't treat this as a real possibility.
+template <typename T, typename K, typename M, typename B>
+struct UpdateRiskImpl<MultiplyTypeBy<T, K>,
+                      ValueTimesRatioPlusOffsetIsNotInteger<RealPart<T>, M, B>>
+    : std::conditional_t<
+          IsRational<K>::value,
+          ReduceValueTimesRatioPlusOffsetIsNotIntegerImpl<RealPart<T>, MagProduct<K, M>, B>,
+          stdx::type_identity<EveryValueTruncates<RealPart<T>>>> {};
+
+template <typename T, typename K, typename M, typename B>
+struct UpdateRiskImpl<DivideTypeByInteger<T, K>,
+                      ValueTimesRatioPlusOffsetIsNotInteger<RealPart<T>, M, B>>
+    : ReduceValueTimesRatioPlusOffsetIsNotIntegerImpl<RealPart<T>, MagQuotient<M, K>, B> {};
 
 template <typename T, typename K, typename V>
 struct UpdateRiskImpl<MultiplyTypeBy<T, K>, ValueIsNot<RealPart<T>, V>>
@@ -319,6 +412,9 @@ template <typename Risk>
 struct DenominatorOfRatioImpl : stdx::type_identity<Magnitude<>> {};
 template <typename T, typename M>
 struct DenominatorOfRatioImpl<ValueTimesRatioIsNotInteger<T, M>>
+    : stdx::type_identity<Denominator<M>> {};
+template <typename T, typename M, typename B>
+struct DenominatorOfRatioImpl<ValueTimesRatioPlusOffsetIsNotInteger<T, M, B>>
     : stdx::type_identity<Denominator<M>> {};
 template <typename Risk>
 using DenominatorOfRatio = typename DenominatorOfRatioImpl<Risk>::type;
@@ -431,6 +527,83 @@ struct ValueTimesRatioIsNotIntegerImpl
     : std::conditional_t<std::is_integral<T>::value,
                          ValueTimesRatioIsNotIntegerImplForInt<T, M>,
                          ValueTimesRatioIsNotIntegerImplForFloat<T, M>> {};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+// `ValueTimesRatioPlusOffsetIsNotInteger` section:
+
+// A set of integers: those congruent to `residue`, modulo `modulus`.
+struct Congruence {
+    uint64_t modulus;
+    uint64_t residue;
+};
+
+// The integers `x` for which `x * M + B` is an integer.
+//
+// Preconditions: `M` and `B` are rational, and the denominator of `B` divides the denominator of
+// `M`.
+//
+// Write `M = +-p / q` and `B = +-r / s`, in lowest terms.  Multiplying through by `q`, we need
+// `x * +-p + +-k` to be a multiple of `q`, where `k = r * (q / s)`.  Since `p` and `q` are coprime,
+// `p` has an inverse modulo `q`, and we can solve for `x`.
+template <typename M, typename B>
+constexpr Congruence values_where_value_times_ratio_plus_offset_is_integer(M, B) {
+    static_assert(IsRational<M>::value, "Internal library error: expected rational M");
+    static_assert(IsRational<B>::value, "Internal library error: expected rational B");
+    static_assert(IsInteger<MagQuotient<Denominator<M>, Denominator<B>>>::value,
+                  "Internal library error: denominator of B must divide denominator of M");
+
+    const uint64_t p = get_value<uint64_t>(Abs<Numerator<M>>{});
+    const uint64_t q = get_value<uint64_t>(Denominator<M>{});
+    const uint64_t r = get_value<uint64_t>(Abs<Numerator<B>>{});
+    const uint64_t s = get_value<uint64_t>(Denominator<B>{});
+
+    const uint64_t k = mul_mod(r % q, (q / s) % q, q);
+    const uint64_t c = mul_mod(k, inverse_mod(p, q), q);
+
+    // If the signs are the same, we need `x * p == -k`; otherwise, `x * p == k`.
+    const bool are_signs_same = (IsPositive<M>::value == IsPositive<B>::value);
+    return Congruence{q, are_signs_same ? sub_mod(0u, c, q) : c};
+}
+
+// `x mod n`, in `[0, n)`.  (C++'s `%` gives a negative result for negative `x`.)
+template <typename T>
+AU_DEVICE_FUNC constexpr uint64_t nonnegative_remainder(const T &x, uint64_t n, IfUnsigned) {
+    return static_cast<uint64_t>(x) % n;
+}
+template <typename T>
+AU_DEVICE_FUNC constexpr uint64_t nonnegative_remainder(const T &x, uint64_t n, IfSigned) {
+    // For negative `x`, we negate `x + 1` rather than `x`, so that we can't overflow.
+    return (x < T{0}) ? (n - 1u - static_cast<uint64_t>(-(x + T{1})) % n)
+                      : (static_cast<uint64_t>(x) % n);
+}
+
+template <typename T, typename M, typename B>
+struct ValueTimesRatioPlusOffsetIsNotIntegerImplForInt {
+    static AU_DEVICE_FUNC constexpr bool would_value_truncate(const T &value) {
+        constexpr auto NON_TRUNCATING_VALUES =
+            values_where_value_times_ratio_plus_offset_is_integer(M{}, B{});
+        return nonnegative_remainder(value, NON_TRUNCATING_VALUES.modulus, SignednessTag<T>{}) !=
+               NON_TRUNCATING_VALUES.residue;
+    }
+};
+
+template <typename T, typename M, typename B>
+struct ValueTimesRatioPlusOffsetIsNotIntegerImplForFloat {
+    static AU_DEVICE_FUNC constexpr bool would_value_truncate(const T &value) {
+        const auto result =
+            MultiplyFloatByRatio<T, M>::apply_to(value) + get_value<RealPart<T>>(B{});
+        return std::trunc(result) != result;
+    }
+};
+
+template <typename T, typename M, typename B>
+struct ValueTimesRatioPlusOffsetIsNotIntegerImpl
+    : std::conditional_t<std::is_integral<T>::value,
+                         ValueTimesRatioPlusOffsetIsNotIntegerImplForInt<T, M, B>,
+                         ValueTimesRatioPlusOffsetIsNotIntegerImplForFloat<T, M, B>> {
+    static_assert(std::is_arithmetic<T>::value,
+                  "Internal library error: this risk should only be produced for arithmetic types");
+};
 
 }  // namespace auimpl
 }  // namespace au

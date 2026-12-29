@@ -889,6 +889,7 @@ cc_library(
     deps = [
         ":abstract_operations",
         ":config",
+        ":utility",
         ":zero",
     ],
 )
