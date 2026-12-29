@@ -21,6 +21,7 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+using ::au::au_literals::operator""_mag;
 using ::testing::Eq;
 using ::testing::IsFalse;
 using ::testing::IsTrue;
@@ -442,8 +443,7 @@ TEST(ValuesWhereValueTimesRatioPlusOffsetIsInteger, GivesResidueModuloDenominato
 
 TEST(WouldValueTruncate, ValueTimesRatioPlusOffsetMatchesExactArithmeticForSmallTypes) {
     // Milli-Kelvins to Celsius: `x / 1000 - 273.15`.
-    expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int16_t>(mag<1>() / mag<1'000>(),
-                                                                        -273.15_mag);
+    expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int16_t>(0.001_mag, -273.15_mag);
 
     expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int8_t>(mag<1>() / mag<2>(),
                                                                        mag<3>() / mag<2>());
@@ -475,8 +475,7 @@ TEST(WouldValueTruncate, ValueTimesRatioPlusOffsetMatchesExactArithmeticForLarge
     expect_affine_risk_matches_exact_arithmetic<int32_t>(
         mag<5>() / mag<12>(), -mag<7>() / mag<4>(), -100'000, 100'000);
 
-    expect_affine_risk_matches_exact_arithmetic<uint64_t>(
-        mag<1>() / mag<1'000>(), -mag<5'463>() / mag<20>(), 0u, 1'000'000u);
+    expect_affine_risk_matches_exact_arithmetic<uint64_t>(0.001_mag, -273.15_mag, 0u, 1'000'000u);
 }
 
 TEST(WouldValueTruncate, ValueTimesRatioPlusOffsetHandlesExtremeValues) {
