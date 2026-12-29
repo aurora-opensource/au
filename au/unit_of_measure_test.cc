@@ -800,6 +800,13 @@ TEST(CommonPointUnit, HasMinimumOrigin) {
                 Eq(ZERO));
 }
 
+TEST(CommonPointUnit, HandlesOriginDisplacementQuantityEquivalentToInputUnit) {
+    // The origin displacement here is exactly 1 K, so its ad hoc unit must still be orderable
+    // against `Kelvins`.
+    EXPECT_THAT((CommonPointUnit<Kelvins, OneKelvinOriginKelvins>{}),
+                PointEquivalentToUnit(Kelvins{}));
+}
+
 TEST(CommonPointUnit, TakesOriginMagnitudeIntoAccount) {
     using CommonByQuantity = CommonUnit<Kelvins, Celsius>;
     using CommonByPoint = CommonPointUnit<Kelvins, Celsius>;
