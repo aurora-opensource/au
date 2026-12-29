@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-84-g94970c37
+// Version identifier: 0.6.0-base-85-g5fbd7638
 // <iostream> support: INCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -6385,6 +6385,9 @@ struct CoarseUnitOrdering<CommonUnitPack<Us...>> : std::integral_constant<int, 6
 
 template <typename... Us>
 struct CoarseUnitOrdering<CommonPointUnitPack<Us...>> : std::integral_constant<int, 7> {};
+
+template <typename U1, typename U2>
+struct CoarseUnitOrdering<OriginDisplacementUnit<U1, U2>> : std::integral_constant<int, 8> {};
 
 template <typename A, typename B>
 struct OrderByUnitOrderTiebreaker
