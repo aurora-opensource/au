@@ -443,7 +443,7 @@ TEST(ValuesWhereValueTimesRatioPlusOffsetIsInteger, GivesResidueModuloDenominato
 TEST(WouldValueTruncate, ValueTimesRatioPlusOffsetMatchesExactArithmeticForSmallTypes) {
     // Milli-Kelvins to Celsius: `x / 1000 - 273.15`.
     expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int16_t>(mag<1>() / mag<1'000>(),
-                                                                        -mag<5'463>() / mag<20>());
+                                                                        -273.15_mag);
 
     expect_affine_risk_matches_exact_arithmetic_for_all_inputs<int8_t>(mag<1>() / mag<2>(),
                                                                        mag<3>() / mag<2>());
