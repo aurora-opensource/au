@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-89-ga40f2423
+// Version identifier: 0.6.0-base-90-gd249d8c6
 // <iostream> support: EXCLUDED
 // <format> support: INCLUDED
 // List of included units:
@@ -8545,6 +8545,26 @@ struct UpdateRiskImpl<MultiplyTypeBy<T, K>, ValueIsNot<RealPart<T>, V>>
 template <typename T, typename K, typename V>
 struct UpdateRiskImpl<DivideTypeByInteger<T, K>, ValueIsNot<RealPart<T>, V>>
     : ReduceValueIsNotImpl<RealPart<T>, MagProduct<V, K>> {};
+
+//
+// `UpdateRisk` through `AddToType<T, C>`.
+//
+
+// Risks that don't depend on the value (no risk, every value truncates, or can't assess) pass
+// through unchanged.
+template <template <class> class Risk, typename T, typename C>
+struct UpdateRiskImpl<AddToType<T, C>, Risk<RealPart<T>>> : stdx::type_identity<Risk<RealPart<T>>> {
+};
+
+// `x + C != 0` means `x != -C`.
+template <typename T, typename C>
+struct UpdateRiskImpl<AddToType<T, C>, ValueIsNotZero<RealPart<T>>>
+    : ReduceValueIsNotImpl<RealPart<T>, decltype(-C{})> {};
+
+// `x + C != V` means `x != V - C`.  (If that's `Zero`, the reduce helper gives `ValueIsNotZero`.)
+template <typename T, typename C, typename V>
+struct UpdateRiskImpl<AddToType<T, C>, ValueIsNot<RealPart<T>, V>>
+    : ReduceValueIsNotImpl<RealPart<T>, MagSum<V, decltype(-C{})>> {};
 
 //
 // `BiggestRiskImpl<Risk1, Risk2>` is a helper that computes the "biggest" risk between two risks.
