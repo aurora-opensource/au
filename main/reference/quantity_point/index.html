@@ -2539,6 +2539,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#numeric-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        std::numeric_limits specialization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#are-quantity-point-types-equivalent" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3705,6 +3716,15 @@ unit type.</p>
 <code>std::common_type</code> specializations are
 <a href="https://en.cppreference.com/w/cpp/language/sfinae">SFINAE</a>-friendly: improper combinations will
 simply not be present, rather than producing a hard error.</p>
+<h3 id="numeric-limits"><code>std::numeric_limits</code> specialization<a class="headerlink" href="#numeric-limits" title="Permanent link">&para;</a></h3>
+<p>For any <code>QuantityPoint&lt;UnitT, Rep&gt;</code>, we provide a specialization of <code>std::numeric_limits</code> that
+simply delegates to <code>std::numeric_limits&lt;Rep&gt;</code>, exactly as we do <a href="../math/#stdnumeric_limits-specializations">for
+<code>Quantity</code></a>.  For example,
+<code>std::numeric_limits&lt;QuantityPoint&lt;Meters, int&gt;&gt;::max()</code> is exactly equal to
+<code>meters_pt(std::numeric_limits&lt;int&gt;::max())</code>.</p>
+<p>The same warning applies as for <code>Quantity</code>: these limits are best used with a <strong>single</strong>
+<code>QuantityPoint</code> type.  Comparing them against points with different units (or different origins)
+will compile, but may overflow when converting to the common type.</p>
 <h3 id="are-quantity-point-types-equivalent">AreQuantityPointTypesEquivalent<a class="headerlink" href="#are-quantity-point-types-equivalent" title="Permanent link">&para;</a></h3>
 <p><strong>Result:</strong> Indicates whether two <code>QuantityPoint</code> types are equivalent.  Equivalent types may be
 freely converted to each other, and no arithmetic operations will be performed in doing so.</p>

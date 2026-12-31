@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-88-gb6b1ef08
+// Version identifier: 0.6.0-base-89-ga40f2423
 // <iostream> support: INCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -12152,6 +12152,160 @@ struct QuantityPointFormatter : QuantityFormatter<U, R, Formatter> {
 };
 
 }  // namespace au
+
+namespace std {
+/// `numeric_limits` specialization for `QuantityPoint`.  The default implementation default
+/// constructs the scalar, which would return the obviously-wrong value of 0 for max().
+///
+/// This lives in the same file as `QuantityPoint` itself, so that no translation unit can ever see
+/// `QuantityPoint` without also seeing this specialization (which would be an ODR violation risk).
+///
+/// Source for rule: https://en.cppreference.com/w/cpp/language/extending_std
+/// List of members: https://en.cppreference.com/w/cpp/types/numeric_limits
+template <typename U, typename R>
+struct numeric_limits<au::QuantityPoint<U, R>> {
+    static constexpr bool is_specialized = true;
+    static constexpr bool is_integer = numeric_limits<R>::is_integer;
+    static constexpr bool is_signed = numeric_limits<R>::is_signed;
+    static constexpr bool is_exact = numeric_limits<R>::is_exact;
+    static constexpr bool has_infinity = numeric_limits<R>::has_infinity;
+    static constexpr bool has_quiet_NaN = numeric_limits<R>::has_quiet_NaN;
+    static constexpr bool has_signaling_NaN = numeric_limits<R>::has_signaling_NaN;
+    static constexpr bool has_denorm = numeric_limits<R>::has_denorm;
+    static constexpr bool has_denorm_loss = numeric_limits<R>::has_denorm_loss;
+    static constexpr float_round_style round_style = numeric_limits<R>::round_style;
+    static constexpr bool is_iec559 = numeric_limits<R>::is_iec559;
+    static constexpr bool is_bounded = numeric_limits<R>::is_bounded;
+    static constexpr bool is_modulo = numeric_limits<R>::is_modulo;
+    static constexpr int digits = numeric_limits<R>::digits;
+    static constexpr int digits10 = numeric_limits<R>::digits10;
+    static constexpr int max_digits10 = numeric_limits<R>::max_digits10;
+    static constexpr int radix = numeric_limits<R>::radix;
+    static constexpr int min_exponent = numeric_limits<R>::min_exponent;
+    static constexpr int min_exponent10 = numeric_limits<R>::min_exponent10;
+    static constexpr int max_exponent = numeric_limits<R>::max_exponent;
+    static constexpr int max_exponent10 = numeric_limits<R>::max_exponent10;
+    static constexpr bool traps = numeric_limits<R>::traps;
+    static constexpr bool tinyness_before = numeric_limits<R>::tinyness_before;
+
+    static constexpr au::QuantityPoint<U, R> max() {
+        return au::make_quantity_point<U>(std::numeric_limits<R>::max());
+    }
+
+    static constexpr au::QuantityPoint<U, R> lowest() {
+        return au::make_quantity_point<U>(std::numeric_limits<R>::lowest());
+    }
+
+    static constexpr au::QuantityPoint<U, R> min() {
+        return au::make_quantity_point<U>(std::numeric_limits<R>::min());
+    }
+
+    static constexpr au::QuantityPoint<U, R> epsilon() {
+        return au::make_quantity_point<U>(std::numeric_limits<R>::epsilon());
+    }
+
+    static constexpr au::QuantityPoint<U, R> round_error() {
+        return au::make_quantity_point<U>(std::numeric_limits<R>::round_error());
+    }
+
+    static constexpr au::QuantityPoint<U, R> infinity() {
+        return au::make_quantity_point<U>(std::numeric_limits<R>::infinity());
+    }
+
+    static constexpr au::QuantityPoint<U, R> quiet_NaN() {
+        return au::make_quantity_point<U>(std::numeric_limits<R>::quiet_NaN());
+    }
+
+    static constexpr au::QuantityPoint<U, R> signaling_NaN() {
+        return au::make_quantity_point<U>(std::numeric_limits<R>::signaling_NaN());
+    }
+
+    static constexpr au::QuantityPoint<U, R> denorm_min() {
+        return au::make_quantity_point<U>(std::numeric_limits<R>::denorm_min());
+    }
+};
+
+// Specialize for cv-qualified QuantityPoint types by inheriting from bare QuantityPoint
+// implementation.
+template <typename U, typename R>
+struct numeric_limits<const au::QuantityPoint<U, R>> : numeric_limits<au::QuantityPoint<U, R>> {};
+template <typename U, typename R>
+struct numeric_limits<volatile au::QuantityPoint<U, R>> : numeric_limits<au::QuantityPoint<U, R>> {
+};
+template <typename U, typename R>
+struct numeric_limits<const volatile au::QuantityPoint<U, R>>
+    : numeric_limits<au::QuantityPoint<U, R>> {};
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::is_specialized;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::is_integer;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::is_signed;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::is_exact;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::has_infinity;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::has_quiet_NaN;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::has_signaling_NaN;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::has_denorm;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::has_denorm_loss;
+
+template <typename U, typename R>
+constexpr float_round_style numeric_limits<au::QuantityPoint<U, R>>::round_style;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::is_iec559;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::is_bounded;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::is_modulo;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::QuantityPoint<U, R>>::digits;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::QuantityPoint<U, R>>::digits10;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::QuantityPoint<U, R>>::max_digits10;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::QuantityPoint<U, R>>::radix;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::QuantityPoint<U, R>>::min_exponent;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::QuantityPoint<U, R>>::min_exponent10;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::QuantityPoint<U, R>>::max_exponent;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::QuantityPoint<U, R>>::max_exponent10;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::traps;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::QuantityPoint<U, R>>::tinyness_before;
+
+}  // namespace std
 
 // Keep corresponding `_fwd.hh` file on top.
 
