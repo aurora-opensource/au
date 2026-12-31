@@ -665,4 +665,129 @@ TEST(QuantityPointMaker, CanScaleByMagnitude) {
 TEST(QuantityPointMaker, CanScaleByMagnitudeOnTheLeft) {
     StaticAssertTypeEq<decltype(mag<5>() * kelvins_pt), decltype(kelvins_pt * mag<5>())>();
 }
+
+template <typename U, typename R>
+struct NumericLimitsForQuantityPoint {
+    using P = QuantityPoint<U, R>;
+
+    // To validly extend std::numeric_limits<T>, we must define all members declared static
+    // constexpr in the primary template.
+    //
+    // Source for rule: https://en.cppreference.com/w/cpp/language/extending_std
+    // List of members: https://en.cppreference.com/w/cpp/types/numeric_limits
+    static void parity() {
+        EXPECT_THAT(std::numeric_limits<P>::is_specialized, IsTrue());
+
+        EXPECT_THAT(std::numeric_limits<P>::is_signed, Eq(std::numeric_limits<R>::is_signed));
+        EXPECT_THAT(std::numeric_limits<P>::is_integer, Eq(std::numeric_limits<R>::is_integer));
+        EXPECT_THAT(std::numeric_limits<P>::is_exact, Eq(std::numeric_limits<R>::is_exact));
+        EXPECT_THAT(std::numeric_limits<P>::has_infinity, Eq(std::numeric_limits<R>::has_infinity));
+        EXPECT_THAT(std::numeric_limits<P>::has_quiet_NaN,
+                    Eq(std::numeric_limits<R>::has_quiet_NaN));
+        EXPECT_THAT(std::numeric_limits<P>::has_signaling_NaN,
+                    Eq(std::numeric_limits<R>::has_signaling_NaN));
+        EXPECT_THAT(std::numeric_limits<P>::has_denorm, Eq(std::numeric_limits<R>::has_denorm));
+        EXPECT_THAT(std::numeric_limits<P>::has_denorm_loss,
+                    Eq(std::numeric_limits<R>::has_denorm_loss));
+        EXPECT_THAT(std::numeric_limits<P>::round_style, Eq(std::numeric_limits<R>::round_style));
+        EXPECT_THAT(std::numeric_limits<P>::is_iec559, Eq(std::numeric_limits<R>::is_iec559));
+        EXPECT_THAT(std::numeric_limits<P>::is_bounded, Eq(std::numeric_limits<R>::is_bounded));
+        EXPECT_THAT(std::numeric_limits<P>::is_modulo, Eq(std::numeric_limits<R>::is_modulo));
+        EXPECT_THAT(std::numeric_limits<P>::digits, Eq(std::numeric_limits<R>::digits));
+        EXPECT_THAT(std::numeric_limits<P>::digits10, Eq(std::numeric_limits<R>::digits10));
+        EXPECT_THAT(std::numeric_limits<P>::max_digits10, Eq(std::numeric_limits<R>::max_digits10));
+        EXPECT_THAT(std::numeric_limits<P>::radix, Eq(std::numeric_limits<R>::radix));
+        EXPECT_THAT(std::numeric_limits<P>::min_exponent, Eq(std::numeric_limits<R>::min_exponent));
+        EXPECT_THAT(std::numeric_limits<P>::min_exponent10,
+                    Eq(std::numeric_limits<R>::min_exponent10));
+        EXPECT_THAT(std::numeric_limits<P>::max_exponent, Eq(std::numeric_limits<R>::max_exponent));
+        EXPECT_THAT(std::numeric_limits<P>::max_exponent10,
+                    Eq(std::numeric_limits<R>::max_exponent10));
+        EXPECT_THAT(std::numeric_limits<P>::traps, Eq(std::numeric_limits<R>::traps));
+        EXPECT_THAT(std::numeric_limits<P>::tinyness_before,
+                    Eq(std::numeric_limits<R>::tinyness_before));
+    }
+};
+
+TEST(NumericLimits, MemberVariablesSetCorrectlyForQuantityPointSpecializationInt) {
+    NumericLimitsForQuantityPoint<Meters, int>::parity();
+}
+
+TEST(NumericLimits, MemberVariablesSetCorrectlyForQuantityPointSpecializationUint32T) {
+    NumericLimitsForQuantityPoint<Kelvins, uint32_t>::parity();
+}
+
+TEST(NumericLimits, MemberVariablesSetCorrectlyForQuantityPointSpecializationFloat) {
+    NumericLimitsForQuantityPoint<Celsius, float>::parity();
+}
+
+TEST(NumericLimits, ProvidesLimitsForQuantityPoint) {
+    using nl1 = std::numeric_limits<QuantityPoint<Meters, int>>;
+    EXPECT_THAT(nl1::max(), Eq(meters_pt(std::numeric_limits<int>::max())));
+    EXPECT_THAT(nl1::lowest(), Eq(meters_pt(std::numeric_limits<int>::lowest())));
+    EXPECT_THAT(nl1::min(), Eq(meters_pt(std::numeric_limits<int>::min())));
+    EXPECT_THAT(nl1::epsilon(), Eq(meters_pt(std::numeric_limits<int>::epsilon())));
+    EXPECT_THAT(nl1::round_error(), Eq(meters_pt(std::numeric_limits<int>::round_error())));
+    EXPECT_THAT(nl1::infinity(), Eq(meters_pt(std::numeric_limits<int>::infinity())));
+    EXPECT_THAT(nl1::denorm_min(), Eq(meters_pt(std::numeric_limits<int>::denorm_min())));
+
+    using nl2 = std::numeric_limits<QuantityPoint<Celsius, float>>;
+    EXPECT_THAT(nl2::max(), Eq(celsius_pt(std::numeric_limits<float>::max())));
+    EXPECT_THAT(nl2::lowest(), Eq(celsius_pt(std::numeric_limits<float>::lowest())));
+    EXPECT_THAT(nl2::min(), Eq(celsius_pt(std::numeric_limits<float>::min())));
+    EXPECT_THAT(nl2::epsilon(), Eq(celsius_pt(std::numeric_limits<float>::epsilon())));
+    EXPECT_THAT(nl2::round_error(), Eq(celsius_pt(std::numeric_limits<float>::round_error())));
+    EXPECT_THAT(nl2::infinity(), Eq(celsius_pt(std::numeric_limits<float>::infinity())));
+    EXPECT_THAT(nl2::denorm_min(), Eq(celsius_pt(std::numeric_limits<float>::denorm_min())));
+
+    // `quiet_NaN` and `signaling_NaN` are hard to test with `Eq`, because NaN != NaN.
+}
+
+TEST(NumericLimits, InsensitiveToCvQualificationForQuantityPoint) {
+    using P = QuantityPoint<Celsius, float>;
+
+    EXPECT_THAT(std::numeric_limits<P>::max(), Eq(std::numeric_limits<const P>::max()));
+    EXPECT_THAT(std::numeric_limits<P>::max(), Eq(std::numeric_limits<volatile P>::max()));
+    EXPECT_THAT(std::numeric_limits<P>::max(), Eq(std::numeric_limits<const volatile P>::max()));
+
+    EXPECT_THAT(std::numeric_limits<P>::lowest(), Eq(std::numeric_limits<const P>::lowest()));
+    EXPECT_THAT(std::numeric_limits<P>::lowest(), Eq(std::numeric_limits<volatile P>::lowest()));
+    EXPECT_THAT(std::numeric_limits<P>::lowest(),
+                Eq(std::numeric_limits<const volatile P>::lowest()));
+
+    EXPECT_THAT(std::numeric_limits<P>::min(), Eq(std::numeric_limits<const P>::min()));
+    EXPECT_THAT(std::numeric_limits<P>::min(), Eq(std::numeric_limits<volatile P>::min()));
+    EXPECT_THAT(std::numeric_limits<P>::min(), Eq(std::numeric_limits<const volatile P>::min()));
+
+    EXPECT_THAT(std::numeric_limits<P>::epsilon(), Eq(std::numeric_limits<const P>::epsilon()));
+    EXPECT_THAT(std::numeric_limits<P>::epsilon(), Eq(std::numeric_limits<volatile P>::epsilon()));
+    EXPECT_THAT(std::numeric_limits<P>::epsilon(),
+                Eq(std::numeric_limits<const volatile P>::epsilon()));
+
+    EXPECT_THAT(std::numeric_limits<P>::round_error(),
+                Eq(std::numeric_limits<const P>::round_error()));
+    EXPECT_THAT(std::numeric_limits<P>::round_error(),
+                Eq(std::numeric_limits<volatile P>::round_error()));
+    EXPECT_THAT(std::numeric_limits<P>::round_error(),
+                Eq(std::numeric_limits<const volatile P>::round_error()));
+
+    EXPECT_THAT(std::numeric_limits<P>::infinity(), Eq(std::numeric_limits<const P>::infinity()));
+    EXPECT_THAT(std::numeric_limits<P>::infinity(),
+                Eq(std::numeric_limits<volatile P>::infinity()));
+    EXPECT_THAT(std::numeric_limits<P>::infinity(),
+                Eq(std::numeric_limits<const volatile P>::infinity()));
+
+    EXPECT_THAT(std::numeric_limits<P>::denorm_min(),
+                Eq(std::numeric_limits<const P>::denorm_min()));
+    EXPECT_THAT(std::numeric_limits<P>::denorm_min(),
+                Eq(std::numeric_limits<volatile P>::denorm_min()));
+    EXPECT_THAT(std::numeric_limits<P>::denorm_min(),
+                Eq(std::numeric_limits<const volatile P>::denorm_min()));
+}
+
+TEST(NumericLimits, UsableInConstantExpressionsForQuantityPoint) {
+    constexpr auto p = std::numeric_limits<QuantityPoint<Meters, int>>::max();
+    static_assert(p == meters_pt(std::numeric_limits<int>::max()), "");
+}
+
 }  // namespace au

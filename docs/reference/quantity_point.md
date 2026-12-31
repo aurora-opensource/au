@@ -509,6 +509,18 @@ As [required by the standard](https://en.cppreference.com/w/cpp/types/common_typ
 [SFINAE](https://en.cppreference.com/w/cpp/language/sfinae)-friendly: improper combinations will
 simply not be present, rather than producing a hard error.
 
+### `std::numeric_limits` specialization {#numeric-limits}
+
+For any `QuantityPoint<UnitT, Rep>`, we provide a specialization of `std::numeric_limits` that
+simply delegates to `std::numeric_limits<Rep>`, exactly as we do [for
+`Quantity`](./math.md#stdnumeric_limits-specializations).  For example,
+`std::numeric_limits<QuantityPoint<Meters, int>>::max()` is exactly equal to
+`meters_pt(std::numeric_limits<int>::max())`.
+
+The same warning applies as for `Quantity`: these limits are best used with a **single**
+`QuantityPoint` type.  Comparing them against points with different units (or different origins)
+will compile, but may overflow when converting to the common type.
+
 ### AreQuantityPointTypesEquivalent {#are-quantity-point-types-equivalent}
 
 **Result:** Indicates whether two `QuantityPoint` types are equivalent.  Equivalent types may be
