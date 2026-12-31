@@ -243,6 +243,45 @@ TEST(TruncationRiskFor, DivideIntByTooBigIntGivesValuesIsNotZero) {
 }
 
 //
+// `AddToType` section:
+//
+
+TEST(TruncationRiskFor, AddIntegerToIntegralNeverTruncates) {
+    StaticAssertTypeEq<TruncationRiskFor<AddToType<int32_t, decltype(mag<3>())>>,
+                       NoTruncationRisk<int32_t>>();
+
+    StaticAssertTypeEq<TruncationRiskFor<AddToType<uint32_t, decltype(-mag<300>())>>,
+                       NoTruncationRisk<uint32_t>>();
+}
+
+TEST(TruncationRiskFor, AddAnythingToFloatNeverTruncates) {
+    StaticAssertTypeEq<TruncationRiskFor<AddToType<float, decltype(mag<1>() / mag<2>())>>,
+                       NoTruncationRisk<float>>();
+
+    StaticAssertTypeEq<TruncationRiskFor<AddToType<double, decltype(-PI)>>,
+                       NoTruncationRisk<double>>();
+
+    StaticAssertTypeEq<TruncationRiskFor<AddToType<double, decltype(mag<273>())>>,
+                       NoTruncationRisk<double>>();
+}
+
+TEST(TruncationRiskFor, AddIntegerToNonArithmeticNeverTruncates) {
+    StaticAssertTypeEq<TruncationRiskFor<AddToType<NonArithmetic, decltype(mag<3>())>>,
+                       NoTruncationRisk<NonArithmetic>>();
+}
+
+TEST(TruncationRiskFor, AddNonIntegerToNonArithmeticCannotBeAssessed) {
+    StaticAssertTypeEq<TruncationRiskFor<AddToType<NonArithmetic, decltype(mag<1>() / mag<2>())>>,
+                       CannotAssessTruncationRiskFor<NonArithmetic>>();
+}
+
+TEST(TruncationRiskFor, UsesScalarTypeToAssessRiskOfAdd) {
+    StaticAssertTypeEq<
+        TruncationRiskFor<AddToType<std::complex<float>, decltype(mag<1>() / mag<2>())>>,
+        NoTruncationRisk<float>>();
+}
+
+//
 // `OpSequence` section:
 //
 
