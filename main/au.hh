@@ -26,7 +26,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-90-gd249d8c6
+// Version identifier: 0.6.0-base-91-g394bbc7f
 // <iostream> support: INCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -8560,6 +8560,21 @@ struct UpdateRiskImpl<AddToType<T, C>, Risk<RealPart<T>>> : stdx::type_identity<
 template <typename T, typename C>
 struct UpdateRiskImpl<AddToType<T, C>, ValueIsNotZero<RealPart<T>>>
     : ReduceValueIsNotImpl<RealPart<T>, decltype(-C{})> {};
+
+// `(x + C) * M` is `x * M + (C * M)`.
+template <typename T, typename C, typename M>
+struct UpdateRiskImpl<AddToType<T, C>, ValueTimesRatioIsNotInteger<RealPart<T>, M>>
+    : ReduceValueTimesRatioPlusOffsetIsNotIntegerImpl<RealPart<T>, M, MagProduct<C, M>> {};
+
+// `(x + C) * M + B` is `x * M + (C * M + B)`.
+//
+// `MagSum` produces a compiler error if it can't compute the sum (say, a rational plus an
+// irrational).  That's better than `CannotAssessTruncationRiskFor`, whose runtime check would
+// flag every value.  If the offsets cancel, the sum is `Zero`, which the reduce helper handles.
+template <typename T, typename C, typename M, typename B>
+struct UpdateRiskImpl<AddToType<T, C>, ValueTimesRatioPlusOffsetIsNotInteger<RealPart<T>, M, B>>
+    : ReduceValueTimesRatioPlusOffsetIsNotIntegerImpl<RealPart<T>, M, MagSum<MagProduct<C, M>, B>> {
+};
 
 // `x + C != V` means `x != V - C`.  (If that's `Zero`, the reduce helper gives `ValueIsNotZero`.)
 template <typename T, typename C, typename V>
