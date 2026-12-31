@@ -25,7 +25,7 @@
 #include <type_traits>
 #include <utility>
 
-// Version identifier: 0.6.0-base-87-g17a7a2a5
+// Version identifier: 0.6.0-base-88-gb6b1ef08
 // <iostream> support: EXCLUDED
 // <format> support: EXCLUDED
 // List of included units:
@@ -10817,6 +10817,161 @@ namespace std {
 template <typename U1, typename U2, typename R1, typename R2>
 struct common_type<au::Quantity<U1, R1>, au::Quantity<U2, R2>>
     : au::CommonQuantity<au::Quantity<U1, R1>, au::Quantity<U2, R2>> {};
+
+/// `numeric_limits` specialization.  The default implementation default constructs the scalar,
+/// which would return the obviously-wrong value of 0 for max().
+///
+/// Per the standard, we are allowed to specialize this for our own types, and are also not required
+/// to define every possible field. This is nice because it means that we will get compile errors
+/// for unsupported operations (instead of having them silently fail, which is the default)
+///
+/// Source: https://stackoverflow.com/a/16519653
+template <typename U, typename R>
+struct numeric_limits<au::Quantity<U, R>> {
+    // To validily extent std::numeric_limits<T>, we must define all members declared static
+    // constexpr in the primary template, in such a way that they are usable as integral constant
+    // expressions.
+    //
+    // Source for rule: https://en.cppreference.com/w/cpp/language/extending_std
+    // List of members: https://en.cppreference.com/w/cpp/types/numeric_limits
+    static constexpr bool is_specialized = true;
+    static constexpr bool is_integer = numeric_limits<R>::is_integer;
+    static constexpr bool is_signed = numeric_limits<R>::is_signed;
+    static constexpr bool is_exact = numeric_limits<R>::is_exact;
+    static constexpr bool has_infinity = numeric_limits<R>::has_infinity;
+    static constexpr bool has_quiet_NaN = numeric_limits<R>::has_quiet_NaN;
+    static constexpr bool has_signaling_NaN = numeric_limits<R>::has_signaling_NaN;
+    static constexpr bool has_denorm = numeric_limits<R>::has_denorm;
+    static constexpr bool has_denorm_loss = numeric_limits<R>::has_denorm_loss;
+    static constexpr float_round_style round_style = numeric_limits<R>::round_style;
+    static constexpr bool is_iec559 = numeric_limits<R>::is_iec559;
+    static constexpr bool is_bounded = numeric_limits<R>::is_bounded;
+    static constexpr bool is_modulo = numeric_limits<R>::is_modulo;
+    static constexpr int digits = numeric_limits<R>::digits;
+    static constexpr int digits10 = numeric_limits<R>::digits10;
+    static constexpr int max_digits10 = numeric_limits<R>::max_digits10;
+    static constexpr int radix = numeric_limits<R>::radix;
+    static constexpr int min_exponent = numeric_limits<R>::min_exponent;
+    static constexpr int min_exponent10 = numeric_limits<R>::min_exponent10;
+    static constexpr int max_exponent = numeric_limits<R>::max_exponent;
+    static constexpr int max_exponent10 = numeric_limits<R>::max_exponent10;
+    static constexpr bool traps = numeric_limits<R>::traps;
+    static constexpr bool tinyness_before = numeric_limits<R>::tinyness_before;
+
+    static constexpr au::Quantity<U, R> max() {
+        return au::make_quantity<U>(std::numeric_limits<R>::max());
+    }
+
+    static constexpr au::Quantity<U, R> lowest() {
+        return au::make_quantity<U>(std::numeric_limits<R>::lowest());
+    }
+
+    static constexpr au::Quantity<U, R> min() {
+        return au::make_quantity<U>(std::numeric_limits<R>::min());
+    }
+
+    static constexpr au::Quantity<U, R> epsilon() {
+        return au::make_quantity<U>(std::numeric_limits<R>::epsilon());
+    }
+
+    static constexpr au::Quantity<U, R> round_error() {
+        return au::make_quantity<U>(std::numeric_limits<R>::round_error());
+    }
+
+    static constexpr au::Quantity<U, R> infinity() {
+        return au::make_quantity<U>(std::numeric_limits<R>::infinity());
+    }
+
+    static constexpr au::Quantity<U, R> quiet_NaN() {
+        return au::make_quantity<U>(std::numeric_limits<R>::quiet_NaN());
+    }
+
+    static constexpr au::Quantity<U, R> signaling_NaN() {
+        return au::make_quantity<U>(std::numeric_limits<R>::signaling_NaN());
+    }
+
+    static constexpr au::Quantity<U, R> denorm_min() {
+        return au::make_quantity<U>(std::numeric_limits<R>::denorm_min());
+    }
+};
+
+// Specialize for cv-qualified Quantity types by inheriting from bare Quantity implementation.
+template <typename U, typename R>
+struct numeric_limits<const au::Quantity<U, R>> : numeric_limits<au::Quantity<U, R>> {};
+template <typename U, typename R>
+struct numeric_limits<volatile au::Quantity<U, R>> : numeric_limits<au::Quantity<U, R>> {};
+template <typename U, typename R>
+struct numeric_limits<const volatile au::Quantity<U, R>> : numeric_limits<au::Quantity<U, R>> {};
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::is_specialized;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::is_integer;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::is_signed;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::is_exact;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::has_infinity;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::has_quiet_NaN;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::has_signaling_NaN;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::has_denorm;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::has_denorm_loss;
+
+template <typename U, typename R>
+constexpr float_round_style numeric_limits<au::Quantity<U, R>>::round_style;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::is_iec559;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::is_bounded;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::is_modulo;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::Quantity<U, R>>::digits;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::Quantity<U, R>>::digits10;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::Quantity<U, R>>::max_digits10;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::Quantity<U, R>>::radix;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::Quantity<U, R>>::min_exponent;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::Quantity<U, R>>::min_exponent10;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::Quantity<U, R>>::max_exponent;
+
+template <typename U, typename R>
+constexpr int numeric_limits<au::Quantity<U, R>>::max_exponent10;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::traps;
+
+template <typename U, typename R>
+constexpr bool numeric_limits<au::Quantity<U, R>>::tinyness_before;
+
 }  // namespace std
 
 
@@ -15477,163 +15632,6 @@ AU_DEVICE_FUNC auto tan(Constant<U> c) {
 }
 
 }  // namespace au
-
-namespace std {
-/// `numeric_limits` specialization.  The default implementation default constructs the scalar,
-/// which would return the obviously-wrong value of 0 for max().
-///
-/// Per the standard, we are allowed to specialize this for our own types, and are also not required
-/// to define every possible field. This is nice because it means that we will get compile errors
-/// for unsupported operations (instead of having them silently fail, which is the default)
-///
-/// Source: https://stackoverflow.com/a/16519653
-template <typename U, typename R>
-struct numeric_limits<au::Quantity<U, R>> {
-    // To validily extent std::numeric_limits<T>, we must define all members declared static
-    // constexpr in the primary template, in such a way that they are usable as integral constant
-    // expressions.
-    //
-    // Source for rule: https://en.cppreference.com/w/cpp/language/extending_std
-    // List of members: https://en.cppreference.com/w/cpp/types/numeric_limits
-    static constexpr bool is_specialized = true;
-    static constexpr bool is_integer = numeric_limits<R>::is_integer;
-    static constexpr bool is_signed = numeric_limits<R>::is_signed;
-    static constexpr bool is_exact = numeric_limits<R>::is_exact;
-    static constexpr bool has_infinity = numeric_limits<R>::has_infinity;
-    static constexpr bool has_quiet_NaN = numeric_limits<R>::has_quiet_NaN;
-    static constexpr bool has_signaling_NaN = numeric_limits<R>::has_signaling_NaN;
-    static constexpr bool has_denorm = numeric_limits<R>::has_denorm;
-    static constexpr bool has_denorm_loss = numeric_limits<R>::has_denorm_loss;
-    static constexpr float_round_style round_style = numeric_limits<R>::round_style;
-    static constexpr bool is_iec559 = numeric_limits<R>::is_iec559;
-    static constexpr bool is_bounded = numeric_limits<R>::is_bounded;
-    static constexpr bool is_modulo = numeric_limits<R>::is_modulo;
-    static constexpr int digits = numeric_limits<R>::digits;
-    static constexpr int digits10 = numeric_limits<R>::digits10;
-    static constexpr int max_digits10 = numeric_limits<R>::max_digits10;
-    static constexpr int radix = numeric_limits<R>::radix;
-    static constexpr int min_exponent = numeric_limits<R>::min_exponent;
-    static constexpr int min_exponent10 = numeric_limits<R>::min_exponent10;
-    static constexpr int max_exponent = numeric_limits<R>::max_exponent;
-    static constexpr int max_exponent10 = numeric_limits<R>::max_exponent10;
-    static constexpr bool traps = numeric_limits<R>::traps;
-    static constexpr bool tinyness_before = numeric_limits<R>::tinyness_before;
-
-    static constexpr au::Quantity<U, R> max() {
-        return au::make_quantity<U>(std::numeric_limits<R>::max());
-    }
-
-    static constexpr au::Quantity<U, R> lowest() {
-        return au::make_quantity<U>(std::numeric_limits<R>::lowest());
-    }
-
-    static constexpr au::Quantity<U, R> min() {
-        return au::make_quantity<U>(std::numeric_limits<R>::min());
-    }
-
-    static constexpr au::Quantity<U, R> epsilon() {
-        return au::make_quantity<U>(std::numeric_limits<R>::epsilon());
-    }
-
-    static constexpr au::Quantity<U, R> round_error() {
-        return au::make_quantity<U>(std::numeric_limits<R>::round_error());
-    }
-
-    static constexpr au::Quantity<U, R> infinity() {
-        return au::make_quantity<U>(std::numeric_limits<R>::infinity());
-    }
-
-    static constexpr au::Quantity<U, R> quiet_NaN() {
-        return au::make_quantity<U>(std::numeric_limits<R>::quiet_NaN());
-    }
-
-    static constexpr au::Quantity<U, R> signaling_NaN() {
-        return au::make_quantity<U>(std::numeric_limits<R>::signaling_NaN());
-    }
-
-    static constexpr au::Quantity<U, R> denorm_min() {
-        return au::make_quantity<U>(std::numeric_limits<R>::denorm_min());
-    }
-};
-
-// Specialize for cv-qualified Quantity types by inheriting from bare Quantity implementation.
-template <typename U, typename R>
-struct numeric_limits<const au::Quantity<U, R>> : numeric_limits<au::Quantity<U, R>> {};
-template <typename U, typename R>
-struct numeric_limits<volatile au::Quantity<U, R>> : numeric_limits<au::Quantity<U, R>> {};
-template <typename U, typename R>
-struct numeric_limits<const volatile au::Quantity<U, R>> : numeric_limits<au::Quantity<U, R>> {};
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::is_specialized;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::is_integer;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::is_signed;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::is_exact;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::has_infinity;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::has_quiet_NaN;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::has_signaling_NaN;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::has_denorm;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::has_denorm_loss;
-
-template <typename U, typename R>
-constexpr float_round_style numeric_limits<au::Quantity<U, R>>::round_style;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::is_iec559;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::is_bounded;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::is_modulo;
-
-template <typename U, typename R>
-constexpr int numeric_limits<au::Quantity<U, R>>::digits;
-
-template <typename U, typename R>
-constexpr int numeric_limits<au::Quantity<U, R>>::digits10;
-
-template <typename U, typename R>
-constexpr int numeric_limits<au::Quantity<U, R>>::max_digits10;
-
-template <typename U, typename R>
-constexpr int numeric_limits<au::Quantity<U, R>>::radix;
-
-template <typename U, typename R>
-constexpr int numeric_limits<au::Quantity<U, R>>::min_exponent;
-
-template <typename U, typename R>
-constexpr int numeric_limits<au::Quantity<U, R>>::min_exponent10;
-
-template <typename U, typename R>
-constexpr int numeric_limits<au::Quantity<U, R>>::max_exponent;
-
-template <typename U, typename R>
-constexpr int numeric_limits<au::Quantity<U, R>>::max_exponent10;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::traps;
-
-template <typename U, typename R>
-constexpr bool numeric_limits<au::Quantity<U, R>>::tinyness_before;
-
-}  // namespace std
 
 // Keep corresponding `_fwd.hh` file on top.
 
